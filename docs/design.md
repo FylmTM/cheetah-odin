@@ -49,6 +49,22 @@ restart :: proc(machine: ^Machine) { sim.only_in_a_match() }
 **The view's types are checked.** A match describes its data. `cheetah:match` compares your Odin types with that once, field by field, and
 then copies by offset. A field that doesn't fit is a message with both sides, not a wrong number.
 
+## Why through Purr's text
+
+Cheetah's own frontends for C#, Godot and Unreal do the same: they write Purr with a map of its lines, and `purr unity` builds it. More
+direct ways were looked at with Cheetah 0.54.0 and the arena, whose rules take purr about half a second to build after a change:
+
+| Instead | Why not |
+|---|---|
+| Purr's syntax tree, or its compiler as a library | Our translation takes 10 to 20 ms, purr's reading and writing of C 25, and starting it 13. The rest is the C compiler and the linker. Purr's insides change with nearly every release, its language hardly |
+| Rules compiled by Odin, as `extern system` | Saves up to 0.3 s of a change. But they can't take a query, the `World`, `Self` or input, which each of the arena's systems does. Cheetah can't see what they read either, so what's an error at your line now would be a desync |
+| That while developing, and Purr for a release | You would test another game than you ship |
+| Our own C, or Cheetah's engine without Purr | Snapshots, deltas, visibility, tasks and migration are what purr generates |
+| purr without `-O0`, for its precompiled header and engine | A change takes three times as long, as the rule is optimized together with all the code around it |
+
+A single procedure can be native: a Purr package with an `extern` function, and an ordinary one around it for `cheetah bind`, which skips the
+`extern` itself. That worked in a test on Windows. `cheetah dev` doesn't build such a package's library.
+
 ## Changing a running game
 
 `cheetah dev` builds what you save and swaps it in.
@@ -57,6 +73,10 @@ then copies by offset. A field that doesn't fit is a message with both sides, no
 - **A new view:** `engine:carry` walks through the old and the new `State` together and copies fields by name.
 - **A build that fails or is killed:** the last whole one stays. Libraries are numbered and never written over, and a journal says which
   files belong together, so the next build can finish or drop them.
+- **A game that stands still,** as in a debugger: Cheetah goes from its build to the next number and stops at a gap, so the last 20 builds stay.
+
+A changed rule is in the arena after about 0.9 s, 0.65 of it purr. A changed view takes less, and is built beside the rules. If Windows'
+antivirus reads the folder, it's 1.2 s: it looks at each new library before anyone can open it.
 
 ## Where things are
 
