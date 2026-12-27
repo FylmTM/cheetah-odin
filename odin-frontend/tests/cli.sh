@@ -23,8 +23,8 @@ check "a new game with letters of its own is fine" "$cheetah" check "Rīga 空"
 refused "a flag that new doesn't have" "new doesn't take --unknown" new --unknown
 check "nothing was made for it" test ! -e ./--unknown
 "$cheetah" new plain > /dev/null || wrong "new"
-sdks="$PWD/other sdks"; mkdir -p "$sdks/PurrNet/Cheetah/purr/0.53.0-dev-772470feb6ce/include/purr"; echo 0.53.0-dev > "$sdks/PurrNet/Cheetah/purr/0.53.0-dev-772470feb6ce/VERSION"; : > "$sdks/PurrNet/Cheetah/purr/0.53.0-dev-772470feb6ce/include/purr/embed.h"
-CHEETAH_SDK= LOCALAPPDATA=$(cygpath -w "$sdks") refused "a version of Cheetah in the making isn't taken for the one that's asked for" "Cheetah 0.53.0 isn't installed here" check plain
+sdks="$PWD/other sdks"; mkdir -p "$sdks/PurrNet/Cheetah/purr/0.54.0-dev-772470feb6ce/include/purr"; echo 0.54.0-dev > "$sdks/PurrNet/Cheetah/purr/0.54.0-dev-772470feb6ce/VERSION"; : > "$sdks/PurrNet/Cheetah/purr/0.54.0-dev-772470feb6ce/include/purr/embed.h"
+CHEETAH_SDK= LOCALAPPDATA=$(cygpath -w "$sdks") refused "a version of Cheetah in the making isn't taken for the one that's asked for" "Cheetah 0.54.0 isn't installed here" check plain
 "$cheetah" new painted > /dev/null; sed -i 's/^{/{"graphics": "opengl", /' painted/cheetah.json
 refused "a graphics library that there isn't" '"graphics" is "raylib" or "sdl3", and not "opengl"' check painted
 

@@ -1024,3 +1024,27 @@ singletons_as_in_odin :: proc(t: ^testing.T) {
 	testing.expect(t, kept.h.a != nil && kept.h.b == nil && kept.b != nil && kept.h.e == nil)
 	testing.expect_value(t, fmt.tprint(theirs.out[:]), fmt.tprint(ours.out[:]))
 }
+
+// Between two ticks a union's numbers glide while it holds the same type, and never in from what it held before
+@(test)
+a_union_glides_within_its_type :: proc(t: ^testing.T) {
+	m: match.Match
+	if !begin(t, &m) do return
+	defer done(t, &m)
+	heats, places, between, outside := 0, 0, 0, 0
+	for _ in 0 ..< 400 {
+		match.frame(&m, 1.0 / 240)
+		for row in match.rows(&m, game.Moody) do switch v in row.component.mood {
+		case f32:
+			heats += 1
+			if v < 100 || v > 108 do outside += 1
+			if v != math.floor(v) do between += 1
+		case [2]f32:
+			places += 1
+			if v.x < 200 || v.x > 208 || v.y < 300 || v.y > 308 do outside += 1
+			if v.x != math.floor(v.x) do between += 1
+		}
+	}
+	testing.expect(t, heats > 50); testing.expect(t, places > 50); testing.expect(t, between > 50)
+	testing.expect_value(t, outside, 0)
+}

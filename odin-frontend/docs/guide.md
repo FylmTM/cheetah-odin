@@ -14,15 +14,15 @@ throw rocks: its rules, its view and its tests.
 
 ## Install
 
-It runs on Windows only so far. You need Odin dev-2026-12 on your `PATH`, and Cheetah's SDK 0.53.0.
+It runs on Windows only so far. You need Odin dev-2026-12 on your `PATH`, and Cheetah's SDK 0.54.0.
 
 These PowerShell lines put the SDK (about 108 MB) where Cheetah's own installer puts it. If you have Cheetah's Unity,
 Godot or web package of that version, it's already there.
 
 ```powershell
 $zip = "$env:TEMP\purr-windows-x64.zip"
-Invoke-WebRequest https://github.com/PurrNet/Cheetah/releases/download/v0.53.0/purr-windows-x64.zip -OutFile $zip
-Expand-Archive $zip "$env:LOCALAPPDATA\PurrNet\Cheetah\purr\0.53.0-f881995466ba"
+Invoke-WebRequest https://github.com/PurrNet/Cheetah/releases/download/v0.54.0/purr-windows-x64.zip -OutFile $zip
+Expand-Archive $zip "$env:LOCALAPPDATA\PurrNet\Cheetah\purr\0.54.0-63979c6d9872"
 ```
 
 To keep it somewhere else, set `CHEETAH_SDK` to the folder that contains `bin\purr.exe`.

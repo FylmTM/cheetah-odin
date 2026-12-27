@@ -8,7 +8,7 @@
 # and the names, which wire/ writes alike first: playerSpeed and player_speed are one, and so are an enum and its number.
 cd "$(dirname "$0")/.." || exit 1
 cheetah=.build/cheetah.exe
-sdk=${CHEETAH_SDK:-$(ls -d "$LOCALAPPDATA"/PurrNet/Cheetah/purr/0.53.0-???????????? | tail -1)}
+sdk=${CHEETAH_SDK:-$(ls -d "$LOCALAPPDATA"/PurrNet/Cheetah/purr/0.54.0-???????????? | tail -1)}
 sdk=$(cygpath -m "$sdk")
 out=.build/arena; mkdir -p $out/run; rm -f .build/arena/run/*.a .build/arena/run/*.b
 ticks=${TICKS:-10000}

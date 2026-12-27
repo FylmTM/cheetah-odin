@@ -544,3 +544,17 @@ seat_line :: proc(seat: Seat) -> string {
 	for tag in seat.tags do line = sim.format("%s/%d", line, tag)
 	return line
 }
+
+// A union whose value is of another type every few ticks, as a view sees it between two of them
+Mood :: union { f32, [2]f32 }
+@(component) Moody :: struct { mood: Mood }
+@(on) begin_moody :: proc(_: sim.Early_Spawned, _: sim.With(Main)) { sim.spawn(Moody{mood = f32(100)}) }
+@(system) change_moods :: proc(time: sim.Time, moody: ^Moody) {
+	turn := time.tick % 16
+	switch {
+	case turn == 0: moody.mood = f32(100)
+	case turn == 8: moody.mood = [2]f32{200, 300}
+	case turn < 8: if heat, ok := moody.mood.(f32); ok do moody.mood = heat + 1
+	case: if at, ok := moody.mood.([2]f32); ok do moody.mood = at + 1
+	}
+}

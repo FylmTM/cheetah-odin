@@ -1,6 +1,6 @@
 # Coverage
 
-What Cheetah 0.53.0 can do, and how much of it works from Odin.
+What Cheetah 0.54.0 can do, and how much of it works from Odin.
 
 | | Meaning |
 |:-:|---|

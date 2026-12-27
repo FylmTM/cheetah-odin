@@ -736,7 +736,7 @@ member :: proc(c: ^Compiler, of: Operand, name: string, node: ^ast.Node) -> Oper
 			result.text = fmt.aprintf("%s(%s)", helper(c, fmt.aprintf("row_of_%s", identifier(t)), fmt.aprintf("%s NAME(%s row)\n{{\n    return row;\n}}", t, t)), of.text)
 		}
 		path, ok := find_field(of.type, name)
-		// Within another row that's the value itself: Cheetah 0.53 reads there only what's of a field declared earlier
+		// Within another row that's the value itself: Cheetah 0.54 reads there only what's of a field declared earlier
 		if given, known := c.given[of.text]; known && ok && c.f.constant && is_record(of.type) {
 			value, set := given[path[0].purr]
 			if !set do value = {mode = .Value, type = path[0].type, text = zero_text(c, path[0].type)}

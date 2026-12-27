@@ -242,7 +242,7 @@ declared_type :: proc(c: ^Compiler, t: ^Type, itself := false) -> string {
 	case .Union:
 		emit(c, "struct %s", t.name)
 		open(c)
-		emit(c, "int tag;")
+		emit(c, "[Kind] int tag;") // Views see the values as they are when it changes, and not on their way from another type's
 		for r, i in t.results do emit(c, "%s v%d%s;", purr_type(c, r), i + 1, fmt.aprintf(" = %s", zero_text(c, r)) if starts_set(c, r) else "")
 		close(c)
 	case .Enum:

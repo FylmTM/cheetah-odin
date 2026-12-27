@@ -30,7 +30,7 @@ Logs are in `.build/logs`. Each test also runs by itself, such as `bash tests/ne
 
 | Test | What it shows |
 |---|---|
-| `language` | Odin code gives the same 2349 lines of results in a match and as ordinary Odin |
+| `language` | Odin code gives the same results in a match and as ordinary Odin |
 | `roles` | Systems, events, tasks, scenes, prefabs, saved data: what a match says, line by line |
 | `kinds` | Every kind of value, commands, input, time travel, checkpoints, wrong types |
 | `more` | JSON, several inputs, the console, results, preparation |
