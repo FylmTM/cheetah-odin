@@ -1,0 +1,54 @@
+# Cheetah in Odin
+
+> [!WARNING]
+> **This is vibe-coded experimental slop, for now.** AI agents wrote all of it: the code, the tests, and this warning. Expect rough
+> edges. Nobody promises support, stability, or that it still builds tomorrow.
+>
+> - **Unofficial.** Not made or endorsed by PurrNet, who make [Cheetah](https://github.com/PurrNet/Cheetah).
+> - **Windows only**, tested on one machine, with Odin dev-2026-11 and Cheetah 0.52.0.
+
+Write multiplayer games in [Odin](https://odin-lang.org). Your rules are ordinary Odin code. Cheetah runs them as a match, with prediction
+and rollback, so no rule has to know about the network.
+
+![Arena Survivors, the game in this repository](game/arena.png)
+
+```odin
+@(component) Player :: struct {
+	at:    [2]f32 `purr:"position"`,
+	coins: i32,
+}
+
+@(input) Controls :: struct { move: [2]f32 }
+
+@(system)
+move :: proc(time: sim.Time, controls: Controls, player: ^Player) {
+	player.at = sim.clamp(player.at + controls.move * SPEED * time.dt, -FIELD, FIELD)
+}
+```
+
+That's from the small game that `cheetah new` gives you. Change `SPEED` while it runs, save, and the running match has it.
+
+## Start
+
+1. [Install](odin-frontend/docs/guide.md#install) Odin and Cheetah's SDK.
+2. Play the arena, in PowerShell:
+   ```powershell
+   cd game
+   ..\odin-frontend\cheetah.cmd dev
+   ```
+3. [Make your own game](odin-frontend/docs/guide.md#your-first-game).
+
+## What's here
+
+| | |
+|---|---|
+| [Guide](odin-frontend/docs/guide.md) | How to write a game |
+| [Coverage](odin-frontend/docs/coverage.md) | Which of Cheetah's features work from Odin |
+| [Limits](odin-frontend/docs/limits.md) | What doesn't work, and what to do instead |
+| [Design](odin-frontend/docs/design.md) | How the frontend works |
+| [`odin-frontend/`](odin-frontend/README.md) | The `cheetah` command, the libraries for games, and the tests |
+| [`game/`](game/README.md) | Arena Survivors, a co-op game for one to four players |
+
+## License
+
+[MIT](LICENSE). Some files are from Cheetah or made after its code: [NOTICE.md](NOTICE.md) lists them, with its license.

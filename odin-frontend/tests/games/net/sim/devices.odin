@@ -1,0 +1,144 @@
+// Every field of what this machine's devices say, read once, as all their names have to be Cheetah's
+package net
+
+import "cheetah:sim"
+
+every_device :: proc(d: sim.Devices) -> (n: i32) {
+	if d.keyboard.a.pressed do n += 1
+	if d.keyboard.b.pressed do n += 1
+	if d.keyboard.c.pressed do n += 1
+	if d.keyboard.d.pressed do n += 1
+	if d.keyboard.e.pressed do n += 1
+	if d.keyboard.f.pressed do n += 1
+	if d.keyboard.g.pressed do n += 1
+	if d.keyboard.h.pressed do n += 1
+	if d.keyboard.i.pressed do n += 1
+	if d.keyboard.j.pressed do n += 1
+	if d.keyboard.k.pressed do n += 1
+	if d.keyboard.l.pressed do n += 1
+	if d.keyboard.m.pressed do n += 1
+	if d.keyboard.n.pressed do n += 1
+	if d.keyboard.o.pressed do n += 1
+	if d.keyboard.p.pressed do n += 1
+	if d.keyboard.q.pressed do n += 1
+	if d.keyboard.r.pressed do n += 1
+	if d.keyboard.s.pressed do n += 1
+	if d.keyboard.t.pressed do n += 1
+	if d.keyboard.u.pressed do n += 1
+	if d.keyboard.v.pressed do n += 1
+	if d.keyboard.w.pressed do n += 1
+	if d.keyboard.x.pressed do n += 1
+	if d.keyboard.y.pressed do n += 1
+	if d.keyboard.z.pressed do n += 1
+	if d.keyboard.digit0.pressed do n += 1
+	if d.keyboard.digit1.pressed do n += 1
+	if d.keyboard.digit2.pressed do n += 1
+	if d.keyboard.digit3.pressed do n += 1
+	if d.keyboard.digit4.pressed do n += 1
+	if d.keyboard.digit5.pressed do n += 1
+	if d.keyboard.digit6.pressed do n += 1
+	if d.keyboard.digit7.pressed do n += 1
+	if d.keyboard.digit8.pressed do n += 1
+	if d.keyboard.digit9.pressed do n += 1
+	if d.keyboard.space.pressed do n += 1
+	if d.keyboard.enter.pressed do n += 1
+	if d.keyboard.escape.pressed do n += 1
+	if d.keyboard.tab.pressed do n += 1
+	if d.keyboard.backspace.pressed do n += 1
+	if d.keyboard.insert.pressed do n += 1
+	if d.keyboard.delete.pressed do n += 1
+	if d.keyboard.home.pressed do n += 1
+	if d.keyboard.end.pressed do n += 1
+	if d.keyboard.page_up.pressed do n += 1
+	if d.keyboard.page_down.pressed do n += 1
+	if d.keyboard.up_arrow.pressed do n += 1
+	if d.keyboard.down_arrow.pressed do n += 1
+	if d.keyboard.left_arrow.pressed do n += 1
+	if d.keyboard.right_arrow.pressed do n += 1
+	if d.keyboard.left_shift.pressed do n += 1
+	if d.keyboard.right_shift.pressed do n += 1
+	if d.keyboard.left_ctrl.pressed do n += 1
+	if d.keyboard.right_ctrl.pressed do n += 1
+	if d.keyboard.left_alt.pressed do n += 1
+	if d.keyboard.right_alt.pressed do n += 1
+	if d.keyboard.caps_lock.pressed do n += 1
+	if d.keyboard.f1.pressed do n += 1
+	if d.keyboard.f2.pressed do n += 1
+	if d.keyboard.f3.pressed do n += 1
+	if d.keyboard.f4.pressed do n += 1
+	if d.keyboard.f5.pressed do n += 1
+	if d.keyboard.f6.pressed do n += 1
+	if d.keyboard.f7.pressed do n += 1
+	if d.keyboard.f8.pressed do n += 1
+	if d.keyboard.f9.pressed do n += 1
+	if d.keyboard.f10.pressed do n += 1
+	if d.keyboard.f11.pressed do n += 1
+	if d.keyboard.f12.pressed do n += 1
+	if d.keyboard.minus.pressed do n += 1
+	if d.keyboard.equals.pressed do n += 1
+	if d.keyboard.left_bracket.pressed do n += 1
+	if d.keyboard.right_bracket.pressed do n += 1
+	if d.keyboard.backslash.pressed do n += 1
+	if d.keyboard.semicolon.pressed do n += 1
+	if d.keyboard.quote.pressed do n += 1
+	if d.keyboard.comma.pressed do n += 1
+	if d.keyboard.period.pressed do n += 1
+	if d.keyboard.slash.pressed do n += 1
+	if d.keyboard.backquote.pressed do n += 1
+	if d.keyboard.numpad0.pressed do n += 1
+	if d.keyboard.numpad1.pressed do n += 1
+	if d.keyboard.numpad2.pressed do n += 1
+	if d.keyboard.numpad3.pressed do n += 1
+	if d.keyboard.numpad4.pressed do n += 1
+	if d.keyboard.numpad5.pressed do n += 1
+	if d.keyboard.numpad6.pressed do n += 1
+	if d.keyboard.numpad7.pressed do n += 1
+	if d.keyboard.numpad8.pressed do n += 1
+	if d.keyboard.numpad9.pressed do n += 1
+	if d.keyboard.numpad_enter.pressed do n += 1
+	if d.keyboard.numpad_plus.pressed do n += 1
+	if d.keyboard.numpad_minus.pressed do n += 1
+	if d.keyboard.numpad_multiply.pressed do n += 1
+	if d.keyboard.numpad_divide.pressed do n += 1
+	if d.keyboard.numpad_period.pressed do n += 1
+	n += i32(d.mouse.position.x + d.mouse.position.y)
+	n += i32(d.mouse.delta.x + d.mouse.delta.y)
+	n += i32(d.mouse.scroll.x + d.mouse.scroll.y)
+	if d.mouse.left.pressed do n += 1
+	if d.mouse.right.pressed do n += 1
+	if d.mouse.middle.pressed do n += 1
+	if d.mouse.back.pressed do n += 1
+	if d.mouse.forward.pressed do n += 1
+	n += i32(d.gamepad.left_stick.x + d.gamepad.left_stick.y)
+	n += i32(d.gamepad.right_stick.x + d.gamepad.right_stick.y)
+	n += i32(d.gamepad.left_trigger)
+	n += i32(d.gamepad.right_trigger)
+	if d.gamepad.button_south.pressed do n += 1
+	if d.gamepad.button_east.pressed do n += 1
+	if d.gamepad.button_west.pressed do n += 1
+	if d.gamepad.button_north.pressed do n += 1
+	if d.gamepad.left_shoulder.pressed do n += 1
+	if d.gamepad.right_shoulder.pressed do n += 1
+	if d.gamepad.left_stick_button.pressed do n += 1
+	if d.gamepad.right_stick_button.pressed do n += 1
+	if d.gamepad.start.pressed do n += 1
+	if d.gamepad.select.pressed do n += 1
+	if d.gamepad.dpad.up.pressed do n += 1
+	if d.gamepad.dpad.down.pressed do n += 1
+	if d.gamepad.dpad.left.pressed do n += 1
+	if d.gamepad.dpad.right.pressed do n += 1
+	if d.gamepad.connected do n += 1
+	n += touch(d.touchscreen.primary_touch)
+	for finger in d.touchscreen.touches do n += touch(finger)
+	if d.touchscreen.connected do n += 1
+	n += i32(d.pointer.position.x + d.pointer.position.y)
+	n += i32(d.pointer.delta.x + d.pointer.delta.y)
+	if d.pointer.press.pressed do n += 1
+	if d.pointer.touch do n += 1
+	return
+}
+
+touch :: proc(t: sim.Touch) -> i32 {
+	if t.press.pressed || t.press.down || t.press.up do return 1
+	return t.id + i32(t.position.x + t.delta.x + t.start_position.x)
+}

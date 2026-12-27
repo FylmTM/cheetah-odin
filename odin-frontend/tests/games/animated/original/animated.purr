@@ -1,0 +1,66 @@
+// Someone who stands, walks as fast as Speed says, and jabs: ../sim/animated.odin is the same in Odin, and tests/packages.sh
+// compares every number of the two. The clips are of Cheetah's own test of its animator, which has its MIT license.
+using Animator;
+
+settings { title = "Animated"; tickRate = 60; }
+scene Main { }
+
+asset List<byte> IdleSamples = "clips/Idle.clip";
+asset List<byte> WalkSamples = "clips/Walk.clip";
+asset List<byte> JabSamples = "clips/Jab.clip";
+
+data Clip IdleClip { length = 1, loop = true, rate = 4, frames = 5, tracks = 1, trackOf = [-1, 0], samples = IdleSamples }
+data Clip WalkClip
+{
+    length = 1, loop = true, rate = 4, frames = 5, tracks = 0, samples = WalkSamples, rooted = true,
+    events = [ClipEvent { time = 0.5, kind = 2 }], eventFunctions = ["Step"], eventStrings = [""]
+}
+data Clip JabClip
+{
+    length = 0.5, rate = 4, frames = 3, tracks = 1, trackOf = [-1, 0], samples = JabSamples,
+    events = [ClipEvent { time = 0.25, kind = 1, floatParameter = 0.3, intParameter = 7 }], eventFunctions = ["HitboxOn"], eventStrings = ["RightHand"]
+}
+data Controller Fighter
+{
+    parameters = [Parameter { kind = ParameterKind.Float }, Parameter { kind = ParameterKind.Trigger }], parameterNames = ["Speed", "Punch"],
+    layers = [Layer { machine = 0 }], layerNames = ["Base"], machines = [Machine { defaultState = 0 }],
+    states = [State { motion = 0, firstTransition = 0, transitions = 1 }, State { motion = 3, firstTransition = 1, transitions = 1 }], stateNames = ["Move", "Jab"],
+    transitions = [
+        Transition { destination = 1, firstCondition = 0, conditions = 1, duration = 0.1, fixedDuration = true },
+        Transition { destination = 0, hasExitTime = true, exitTime = 0.75, duration = 0.25 }
+    ],
+    conditions = [Condition { mode = ConditionMode.If, parameter = 1 }],
+    motions = [MotionNode { kind = MotionKind.Blend1D, parameterX = 0, firstChild = 0, children = 2 }, MotionNode { clip = Clip.IdleClip }, MotionNode { clip = Clip.WalkClip }, MotionNode { clip = Clip.JabClip }],
+    children = [Child { motion = 1, position = float2(0) }, Child { motion = 2, position = float2(1, 0) }],
+    bones = [Bone { }, Bone { parent = 0, position = float3(0, 1, 0) }], boneNames = ["Root", "Hand"]
+}
+
+component Someone { int number; int steps; int hits; }
+
+event(EarlySpawned) Setup(with Main)
+{
+    for (int i = 0; i < 3; i++)
+        Spawn(Someone { number = i }, Animated { controller = Controller.Fighter, applyRootMotion = true, speed = 1 + i * 0.5 }, Transform { localPosition = float3(i * 2, 0, 0) });
+}
+
+[Before(AnimatorStages.Step)]
+system Lead(Someone someone, mut Animated animated, Time time)
+{
+    SetValue(animated, 0, someone.number == 0 ? 0 : Math.Min(1, time.tick * 0.02));
+    if (time.tick % 90 == 40 + someone.number * 7) SetTrigger(animated, 1);
+    if (time.tick == 200 && someone.number == 2) CrossFade(animated, 1, 0.2, true, 0, 0);
+}
+
+[After(AnimatorStages.Step)]
+system Look(mut Someone someone, Animated animated, Transform place, Time time)
+{
+    for (int i = 0; i < animated.fired.count; i++)
+    {
+        Fired fired = animated.fired[i];
+        if (fired.kind == 2) someone.steps += 1; else someone.hits += fired.intParameter;
+    }
+    if (time.tick % 15 != 0) return;
+    StateInfo now = Info(animated, 0, false);
+    BonePose hand = ModelPose(animated, 1);
+    Debug.Log($"{time.tick} {someone.number} {place.localPosition.x:F5} {place.localPosition.z:F5} state {now.state} {now.normalizedTime:F5} {InTransition(animated, 0)} hand {hand.position.x:F5} {hand.position.y:F5} {hand.position.z:F5} {someone.steps} {someone.hits} {animated.controller.stateNames[now.state]}");
+}

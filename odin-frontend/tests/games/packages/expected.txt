@@ -1,0 +1,41 @@
+  at 100, the zone true
+  at 750, the zone false
+2 along the ray with sensors
+20 ticks ago true: it was there true, not here yet true, is here now true; 50 ago false
+38 landed on the floor true, part of itself true
+75 chunks
+ball bounced true, stopped by the wall true, on the floor true; zone 2 in 1 out
+behind the wall true by 0, beside it true
+box 12 triangles, valid true, half 1 2 3
+box moved to 11 2 3
+chunk chunk:1,-2,3:0, of a point chunk:1,-1,0:4
+floor static true, gravity scale 1
+guard 0 entered Chase from 0 at 3
+guard 0 entered Chase from 1 at 5
+guard 0 entered Idle from -1 at 0
+guard 7 entered Chase from 0 at 3
+guard 7 entered Chase from 1 at 5
+guard 7 entered Idle from 0 at 0
+marble rests at 100, touched the floor true
+mesh built true, 6 triangles
+nearest 200 0, on a triangle true
+no circle: false, radius 0
+no circle: radius 0
+overlap true 1
+path complete true, 3 corners, the middle one at 1 1
+ray from above met the marble true true at 150
+ray met the wall true at 750, normal -1
+ray over the wall's category met false
+the chunk around the marble is made
+tick 0 leaf 0
+tick 0 leaf 1
+tick 1 leaf 1
+tick 2 leaf 1
+tick 3 leaf 0
+tick 3 leaf 1
+tick 4 leaf 1
+tick 5 leaf 1
+tick 6 leaf 0
+tick 6 leaf 1
+waits true
+wheel at 3 385 5, turned 100; 0 nodes

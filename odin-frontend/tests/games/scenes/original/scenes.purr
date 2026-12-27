@@ -1,0 +1,83 @@
+// Scenes that take each other's place, what stays, players who join again, the values of a tick's start through the World,
+// tasks counted and ended by their entity, and waits by the clock and by the fixed step. ../sim/scenes.odin is the same.
+settings { tickRate = 60; prediction = Prediction.Owned; maxPlayers = 4; }
+
+scene Main { }
+scene Arena { int level; }
+
+component Thing { int n; int seen; }
+component Friend { Entity of; }
+component Gone { int n; }
+component Body { int level; }
+component Fire { int left; }
+singleton Keeper { Entity arena; Entity stays; Entity goes; Entity fire; int joined; VisibilityGroup group; }
+
+event(EarlySpawned) Begin(with Main, mut Keeper keeper)
+{
+    keeper.arena = Scene.Load(Arena { level = 1 });
+    keeper.fire = Spawn(Fire { left = 3 });
+    keeper.group = Visibility.CreateGroup(Audience.From([PlayerID(0), PlayerID(2)]));
+}
+
+event(EarlySpawned) Build(Arena arena, mut Keeper keeper)
+{
+    var thing = Spawn(Thing { n = arena.level * 10 });
+    if (arena.level == 1) { keeper.stays = thing; keeper.goes = Spawn(Thing { n = 5 }, Friend { of = thing }); }
+}
+
+event(Spawned) Where(Thing thing, Keeper keeper)
+{
+    if (this == keeper.stays) Scene.Keep(this);
+    Debug.Log($"1 where {thing.n} {Scene.Of(this) == keeper.arena} {Scene.Of(this) == default}");
+}
+
+event(PlayerJoined joined) Join(mut Keeper keeper)
+{
+    keeper.joined += 1;
+    if (joined.scene == default) Debug.Log($"2 joined {joined.rejoined}");
+    else Debug.Log($"2 again {joined.rejoined} {joined.scene == keeper.arena}");
+}
+
+system Change(mut Thing thing, Time time) { if (time.tick < 9) thing.n += time.tick; }
+
+[After(Change)] system Watch(Friend friend, World world, Time time)
+{
+    if (time.tick > 12) return;
+    bool had = world.HasPrevious<Thing>(friend.of);
+    bool there = world.TryGetPrevious<Thing>(friend.of, out var was);
+    Debug.Log($"3 tick {time.tick} was {world.GetPrevious<Thing>(friend.of).n} {had} {there} {was.n} is {world.Get<Thing>(friend.of).n} {world.HasPrevious<Gone>(friend.of)}");
+}
+
+system Switch(mut Keeper keeper, Time time, World world)
+{
+    if (time.tick == 10)
+    {
+        keeper.arena = Scene.Switch(Arena { level = 2 });
+        Scene.JoinAgain(keeper.arena);
+    }
+    if (time.tick == 12) Debug.Log($"4 stays {world.Exists(keeper.stays)} goes {world.Exists(keeper.goes)}");
+    if (time.tick == 13) Visibility.DestroyGroup(keeper.group);
+}
+
+async void Burn(mut Fire fire, int every)
+{
+    for (int i = 0; i < 100; i++) { await Wait.Ticks(every); fire.left += 1; }
+}
+async void Smoke(mut Fire fire) { await Wait.Ticks(500); fire.left = 0; }
+
+system Light(mut Fire fire, Time time)
+{
+    if (time.tick == 1) { Burn(fire, 1); Burn(fire, 2); Smoke(fire); }
+    if (time.tick < 4 || time.tick > 9) return;
+    Debug.Log($"5 tick {time.tick} tasks {Task.Count(this)} burns {Task.Count(this, Burn)} left {fire.left}");
+    if (time.tick == 6) Task.CancelAll(this, Burn);
+    if (time.tick == 8) Task.CancelAll(this);
+}
+
+system Slow(mut Time.Scale speed, Time time) { if (time.tick == 34) Time.SetScale(speed, 0.5, "scale"); if (time.tick == 34) { Unscaled(); Scaled(); Stepped(); } }
+async void Unscaled() { await Wait.UnscaledSeconds(0.5); Debug.Log("6 unscaled over"); Report(1); }
+async void Scaled() { await Wait.Seconds(0.5); Debug.Log("6 scaled over"); Report(2); }
+async void Stepped() { await Wait.Steps(5); Debug.Log("6 five steps over"); Report(3); }
+event Told { int by; }
+async void Report(int by) { Send(Told { by = by }); }
+event(Told told) Hear(Time time) { Debug.Log($"7 {told.by} at {time.tick}"); }

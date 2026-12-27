@@ -1,0 +1,98 @@
+0 all 4 plain 20 marked 1 armored 8
+0 order 3
+0 tiles 0 freed 0 depth 0
+1  was 3 is 7
+1 all 4 plain 19 marked 1 armored 8
+1 armor false 0 has true exists true false
+1 audience false true true
+1 body was 9 is 8
+1 branch 6
+1 burnt
+1 healed true false 7 1
+1 no armor
+1 order 10
+1 rows passed 507 1014 3
+1 second was 10 is 42
+1 tiles 0 freed 0 depth 0
+10 a crowd: 0 wrong, 2500 spots, 26 names, 1500 and 1500 stand
+10 all at once: 0 wrong, true moved, sum true, 104000 217
+10 steps 7 now 0.13 t 0.20
+2 all 4 plain 50 marked 1 armored 12
+2 near  1
+2 near body 3
+2 near marked 3
+2 near second 3
+2 order 32
+2 running true true
+2 structure false true
+2 tiles 5003 freed 0 depth 3
+3 candle 0 23 23 23 23 23
+3 candle false true 24 false true true
+3 candle there until the end of the tick
+3 child 0 bow false true
+3 child 1 mast true true
+3 delta 0.010 of 0.020
+3 linked to child 1: true
+3 not burning 57
+3 order 99
+3 ship tile 8 children 2
+3 structure after true false
+3 tiles 10806 freed 0 depth 3
+4 beside true, under 0.00 5.00 0.00
+4 bow at -0.45 5.00 -0.89
+4 destroyed false seen 5
+4 tiles 16609 freed 0 depth 3
+5 children 1
+5 tiles 22409 freed 3 depth 0
+6 body at 8.0 hp 8
+6 log 4 1 4 891, tools 108
+6 marked at 0.0 hp 0
+6 second at 42.0 hp 42
+6 ship false
+7 running true false cancelled true completed false
+9 rate 50 before 0.120 at 5.5 stepping false rewinds 0.0 seed 0
+again in a list 0 false 1
+again in a sum 0 1
+again in an array 0 1
+again of a component 1 1
+born  3
+born body 10
+born body 10
+born marked 0
+cave 3 deep, cave, 4
+done with the loops 5
+fuse 1 burnt, true 40, 15 seen, 1 so far
+fuse 2 burnt, true 90, 12 seen, 2 so far
+gone  7
+health of  3 -> 7
+health of body 10 -> 9
+health of body 9 -> 8
+health of second 10 -> 42
+hidden secret
+later 5
+left 0
+listed roles/a
+listed roles/b
+loaded roles/a true false 2
+loaded roles/b false false 0
+loaded roles/none false false 0
+purr: Storage: the key is empty, so nothing was loaded. Use a key of 1 to 256 bytes
+read 77 true true false: 5 77 77 1
+read bad true
+read narrow true false: 127; unnamed true 0
+read none false false
+read pages 2 maps/ground 1 false false
+setup
+three 3
+timing 2 there true marked false rows 0 0
+timing 3 there true marked false rows 1 0
+timing 4 there true marked false rows 1 0
+timing 5 there true marked true rows 1 1
+timing 6 there true marked true rows 1 1
+timing 7 there true marked false rows 1 0
+timing 8 there true marked false rows 1 0
+timing 9 there false marked false rows 0 0
+two 1
+two 2
+two over
+waited four 4

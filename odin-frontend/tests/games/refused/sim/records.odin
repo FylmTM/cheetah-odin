@@ -1,0 +1,25 @@
+package refused
+
+import "cheetah:sim"
+
+// Constants with slices in them, and files
+
+Step :: struct { name: string, at: []i32 }
+Plan :: struct { name: string, steps: []Step }
+Growing :: struct { steps: []Step, list: [dynamic]i32 }
+Perhaps :: struct { steps: []Step, last: Maybe(i32) } //! a record can't hold a Maybe
+PLAN :: Plan{name = "a", steps = {{"one", {1, 2}}}}
+GROWING :: Growing{} //! a constant of a simulation can't hold a list or a map
+PERHAPS :: Perhaps{}
+
+@(component) Planned :: struct { plan: Plan } //! a Plan has slices in it, and is a constant's alone
+
+makes_plan :: proc(n: i32) -> string { p := Plan{name = sim.format("%d", n)}; return p.name } //! only a constant can be one
+changes_plan :: proc() -> string { p := PLAN; p.name = "b"; return p.name } //! this can't be changed here
+number_file :: proc() -> int { return len(#load("records.odin", []i32)) } //! can't load a file as []i32
+when_loop :: proc($N: int) -> int { when N == 3 { N :: 5; return N } else { return 0 } } //! a `when` of this block is chosen by N
+
+@(system)
+plans :: proc(planned: ^Planned) {
+	_ = makes_plan(1); _ = changes_plan(); _ = number_file(); _ = when_loop(3); _ = len(GROWING.list); _ = PERHAPS.steps
+}

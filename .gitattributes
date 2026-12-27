@@ -1,0 +1,8 @@
+# The tests compare files byte by byte, and bash takes no CR
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bin binary
+*.clip binary
+*.png binary
+*.res binary
+*.wav binary

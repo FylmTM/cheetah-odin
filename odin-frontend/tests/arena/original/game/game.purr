@@ -1,0 +1,775 @@
+// Arena Survivors: the whole match, shared by every host in this folder. Hosts only collect input, draw and play sound.
+//
+// Units are tiles (16 pixels in the art), x to the right and y DOWN, as 2D screens have it. The arena is 0..Arena.SIZE
+// both ways. What hosts draw: Pos plus one of Player, Enemy, Bolt, Blade, Gem, Pillar. What they play once: Fx events.
+
+settings
+{
+    title = "Arena Survivors";
+    tickRate = 60;
+    maxPlayers = 4;
+}
+
+scene Main { }
+
+namespace Arena
+{
+    const float SIZE = 44;
+    const float CELL = 2;       // A cell of the crowd's grid. No two circles that touch are further apart
+    const int CELLS = 24;       // ...and how many a side: SIZE / CELL and one of margin at each end
+    const int GEMS_MOST = 400;
+}
+
+// ---------------------------------------------------------------------------------------------- what the match keeps
+
+// Numbers to tune the game by. The in-game editors change them while the match runs
+singleton Tuning
+{
+    float spawnPerSecond = 1.5; // At the start...
+    float spawnGrowth = 0.035;   // ...and how much more each second
+    int enemiesMost = 700;
+    int crowd = 0;              // More than 0: keep that many enemies in the arena, for measuring
+    float enemySpeed = 1;
+    float enemyHealth = 1;
+    float playerSpeed = 4.6;
+    float boltSpeed = 11;
+    float gemPull = 13;
+    bool immortal;
+}
+
+singleton Match
+{
+    Random random;
+    float time;
+    float spawnDebt;
+    int enemies;
+    int kills;
+    int heroes; // Which are taken, a bit each. Kept here as a hero spawned this tick isn't in any query yet
+    int bots;   // ...and which of them a bot plays, who makes room for a player
+    int gemBank; // What gems past GEMS_MOST were worth: the next one dropped has it
+    bool over;
+    float overFor;
+}
+
+component Pos { [Position] float2 at; }
+
+component Player
+{
+    int slot; // Which hero: 0 to 3
+    bool auto; // The computer plays it
+    int health = 100;
+    int healthMost = 100;
+    int level = 1;
+    int xp;
+    int xpNext = 4;
+    int kills;
+    int pending; // Upgrades to choose, with `choices` on offer for the first
+    int choice0;
+    int choice1;
+    int choice2;
+    // What upgrades change
+    int damage = 6;
+    float reload = 0.42;
+    int bolts = 1;
+    int pierce;
+    float speed = 1;
+    int blades;
+    float magnet = 2;
+    // How it is now
+    float2 move;
+    bool left;
+    float wait;  // Until the next bolt
+    float hurt;  // Untouchable for that long
+    float regen;
+    bool down;
+    float revive; // How far a friend is with helping them up, 0 to 1
+}
+
+enum Kind { Bat, Slime, Skeleton, Ghoul, Ogre }
+
+component Enemy
+{
+    Kind kind;
+    int health;
+    int healthMost;
+    float radius;
+    float speed;
+    int damage;
+    float2 push; // Knocked back this fast, fading
+    float flash; // Hit just now
+    float bladeWait;
+    bool left;
+}
+
+// An Enemy as the crowd's step works on it: a list holds structs, not components
+struct Foe { Kind kind; int health; float radius; float speed; int damage; float2 push; float flash; float bladeWait; bool left; }
+
+component Bolt { float2 velocity; float life = 1.1; int damage; int pierce; Entity owner; Entity last; }
+component Blade { Entity owner; int index; }
+component Gem { int value; int size; Entity to; } // size: 0 small, 1 mid, 2 big, 3 a heart
+component Pillar { float radius = 0.55; }
+
+enum FxKind { Shoot, Hit, Kill, Pickup, LevelUp, Hurt, Down, GameOver, Heal }
+
+// Something to see or hear once. `value`: the damage of a Hit, the Kind of a Kill, the size of a Pickup's gem
+event Fx { FxKind kind; float2 at; int value; }
+
+// ---------------------------------------------------------------------------------------------------- input, commands
+
+input Controls
+{
+    float2 move;
+
+    Sample(Devices devices)
+    {
+        var keys = devices.keyboard;
+        if (keys.d.pressed || keys.rightArrow.pressed) move.x += 1;
+        if (keys.a.pressed || keys.leftArrow.pressed) move.x -= 1;
+        if (keys.s.pressed || keys.downArrow.pressed) move.y += 1;
+        if (keys.w.pressed || keys.upArrow.pressed) move.y -= 1;
+        move.x += devices.gamepad.leftStick.x;
+        move.y -= devices.gamepad.leftStick.y;
+    }
+
+    Sanitize()
+    {
+        var length = Math.Length(move);
+        if (!(length <= 1000)) move = float2(0, 0);
+        else if (length > 1) move /= length;
+    }
+}
+
+// 0, 1 or 2 of what's on offer
+command(int pick) Choose(mut Player player, Owner owner, mut Match match, PlayerID sender)
+{
+    if (sender != owner.player || player.pending <= 0 || pick < 0 || pick > 2) return;
+    Take(player, pick == 0 ? player.choice0 : pick == 1 ? player.choice1 : player.choice2, match);
+}
+
+command(bool on) AutoPlay(mut Player player, Owner owner, PlayerID sender)
+{
+    if (sender == owner.player) player.auto = on;
+}
+
+// Anyone's to give: with friends, whoever is ready first
+command() Restart(Match match, PlayerID sender) { _ = sender; if (match.over) Send(NewRound); }
+
+// The in-game editors' tools: for the first player alone, who hosts
+bool MayEdit(PlayerID sender) { return sender == PlayerID(0); }
+
+command(int kind, float2 at, int count) PlaceEnemies(mut Match match, PlayerID sender)
+{
+    if (!MayEdit(sender)) return;
+    for (var i = 0; i < Math.Clamp(count, 1, 200); i++)
+    {
+        var way = match.random.NextFloat() * 6.2831853;
+        var far = Math.Sqrt(match.random.NextFloat() * count) * 0.5;
+        SpawnEnemy(Kind(Math.Clamp(kind, 0, 4)), at + float2(Math.Cos(way), Math.Sin(way)) * far, 1);
+    }
+}
+command(float2 at) PlacePillar(PlayerID sender) { if (MayEdit(sender)) Spawn(Pillar, Pos { at = at }); }
+command(float2 at) RemovePillar(query (Pos pos, with Pillar) pillars, PlayerID sender)
+{
+    if (!MayEdit(sender)) return;
+    foreach (var row in pillars) if (Math.Distance(row.pos.at, at) < 0.9) row.entity.Destroy();
+}
+command() AddBot(mut Match match, PlayerID sender)
+{
+    if (!MayEdit(sender)) return;
+    var slot = TakeSlot(match);
+    if (slot < 0) return;
+    match.bots |= 1 << slot;
+    SpawnPlayer(slot, true);
+}
+command() ClearEnemies(query (with Enemy) enemies, PlayerID sender)
+{
+    if (!MayEdit(sender)) return;
+    foreach (var row in enemies) row.entity.Destroy();
+}
+
+event NewRound { }
+
+// ------------------------------------------------------------------------------------------------- starting, joining
+
+event(EarlySpawned) Setup(with Main)
+{
+    for (var i = 0; i < Level.PILLARS.count; i++) Spawn(Pillar, Pos { at = Level.PILLARS[i] });
+}
+
+// The first hero nobody plays, now taken: players leave, so a count of them doesn't say. -1: all are taken
+int TakeSlot(mut Match match)
+{
+    for (var slot = 0; slot < 4; slot++)
+    {
+        if ((match.heroes & 1 << slot) != 0) continue;
+        match.heroes |= 1 << slot;
+        return slot;
+    }
+    return -1;
+}
+
+Entity SpawnPlayer(int slot, bool auto)
+{
+    return Spawn(Player { slot = slot, auto = auto }, Pos { at = StartOf(slot) });
+}
+
+float2 StartOf(int slot) { return float2(Arena.SIZE / 2 - 1.5 + slot, Arena.SIZE / 2); }
+
+// With every hero taken, a bot makes room. A host that goes on from a checkpoint has the heroes of friends who were in it,
+// and no PlayerLeft for them: they join again, and have theirs back
+event(PlayerJoined joined) Join(mut Match match, query (Player player, without Owner) bots, query (Owner owner, with Player) owned)
+{
+    foreach (var row in owned) if (row.owner.player == joined.player) return;
+    mut var slot = TakeSlot(match);
+    for (var i = 0; i < 4 && slot < 0; i++) if ((match.bots & 1 << i) != 0) slot = i;
+    if (slot < 0) return;
+    if ((match.bots & 1 << slot) != 0)
+    {
+        match.bots &= ~(1 << slot);
+        foreach (var bot in bots) if (bot.player.slot == slot) bot.entity.Destroy();
+    }
+    SpawnPlayer(slot, false).Add(Owner { player = joined.player });
+}
+
+event(PlayerLeft left) Leave(mut Match match, query (Owner owner, Player player) players)
+{
+    foreach (var row in players)
+    {
+        if (row.owner.player != left.player) continue;
+        match.heroes &= ~(1 << row.player.slot);
+        row.entity.Destroy();
+    }
+}
+
+event(NewRound) Again(mut Match match, mut World world, query (Player player) players, query (with Enemy) enemies,
+                      query (with Bolt) bolts, query (with Gem) gems, query (with Blade) blades)
+{
+    foreach (var row in enemies) row.entity.Destroy();
+    foreach (var row in bolts) row.entity.Destroy();
+    foreach (var row in gems) row.entity.Destroy();
+    foreach (var row in blades) row.entity.Destroy();
+    foreach (var row in players)
+    {
+        world.Set<Player>(row.entity, Player { slot = row.player.slot, auto = row.player.auto });
+        world.Set<Pos>(row.entity, Pos { at = StartOf(row.player.slot) });
+        row.entity.Snap();
+    }
+    match.time = 0;
+    match.spawnDebt = 0;
+    match.kills = 0;
+    match.gemBank = 0;
+    match.over = false;
+    match.overFor = 0;
+}
+
+// ---------------------------------------------------------------------------------------------------------- upgrades
+
+// By number, as the icons of the art are: damage, rate, multishot, speed, blade, magnet, health, pierce
+void Take(mut Player player, int upgrade, mut Match match)
+{
+    switch (upgrade)
+    {
+        case 0: player.damage += 3; break;
+        case 1: player.reload = Math.Max(0.12, player.reload * 0.82); break;
+        case 2: player.bolts = Math.Min(player.bolts + 1, 9); break;
+        case 3: player.speed += 0.1; break;
+        case 4: player.blades = Math.Min(player.blades + 1, 8); break;
+        case 5: player.magnet += 1.2; break;
+        case 6: player.healthMost += 25; player.health = Math.Min(player.health + 50, player.healthMost); break;
+        case 7: player.pierce += 1; break;
+    }
+    player.pending -= 1;
+    if (player.pending > 0) Offer(player, match);
+}
+
+// Three different ones, none that would change nothing
+void Offer(mut Player player, mut Match match)
+{
+    player.choice0 = -1;
+    player.choice1 = -1;
+    player.choice0 = Another(player, match);
+    player.choice1 = Another(player, match);
+    player.choice2 = Another(player, match);
+}
+
+int Another(Player player, mut Match match)
+{
+    mut var pick = match.random.NextInt(8);
+    while (pick == player.choice0 || pick == player.choice1 || pick == 1 && player.reload <= 0.12
+           || pick == 2 && player.bolts >= 9 || pick == 4 && player.blades >= 8) pick = (pick + 1) % 8;
+    return pick;
+}
+
+// ----------------------------------------------------------------------------------------------------------- players
+
+float2 KeepIn(float2 at, float radius)
+{
+    return float2(Math.Clamp(at.x, radius, Arena.SIZE - radius), Math.Clamp(at.y, radius, Arena.SIZE - radius));
+}
+
+float2 PushedOut(float2 at, float radius, List<float2> pillars)
+{
+    mut var result = at;
+    foreach (var pillar in pillars)
+    {
+        var away = result - pillar;
+        var least = radius + 0.55;
+        var square = Math.Dot(away, away);
+        if (square >= least * least || square < 0.0001) continue;
+        result = pillar + away * (least / Math.Sqrt(square));
+    }
+    return result;
+}
+
+system MovePlayers(mut Player player, mut Pos pos, Controls input, Time time, Tuning tuning, mut Match match,
+                   query (Enemy enemy, Pos pos) enemies, query (Gem gem, Pos pos) gems, query (Pos pos, with Pillar) pillars)
+{
+    mut List<float2> blocks = [];
+    foreach (var row in pillars) blocks.Add(row.pos.at);
+    mut float2 move = input.move;
+    if (player.auto) move = AutoMove(player, pos.at, enemies, gems);
+    if (player.down || match.over) move = float2(0, 0);
+    player.move = move;
+    if (move.x < -0.01) player.left = true;
+    if (move.x > 0.01) player.left = false;
+    pos.at = KeepIn(PushedOut(pos.at + move * (tuning.playerSpeed * player.speed * time.dt), 0.35, blocks), 0.4);
+
+    player.hurt = Math.Max(0, player.hurt - time.dt);
+    if (player.down) return;
+    player.regen += time.dt;
+    if (player.regen >= 2)
+    {
+        player.regen = 0;
+        if (player.health < player.healthMost) player.health += 1;
+    }
+    while (player.xp >= player.xpNext)
+    {
+        player.xp -= player.xpNext;
+        player.level += 1;
+        player.xpNext = 3 + player.level * 3;
+        player.pending += 1;
+        if (player.pending == 1) Offer(player, match);
+        Send(Fx { kind = FxKind.LevelUp, at = pos.at, value = player.level });
+    }
+    if (player.auto && player.pending > 0) Take(player, player.choice0, match);
+}
+
+// Away from what is close, towards the nearest gem, and around the middle rather than along the walls
+float2 AutoMove(Player player, float2 at, query (Enemy enemy, Pos pos) enemies, query (Gem gem, Pos pos) gems)
+{
+    mut var want = float2(0, 0);
+    foreach (var row in enemies)
+    {
+        var away = at - row.pos.at;
+        var square = Math.Dot(away, away);
+        if (square < 16 && square > 0.0001) want += away * (2.5 / (square * Math.Sqrt(square)) + 0.02);
+    }
+    mut var best = 81.0;
+    mut var gem = float2(0, 0);
+    foreach (var row in gems)
+    {
+        var to = row.pos.at - at;
+        var square = Math.Dot(to, to);
+        if (square < best) { best = square; gem = to; }
+    }
+    if (best < 81 && best > 0.01) want += gem * (0.55 / Math.Sqrt(best));
+    want += (float2(Arena.SIZE / 2, Arena.SIZE / 2) - at) * 0.025;
+    var length = Math.Length(want);
+    return length > 1 ? want / length : want;
+}
+
+[After(MovePlayers)]
+system Shoot(mut Player player, Pos pos, Tuning tuning, Time time, Match match, query (Pos pos, with Enemy) enemies)
+{
+    player.wait = Math.Max(0, player.wait - time.dt);
+    if (player.down || match.over || player.wait > 0) return;
+    mut var best = 100.0;
+    mut var way = float2(0, 0);
+    foreach (var row in enemies)
+    {
+        var to = row.pos.at - pos.at;
+        var square = Math.Dot(to, to);
+        if (square < best) { best = square; way = to; }
+    }
+    if (best >= 100 || best < 0.0001) return;
+    way /= Math.Sqrt(best);
+    player.wait = player.reload;
+    for (var i = 0; i < player.bolts; i++)
+    {
+        var turn = (i - (player.bolts - 1) * 0.5) * 0.17;
+        var c = Math.Cos(turn);
+        var s = Math.Sin(turn);
+        var to = float2(way.x * c - way.y * s, way.x * s + way.y * c);
+        Spawn(Bolt { velocity = to * tuning.boltSpeed, damage = player.damage, pierce = player.pierce, owner = this },
+              Pos { at = pos.at + to * 0.4 - float2(0, 0.3) });
+    }
+    Send(Fx { kind = FxKind.Shoot, at = pos.at });
+}
+
+[After(Shoot)]
+system HoldBlades(Player player, Pos pos, query (Blade blade) blades)
+{
+    mut var held = 0;
+    foreach (var row in blades) if (row.blade.owner == this) held += 1;
+    if (held < player.blades) Spawn(Blade { owner = this, index = held }, Pos { at = pos.at });
+}
+
+[After(HoldBlades)]
+system TurnBlades(Blade blade, mut Pos pos, Time time, World world)
+{
+    if (!world.Has<Player>(blade.owner)) { this.Destroy(); return; }
+    var player = world.Get<Player>(blade.owner);
+    var around = time.t * 3.2 + blade.index * 6.2831853 / Math.Max(1, player.blades);
+    pos.at = world.Get<Pos>(blade.owner).at + float2(Math.Cos(around), Math.Sin(around)) * 1.7;
+}
+
+// A friend beside a player who is down helps them up. With everyone down, the round is over
+[After(TurnBlades)]
+system HelpUp(mut Match match, mut World world, Time time, query (Player player, Pos pos) players)
+{
+    mut var there = 0;
+    mut var up = 0;
+    foreach (var row in players)
+    {
+        there += 1;
+        if (!row.player.down) { up += 1; continue; }
+        mut var helped = false;
+        foreach (var friend in players)
+            if (!friend.player.down && Math.Distance(friend.pos.at, row.pos.at) < 1.6) helped = true;
+        mut var player = row.player;
+        player.revive = Math.Max(0, player.revive + (helped ? time.dt / 2 : -time.dt / 4));
+        if (player.revive >= 1)
+        {
+            player.revive = 0;
+            player.down = false;
+            player.health = player.healthMost / 2;
+            player.hurt = 2;
+            Send(Fx { kind = FxKind.Heal, at = row.pos.at });
+        }
+        world.Set<Player>(row.entity, player);
+    }
+    if (match.over) match.overFor += time.dt;
+    else if (there > 0 && up == 0)
+    {
+        match.over = true;
+        Send(Fx { kind = FxKind.GameOver, at = float2(Arena.SIZE / 2, Arena.SIZE / 2) });
+    }
+}
+
+// ----------------------------------------------------------------------------------------------------------- enemies
+
+void SpawnEnemy(Kind kind, float2 at, float toughness)
+{
+    mut var enemy = Enemy { kind = kind };
+    switch (kind)
+    {
+        case Kind.Bat: enemy.health = 4; enemy.radius = 0.3; enemy.speed = 3.1; enemy.damage = 4; break;
+        case Kind.Slime: enemy.health = 9; enemy.radius = 0.36; enemy.speed = 1.5; enemy.damage = 6; break;
+        case Kind.Skeleton: enemy.health = 16; enemy.radius = 0.36; enemy.speed = 2; enemy.damage = 8; break;
+        case Kind.Ghoul: enemy.health = 30; enemy.radius = 0.4; enemy.speed = 2.5; enemy.damage = 11; break;
+        case Kind.Ogre: enemy.health = 240; enemy.radius = 0.85; enemy.speed = 1.3; enemy.damage = 25; break;
+    }
+    enemy.health = Math.Max(1, int(enemy.health * toughness));
+    enemy.healthMost = enemy.health;
+    Spawn(enemy, Pos { at = KeepIn(at, enemy.radius) });
+}
+
+// Which kinds come, by how long the round has gone on
+Kind Pick(mut Match match)
+{
+    var stage = match.time / 30;
+    var roll = match.random.NextFloat();
+    if (stage > 2 && roll < 0.012 + stage * 0.002) return Kind.Ogre;
+    if (stage > 3 && roll < 0.22) return Kind.Ghoul;
+    if (stage > 1 && roll < 0.5) return Kind.Skeleton;
+    return roll < 0.75 ? Kind.Slime : Kind.Bat;
+}
+
+[After(HelpUp)]
+system SpawnWaves(mut Match match, Tuning tuning, Time time, query (Player player, Pos pos) players,
+                  query (with Enemy) enemies)
+{
+    if (match.over) return;
+    match.time += time.dt;
+    match.spawnDebt += (tuning.spawnPerSecond + match.time * tuning.spawnGrowth) * time.dt;
+    mut var count = int(match.spawnDebt);
+    match.spawnDebt -= count;
+    // Counted here, as match.enemies doesn't have those that the last tick spawned
+    mut var there = 0;
+    foreach (var row in enemies) there += 1;
+    if (tuning.crowd > 0) count = Math.Min(tuning.crowd - there, 40);
+    else count = Math.Min(count, tuning.enemiesMost - there);
+    if (count <= 0) return;
+
+    mut List<float2> around = [];
+    foreach (var row in players) if (!row.player.down) around.Add(row.pos.at);
+    if (around.count == 0) return;
+    for (var i = 0; i < count; i++)
+    {
+        // Out of sight of the player it comes for, or as far as the arena goes
+        var middle = around[match.random.NextInt(around.count)];
+        mut var at = middle;
+        for (var attempt = 0; attempt < 6; attempt++)
+        {
+            var way = match.random.NextFloat() * 6.2831853;
+            at = KeepIn(middle + float2(Math.Cos(way), Math.Sin(way)) * (14 + match.random.NextFloat() * 4), 1);
+            if (Math.Distance(at, middle) > 9) break;
+        }
+        SpawnEnemy(Pick(match), at, tuning.enemyHealth * (1 + match.time / 150));
+    }
+}
+
+// Never one of the margin, wherever `at` is: an editor can put anything anywhere, and the crowd's step reads all the cells
+// around this one
+int CellOf(float2 at)
+{
+    var x = Math.Clamp(int(at.x / Arena.CELL), 0, Arena.CELLS - 3) + 1;
+    var y = Math.Clamp(int(at.y / Arena.CELL), 0, Arena.CELLS - 3) + 1;
+    return y * Arena.CELLS + x;
+}
+
+// The crowd in one step: enemies walk, push each other apart, hurt players, and are hurt by bolts and blades. One system,
+// as all of it asks the same grid
+[After(SpawnWaves)]
+system Swarm(mut Match match, mut World world, Tuning tuning, Time time,
+             query (Enemy enemy, Pos pos) enemies, query (Player player, Pos pos) players,
+             query (Bolt bolt, Pos pos) bolts, query (Blade blade, Pos pos) blades,
+             query (Pos pos, with Pillar) pillars, query (with Gem) gems)
+{
+    mut List<Entity> ids = [];
+    mut List<Foe> foes = [];
+    mut List<float2> at = [];
+    mut List<int> next = [];
+    mut List<int> first = [];
+    first.Resize(Arena.CELLS * Arena.CELLS);
+    for (var i = 0; i < first.count; i++) first[i] = -1;
+    foreach (var row in enemies)
+    {
+        var cell = CellOf(row.pos.at);
+        next.Add(first[cell]);
+        first[cell] = ids.count;
+        ids.Add(row.entity);
+        foes.Add(Foe { kind = row.enemy.kind, health = row.enemy.health, radius = Math.Max(0.1, row.enemy.radius), speed = row.enemy.speed,
+                       damage = row.enemy.damage, push = row.enemy.push, flash = row.enemy.flash,
+                       bladeWait = row.enemy.bladeWait, left = row.enemy.left });
+        at.Add(row.pos.at);
+    }
+    mut List<float2> blocks = [];
+    foreach (var row in pillars) blocks.Add(row.pos.at);
+    mut List<float2> heroes = [];
+    foreach (var row in players) if (!row.player.down) heroes.Add(row.pos.at);
+
+    // Walk to the nearest player, apart from each other. `to` is made from where all were, so the order doesn't matter
+    mut List<float2> to = [];
+    for (var i = 0; i < ids.count; i++)
+    {
+        mut var foe = foes[i];
+        var from = at[i];
+        mut var best = 1000000.0;
+        mut var way = float2(0, 0);
+        foreach (var hero in heroes)
+        {
+            var d = hero - from;
+            var square = Math.Dot(d, d);
+            if (square < best) { best = square; way = d; }
+        }
+        mut var walk = float2(0, 0);
+        if (best < 1000000 && best > 0.01) walk = way / Math.Sqrt(best) * (foe.speed * tuning.enemySpeed);
+        if (walk.x < -0.05) foe.left = true;
+        if (walk.x > 0.05) foe.left = false;
+        mut var apart = float2(0, 0);
+        var cell = CellOf(from);
+        for (var y = -1; y <= 1; y++)
+        {
+            for (var x = -1; x <= 1; x++)
+            {
+                for (var other = first[cell + y * Arena.CELLS + x]; other >= 0; other = next[other])
+                {
+                    if (other == i) continue;
+                    var away = from - at[other];
+                    var least = foe.radius + foes[other].radius;
+                    var square = Math.Dot(away, away);
+                    if (square >= least * least) continue;
+                    // The heavier one gives way less
+                    var share = foes[other].radius / least;
+                    if (square < 0.0001) apart += float2(i < other ? 0.02 : -0.02, 0.01);
+                    else apart += away * ((least / Math.Sqrt(square) - 1) * share * 0.5);
+                }
+            }
+        }
+        var length = Math.Length(apart);
+        if (length > 0.12) apart *= 0.12 / length;
+        to.Add(KeepIn(PushedOut(from + (walk + foe.push) * time.dt + apart, foe.radius, blocks), foe.radius));
+        foe.push *= 0.86;
+        foe.flash = Math.Max(0, foe.flash - time.dt);
+        foe.bladeWait = Math.Max(0, foe.bladeWait - time.dt);
+        foes[i] = foe;
+    }
+
+    // Bolts
+    foreach (var row in bolts)
+    {
+        mut var bolt = row.bolt;
+        mut var place = row.pos.at + bolt.velocity * time.dt;
+        bolt.life -= time.dt;
+        mut var gone = bolt.life <= 0 || place.x < 0 || place.y < 0 || place.x > Arena.SIZE || place.y > Arena.SIZE;
+        if (!gone) foreach (var block in blocks) if (Math.Distance(block, place) < 0.5) gone = true;
+        if (!gone && !match.over)
+        {
+            var cell = CellOf(place);
+            for (var y = -1; y <= 1 && !gone; y++)
+            {
+                for (var x = -1; x <= 1 && !gone; x++)
+                {
+                    for (var i = first[cell + y * Arena.CELLS + x]; i >= 0 && !gone; i = next[i])
+                    {
+                        if (foes[i].health <= 0 || ids[i] == bolt.last) continue;
+                        var d = to[i] - float2(0, 0.3) - place;
+                        var reach = foes[i].radius + 0.2;
+                        if (Math.Dot(d, d) >= reach * reach) continue;
+                        Strike(foes, i, bolt.damage, bolt.velocity * 0.45, to[i], bolt.owner, match, world);
+                        bolt.last = ids[i];
+                        if (bolt.pierce <= 0) gone = true;
+                        bolt.pierce -= 1;
+                    }
+                }
+            }
+        }
+        if (gone) { row.entity.Destroy(); continue; }
+        world.Set<Bolt>(row.entity, bolt);
+        world.Set<Pos>(row.entity, Pos { at = place });
+    }
+
+    // Blades, but not those of a player who is down
+    foreach (var row in blades)
+    {
+        if (match.over || !world.Has<Player>(row.blade.owner) || world.Get<Player>(row.blade.owner).down) continue;
+        var place = row.pos.at;
+        var cell = CellOf(KeepIn(place, 0.1));
+        for (var y = -1; y <= 1; y++)
+        {
+            for (var x = -1; x <= 1; x++)
+            {
+                for (var i = first[cell + y * Arena.CELLS + x]; i >= 0; i = next[i])
+                {
+                    if (foes[i].health <= 0 || foes[i].bladeWait > 0) continue;
+                    var d = to[i] - place;
+                    var reach = foes[i].radius + 0.45;
+                    var square = Math.Dot(d, d);
+                    if (square >= reach * reach) continue;
+                    var damage = world.Get<Player>(row.blade.owner).damage;
+                    Strike(foes, i, damage, d * (4 / Math.Max(0.1, Math.Sqrt(square))), to[i], row.blade.owner, match, world);
+                    foes[i].bladeWait = 0.4;
+                }
+            }
+        }
+    }
+
+    // Players that enemies touch
+    foreach (var row in players)
+    {
+        if (row.player.down || row.player.hurt > 0 || tuning.immortal || match.over) continue;
+        var place = row.pos.at;
+        mut var worst = 0;
+        var cell = CellOf(place);
+        for (var y = -1; y <= 1; y++)
+        {
+            for (var x = -1; x <= 1; x++)
+            {
+                for (var i = first[cell + y * Arena.CELLS + x]; i >= 0; i = next[i])
+                {
+                    if (foes[i].health <= 0) continue;
+                    if (Math.Distance(to[i], place) < foes[i].radius + 0.32) worst = Math.Max(worst, foes[i].damage);
+                }
+            }
+        }
+        if (worst == 0) continue;
+        mut var player = world.Get<Player>(row.entity);
+        player.health -= worst;
+        player.hurt = 0.5;
+        Send(Fx { kind = FxKind.Hurt, at = place, value = worst });
+        if (player.health <= 0)
+        {
+            player.health = 0;
+            player.down = true;
+            player.revive = 0;
+            Send(Fx { kind = FxKind.Down, at = place });
+        }
+        world.Set<Player>(row.entity, player);
+    }
+
+    // What is left of them
+    mut var alive = 0;
+    mut var dropped = 0;
+    foreach (var row in gems) dropped += 1;
+    for (var i = 0; i < ids.count; i++)
+    {
+        if (foes[i].health > 0)
+        {
+            alive += 1;
+            world.Edit<Enemy>(ids[i], enemy)
+            {
+                enemy.health = foes[i].health;
+                enemy.push = foes[i].push;
+                enemy.flash = foes[i].flash;
+                enemy.bladeWait = foes[i].bladeWait;
+                enemy.left = foes[i].left;
+            }
+            world.Set<Pos>(ids[i], Pos { at = to[i] });
+            continue;
+        }
+        ids[i].Destroy();
+        match.kills += 1;
+        Send(Fx { kind = FxKind.Kill, at = to[i], value = int(foes[i].kind) });
+        var worth = foes[i].kind == Kind.Ogre ? 25 : foes[i].kind == Kind.Ghoul ? 4 : foes[i].kind == Kind.Skeleton ? 2 : 1;
+        if (dropped >= Arena.GEMS_MOST) { match.gemBank += worth; continue; }
+        dropped += 1;
+        var heart = match.random.NextFloat() < 0.012;
+        mut var value = worth;
+        if (!heart) { value += match.gemBank; match.gemBank = 0; }
+        Spawn(Gem { value = value, size = heart ? 3 : value >= 20 ? 2 : value >= 3 ? 1 : 0 }, Pos { at = to[i] });
+    }
+    match.enemies = alive;
+}
+
+void Strike(mut List<Foe> foes, int i, int damage, float2 push, float2 where, Entity owner, mut Match match, mut World world)
+{
+    foes[i].health -= damage;
+    foes[i].flash = 0.12;
+    foes[i].push += push * (0.36 / foes[i].radius) * (foes[i].kind == Kind.Ogre ? 0.15 : 1);
+    Send(Fx { kind = FxKind.Hit, at = where, value = damage });
+    if (foes[i].health > 0 || !world.Has<Player>(owner)) return;
+    mut var player = world.Get<Player>(owner);
+    player.kills += 1;
+    world.Set<Player>(owner, player);
+}
+
+// -------------------------------------------------------------------------------------------------------------- gems
+
+[After(Swarm)]
+system PullGems(mut Gem gem, mut Pos pos, mut World world, Tuning tuning, Time time, query (Player player, Pos pos) players)
+{
+    if (gem.to == default)
+    {
+        mut var best = 1000000.0;
+        foreach (var row in players)
+        {
+            if (row.player.down) continue;
+            var far = Math.Distance(row.pos.at, pos.at);
+            if (far < row.player.magnet && far < best) { best = far; gem.to = row.entity; }
+        }
+        return;
+    }
+    if (!world.Has<Player>(gem.to)) { gem.to = default; return; }
+    mut var player = world.Get<Player>(gem.to);
+    if (player.down) { gem.to = default; return; }
+    var way = world.Get<Pos>(gem.to).at - pos.at;
+    var far = Math.Length(way);
+    var step = tuning.gemPull * time.dt;
+    if (far > step + 0.3) { pos.at += way * (step / far); return; }
+    if (gem.size == 3) player.health = Math.Min(player.health + 30, player.healthMost);
+    else player.xp += gem.value;
+    world.Set<Player>(gem.to, player);
+    Send(Fx { kind = gem.size == 3 ? FxKind.Heal : FxKind.Pickup, at = pos.at, value = gem.size });
+    this.Destroy();
+}

@@ -1,0 +1,8 @@
+// Written by the in-game editors ("Save level"), and read as the match starts: where the pillars stand.
+namespace Level
+{
+    const float2[8] PILLARS = [
+        float2(12, 12), float2(32, 12), float2(12, 32), float2(32, 32),
+        float2(22, 8), float2(22, 36), float2(8, 22), float2(36, 22)
+    ];
+}
