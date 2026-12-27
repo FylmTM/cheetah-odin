@@ -1,5 +1,5 @@
 #!/bin/bash
-# Every test of the frontend and of the game, those at the same time that don't disturb each other. --long: the arena's rules
+# Every test of the frontend and of the games, those at the same time that don't disturb each other. --long: the arena's rules
 # for 10000 ticks without optimization too. The logs are in .build/logs.
 cd "$(dirname "$0")/.." || exit 1
 bash dev-build.sh || exit 1
@@ -29,9 +29,11 @@ run cli      bash tests/cli.sh
 wait
 run host     bash tests/host.sh
 run arena    env TICKS=10000 bash tests/arena.sh
+sdl3() { bash tests/sdl3.sh && bash tests/game.sh sdl3; }
 wait
 run dev      bash tests/dev.sh # It measures, so it's not beside the ones that take all of the machine
-run game     bash tests/game.sh
+run raylib   bash tests/game.sh raylib
+run sdl3     sdl3
 run net      bash tests/net.sh
 wait
 if [ "$1" = --long ]; then run arena-O0 env TICKS=10000 LEVEL=-O0 bash tests/arena.sh; wait; fi

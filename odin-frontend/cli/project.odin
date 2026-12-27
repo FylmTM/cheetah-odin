@@ -18,6 +18,7 @@ Config :: struct {
 	view:       string,
 	tests:      string,
 	assets:     string,
+	graphics:   string, // What the view draws with: "raylib" or "sdl3"
 	sdk:        string,
 	window:     [2]int, // Its size at first
 }
@@ -80,6 +81,7 @@ find_project :: proc(from: string) -> (p: Project, ok: bool) {
 	or_default(&p.view, "view")
 	or_default(&p.tests, "tests")
 	or_default(&p.assets, "assets")
+	or_default(&p.graphics, "raylib")
 	or_default(&p.sdk, SDK)
 	for folder in ([]string{p.simulation, p.host, p.view, p.tests, p.assets}) {
 		inside := folder[0] != '/' && folder[0] != '.'
@@ -87,6 +89,7 @@ find_project :: proc(from: string) -> (p: Project, ok: bool) {
 		for r in folder do if r == ':' || r == '\\' || r == '"' do inside = false
 		if !inside { complain("%s: %q has to be a folder in the game's own, written with '/'", path, folder); return }
 	}
+	if p.graphics != "raylib" && p.graphics != "sdl3" { complain("%s: \"graphics\" is \"raylib\" or \"sdl3\", and not %q", path, p.graphics); return }
 	p.build = join(dir, ".build")
 	p.frontend = frontend_folder()
 	if p.frontend == "" { complain("the frontend's own folder isn't beside this program: set CHEETAH_ODIN to it"); return }
@@ -118,10 +121,17 @@ find_sdk :: proc(version: string) -> string {
 	from := fmt.aprintf("%s/PurrNet/Cheetah/purr", slashes(home))
 	found := make([dynamic]string)
 	entries, _ := os.read_all_directory_by_path(from, context.allocator)
-	for e in entries do if strings.has_prefix(e.name, version) do append(&found, fmt.aprintf("%s/%s", from, e.name))
+	for e in entries do if strings.has_prefix(e.name, version) && version_in(e.fullpath, e.name) == version do append(&found, fmt.aprintf("%s/%s", from, e.name))
 	slice.sort(found[:])
 	#reverse for f in found do if os.exists(join(slashes(f), "include/purr/embed.h")) do return strings.clone(slashes(f))
 	return ""
+}
+
+// What the SDK in this folder is: 0.52.0-dev-772470feb6ce is 0.52.0-dev, which doesn't go with what is written for 0.52.0
+@(private="file")
+version_in :: proc(folder, name: string) -> string {
+	if said, err := os.read_entire_file(join(folder, "VERSION"), context.allocator); err == nil do return strings.trim_space(string(said))
+	return name[:strings.last_index(name, "-")] if strings.contains(name, "-") else name
 }
 
 // ------------------------------------------------------------------------------------------------------ other programs

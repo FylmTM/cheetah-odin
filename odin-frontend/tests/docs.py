@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 COVERAGE = ROOT / 'odin-frontend/docs/coverage.md'
-DOCS = [ROOT / 'README.md', ROOT / 'NOTICE.md', ROOT / 'odin-frontend/README.md', *sorted(COVERAGE.parent.glob('*.md')), ROOT / 'game/README.md', ROOT / 'game/art/README.md']
+DOCS = [ROOT / 'README.md', ROOT / 'NOTICE.md', ROOT / 'odin-frontend/README.md', *sorted(COVERAGE.parent.glob('*.md')), *sorted(ROOT.glob('game-*/README.md')), *sorted(ROOT.glob('game-*/art/README.md'))]
 MARKS = {'✅': '🟩', '🟡': '🟨', '❌': '🟥'}
 wrong = []
 

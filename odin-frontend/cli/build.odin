@@ -89,7 +89,9 @@ compile_match :: proc(p: Project, mode: Mode, result: compiler.Result, start: ti
 
 // ---------------------------------------------------------------------------------------------------- the native programs
 
-odin_line :: proc(p: Project, command, folder: string, mode: Mode, more: ..string, program := false) -> []string {
+Raylib :: enum { None, Shared, Inside } // Whether what's built has raylib, and where from
+
+odin_line :: proc(p: Project, command, folder: string, mode: Mode, more: ..string, program := false, raylib := Raylib.None) -> []string {
 	line := make([dynamic]string)
 	append(&line, p.odin, command, folder)
 	append(&line, ..check_flags(p))
@@ -98,6 +100,7 @@ odin_line :: proc(p: Project, command, folder: string, mode: Mode, more: ..strin
 	// Cheetah's library asks Windows for files in the language of the machine, unless the program says it speaks UTF-8:
 	// without this no game would run in a folder whose name has other letters
 	when ODIN_OS == .Windows do if program do append(&line, fmt.aprintf("-resource:%s", join(p.frontend, "native/utf8.res")))
+	if raylib != .None && p.graphics == "raylib" do append(&line, fmt.aprintf("-define:RAYLIB_SHARED=%v", raylib == .Shared)) // Odin warns of one that nothing asks for
 	append(&line, ..more)
 	return line[:]
 }
@@ -175,8 +178,8 @@ settled_build :: proc(p: Project, build: proc(p: Project, mode: Mode) -> (change
 }
 
 view_line :: proc(p: Project, mode: Mode, to: string) -> []string {
-	return odin_line(p, "build", join(p.dir, p.view), mode, "-build-mode:shared", fmt.aprintf("-out:%s/%s", p.build, to), "-define:RAYLIB_SHARED=true",
-		"-export-dependencies:json", fmt.aprintf("-export-dependencies-file:%s", join(p.build, "dependencies.json")))
+	return odin_line(p, "build", join(p.dir, p.view), mode, "-build-mode:shared", fmt.aprintf("-out:%s/%s", p.build, to),
+		"-export-dependencies:json", fmt.aprintf("-export-dependencies-file:%s", join(p.build, "dependencies.json")), raylib = .Shared)
 }
 
 EXPORT :: "@(export) cheetah_view :: proc() -> app.View { return app.view(State, start, frame, stop) }"
@@ -256,10 +259,8 @@ stage_program :: proc(p: Project, mode: Mode, all: ^Publication) -> bool {
 	made_of := fmt.aprintf("%s\n%v\n%s\n%s", text, newest(join(p.frontend, "cheetah")), p.frontend, p.sdk_dir)
 	if !mode.release && os.exists(target) do if old, err := os.read_entire_file(stamp, context.allocator); err == nil && string(old) == made_of do return true
 	if !make_program(p, mode, text) do return false
-	if !mode.release {
-		if !put_raylib(p) do return false
-		stage_gone(all, stamp) // What it says is of another program from here on
-	}
+	if !put_library(p, filepath.dir(target), mode.release) do return false
+	if !mode.release do stage_gone(all, stamp) // What it says is of another program from here on
 	if !stage_file(all, made, target, true) do return false
 	if os.exists(symbols_of(made)) && !stage_file(all, symbols_of(made), symbols_of(target), true) do return false
 	if !mode.release && !stage_text(all, stamp, made_of) do return false
@@ -282,7 +283,7 @@ is_program :: proc(path: string) -> bool {
 
 @(private)
 program_text :: proc(p: Project, release: bool, library: string) -> string { // `library`: the folder of the match that a release goes with
-	return fmt.aprintf("%spackage main\n\nimport \"core:os\"\nimport \"cheetah:app\"\n%s\nmain :: proc() {{ os.exit(app.run({{name = %q, title = %q, size = {{%d, %d}}, assets = %q, view = %s, library = %d}})) }}\n", GENERATED,
+	return fmt.aprintf("%spackage main\n\nimport \"core:os\"\nimport \"cheetah:app\"\nimport graphics \"cheetah:%s\"\n%s\nmain :: proc() {{ os.exit(app.run({{window = graphics.WINDOW, name = %q, title = %q, size = {{%d, %d}}, assets = %q, view = %s, library = %d}})) }}\n", GENERATED, p.graphics,
 		fmt.aprintf("import view \"game:%s\"\n", p.view) if release else "", p.name, p.title, p.window.x, p.window.y, p.assets, "view.cheetah_view()" if release else "{}", match.library_mark(library) if release else 0)
 }
 
@@ -293,8 +294,8 @@ make_program :: proc(p: Project, mode: Mode, text: string) -> bool {
 	os.make_directory_all(folder)
 	path := join(folder, "main.odin")
 	if old, err := os.read_entire_file(path, context.allocator); err != nil || string(old) != text do if !write_whole(path, text) do return false
-	return odin(odin_line(p, "build", folder, mode, fmt.aprintf("-out:%s", made), fmt.aprintf("-define:RAYLIB_SHARED=%v", !mode.release),
-		"-source-code-locations:filename" if mode.release else "-source-code-locations:normal", program = true)) // One for others says nothing of the folders on this machine
+	return odin(odin_line(p, "build", folder, mode, fmt.aprintf("-out:%s", made),
+		"-source-code-locations:filename" if mode.release else "-source-code-locations:normal", program = true, raylib = .Inside if mode.release else .Shared)) // One for others says nothing of the folders on this machine
 }
 
 @(private)
@@ -351,14 +352,17 @@ exports_view :: proc(path: string) -> bool {
 	}
 }
 
-// Beside the programs that load it: the view's library and the program around it have to share one
-put_raylib :: proc(p: Project) -> bool {
+// The graphics library, beside the programs that load it: the view's own and the program around it have to share one. A release
+// has raylib in it, and SDL3 never is
+put_library :: proc(p: Project, folder: string, release: bool) -> bool {
 	when ODIN_OS != .Windows do return true
-	to := join(p.build, "raylib.dll")
-	if os.exists(to) do return true
-	root := run_quietly({p.odin, "root"})
-	dll := join(slashes(strings.trim_space(root.out)), "vendor/raylib/windows/raylib.dll")
-	if e := os.copy_file(to, dll); e != nil { complain("%s can't be copied: %v", dll, e); return false }
+	if release && p.graphics == "raylib" do return true
+	name := "SDL3.dll" if p.graphics == "sdl3" else "raylib.dll"
+	from := join(slashes(strings.trim_space(run_quietly({p.odin, "root"}).out)), "vendor/sdl3" if p.graphics == "sdl3" else "vendor/raylib/windows", name)
+	to := join(slashes(folder), name)
+	if there, known := number_of(to); known do if wanted, is := number_of(from); is && wanted == there do return true // Another Odin has another
+	os.make_directory_all(folder)
+	if e := os.copy_file(to, from); e != nil { complain("%s can't be copied to %s: %v", from, to, e); return false }
 	return true
 }
 
@@ -478,13 +482,12 @@ run_tests :: proc(p: Project, mode: Mode, args: []string) -> int {
 	}
 	entries, _ := os.read_all_directory_by_path(dir, context.allocator)
 	for e in entries do if text, err := os.read_entire_file(join(dir, e.name), context.allocator); err == nil do draws |= strings.contains(string(text), "vendor:raylib") || strings.contains(string(text), fmt.aprintf("/%s\"", p.view)) || strings.contains(string(text), fmt.aprintf(":%s\"", p.view))
-	if !ensure_native(p) || !put_raylib(p) || !build_match(p, mode, tests_match(p)) do return 1
+	if !ensure_native(p) || !put_library(p, p.build, false) || !build_match(p, mode, tests_match(p)) do return 1
 	unlock_build()
 	start := time.tick_now()
 	line := make([dynamic]string)
 	append(&line, ..odin_line(p, "test", dir, mode, fmt.aprintf("-out:%s/tests.exe", p.build), "-define:ODIN_TEST_THREADS=1", "-define:ODIN_TEST_FANCY=false",
-		fmt.aprintf("-define:CHEETAH_MATCH=%s", tests_match(p)), fmt.aprintf("-define:CHEETAH_GAME=%s", p.dir), program = true))
-	if draws do append(&line, "-define:RAYLIB_SHARED=true") // They import the view
+		fmt.aprintf("-define:CHEETAH_MATCH=%s", tests_match(p)), fmt.aprintf("-define:CHEETAH_GAME=%s", p.dir), program = true, raylib = .Shared if draws else .None)) // They import the view
 	append(&line, ..flags[:])
 	if len(names) > 0 do append(&line, fmt.aprintf("-define:ODIN_TEST_NAMES=%s", strings.join(names[:], ",")))
 	// Odin's runner is as content with a test that a `when` leaves out as with one that's fine

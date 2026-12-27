@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The arena's rules in Odin (../../game) against those it was ported from (arena/original, Cheetah's own language, untouched):
+# The arena's rules in Odin (../../game-raylib) against those it was ported from (arena/original, Cheetah's own language, untouched):
 # the same script of players, inputs, commands and seeds, and every entity's id and every field the same after every tick. The
 # Odin one also guesses wrong and rolls back all along. Every event, whom it's for and its number is compared too, and with
 # wire/ the schema, the numbers in packets and the schedule.
@@ -8,11 +8,11 @@
 # and the names, which wire/ writes alike first: playerSpeed and player_speed are one, and so are an enum and its number.
 cd "$(dirname "$0")/.." || exit 1
 cheetah=.build/cheetah.exe
-sdk=${CHEETAH_SDK:-$(ls -d "$LOCALAPPDATA"/PurrNet/Cheetah/purr/0.52.0-* | tail -1)}
+sdk=${CHEETAH_SDK:-$(ls -d "$LOCALAPPDATA"/PurrNet/Cheetah/purr/0.52.0-???????????? | tail -1)}
 sdk=$(cygpath -m "$sdk")
 out=.build/arena; mkdir -p $out/run; rm -f .build/arena/run/*.a .build/arena/run/*.b
 ticks=${TICKS:-10000}
-(cd ../game && ../odin-frontend/$cheetah lower > /dev/null) || exit 1
+(cd ../game-raylib && ../odin-frontend/$cheetah lower > /dev/null) || exit 1
 build() { # name, sources
     mkdir -p $out/$1
     "$sdk/bin/purr.exe" unity "$2" -o $out/$1 ${LEVEL:--O2} > $out/$1.log 2>&1 || { cat $out/$1.log; return 1; }
@@ -26,7 +26,7 @@ build() { # name, sources
     clang -std=c11 -O2 -w -D_CRT_SECURE_NO_WARNINGS -I"$sdk/include" -I$out/$1/gen -I$out/$1 -DBANK=$(grep -o -m1 "gem_*[bB]ank" $h) tests/arena/oracle.c -o $out/$1/oracle.exe
 }
 build original tests/arena/original/game & a=$!
-build odin ../game/.build/purr & b=$!
+build odin ../game-raylib/.build/purr & b=$!
 wait $a && wait $b || exit 1
 odin build tests/arena/wire -out:$out/wire.exe && $out/wire.exe $out/original $out/odin || exit 1
 library() { ls $out/$1/game-*.dll | sort -V | tail -1; }

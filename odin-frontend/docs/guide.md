@@ -60,9 +60,9 @@ cheetah run --together 2  # Two players in one match
 
 | Path | What goes there |
 |---|---|
-| `cheetah.json` | The game's `name`, `title` and `window` size |
+| `cheetah.json` | The game's `name`, `title`, `window` size and `graphics` library |
 | `sim/` | The rules. They use `cheetah:sim` |
-| `view/` | Drawing, sound and tools. They use `cheetah:app`, `cheetah:match` and raylib |
+| `view/` | Drawing, sound and tools. They use `cheetah:app`, `cheetah:match` and raylib or SDL3 |
 | `tests/` | Ordinary Odin `@(test)` procedures. They use `cheetah:match` too |
 | `assets/` | Files for the view: `app.asset(a, "atlas.png")` gives the path of one |
 | `.build/` | Everything generated. You can delete it |
@@ -498,6 +498,27 @@ frame :: proc(s: ^State, a: ^app.App) {
   `.Verified` for what's certain, a little later: for scores, counts and saves.
 - Strings and lists from the match are valid until the next frame. Copy what you keep.
 - Ask `a.input` for keys and the mouse instead of raylib. Then scripts and tests can play the game too.
+- `raylib.play_sound(a, sound)` of `cheetah:raylib` plays a sound, unless the game was started with `--mute`.
+
+### With SDL3
+
+raylib is the easy way. With SDL3 you decide what the graphics card does, for your own shaders and thousands of sprites. Say so in
+`cheetah.json`:
+
+```json
+{"name": "rocks", "title": "Rocks", "graphics": "sdl3"}
+```
+
+- `sdl3.of(a)` of `cheetah:sdl3` has the device, the window and the frame's command buffer. Draw into its `target` with
+  `vendor:sdl3`. The program opens the window, reads the devices and shows the frame.
+- `cheetah:sdl3` also has textures, sounds, and drawing many sprites at once. [`sdl3.odin`](../cheetah/sdl3/sdl3.odin) begins with a
+  small view to copy.
+- `python odin-frontend\tools\shaders.py <folder of .hlsl files> <folder in assets>` builds shaders for Direct3D 12 and Vulkan. It needs
+  Microsoft's `dxc`; players don't. `sdl3.load_pipeline` loads them. While `cheetah dev` runs, built shaders are loaded again if your view
+  does so on `a.assets_changed`, as for all assets.
+- `SDL3.dll` is put beside the program, and into the package.
+
+[Arena Survivors](../../game-sdl3/README.md) is drawn like this, and [once more with raylib](../../game-raylib/README.md).
 
 ## Tests
 
@@ -612,7 +633,7 @@ In a view, `match.request(a.m, .Connect, "127.0.0.1/0", 7777)` does what the sec
 ## Share your game
 
 `cheetah package` puts an optimized game into `.build/package/<name>/`, ready to be zipped. Its `licenses` folder has the
-licences of this frontend, Cheetah, Odin, raylib, and of the packages and `vendor` libraries that you import. For anything
+licences of this frontend, Cheetah, Odin, raylib or SDL3, and of the packages and `vendor` libraries that you import. For anything
 else, such as fonts or music, put the files into a `licenses` folder in your game: they get into `licenses/game`. Look at the result before
 you share it.
 

@@ -1,7 +1,7 @@
-// The program around a game: a raylib window, the match, and the game's view, which is swapped in while it runs.
+// The program around a game: a window, the match, and the game's view, which is swapped in while it runs.
 //
-// The view is an ordinary Odin package that draws with raylib. It keeps everything of its own in one struct, and says what
-// it has to do in three procedures:
+// The view is an ordinary Odin package that draws with raylib, or with SDL3 (see cheetah:sdl3). It keeps everything of its own
+// in one struct, and says what it has to do in three procedures:
 //
 //	package view
 //	import "cheetah:app"
@@ -34,8 +34,6 @@ import "core:strings"
 import "core:sys/windows"
 import "core:time"
 import "cheetah:match"
-import rl "vendor:raylib"
-import "vendor:raylib/rlgl"
 
 // What the view gets every frame
 App :: struct {
@@ -52,6 +50,7 @@ App :: struct {
 	assets_changed: bool, // Something in the assets' folder isn't as it was the frame before
 	developing:     bool,
 	times:          Times, // The last frame's
+	native:         rawptr, // What the graphics library has for the view: `sdl3.of(a)`. Nothing with raylib
 
 	// The view's to set
 	typing:         bool, // A text field has the keyboard: the match gets no keys
@@ -61,7 +60,7 @@ App :: struct {
 	asked:          [dynamic]string,
 }
 
-Times :: struct { match, view, draw: f32 } // Milliseconds
+Times :: struct { match, view, draw, present: f32 } // Milliseconds
 
 View :: struct {
 	stamp:  u64,
@@ -79,6 +78,7 @@ Options :: struct {
 	name, title: string,
 	size:        [2]int, // The window's at first. 1280 by 720
 	assets:      string, // The folder's name in the game's own
+	window:      Window, // raylib.WINDOW or sdl3.WINDOW
 	view:        View, // Empty: loaded from the one that's built beside the program, and again whenever that changes
 	library:     u64, // Of the match that a view in the program itself was built with (match.library_mark)
 }
@@ -163,19 +163,11 @@ run :: proc(options: Options) -> int {
 	}
 
 	size := args.size if args.size != {} else options.size if options.size != {} else {1280, 720}
-	rl.SetTraceLogLevel(.WARNING)
-	// Without ALWAYS_RUN raylib stops at a minimized window until it gets an event, and the others in the match lose this player
-	flags := rl.ConfigFlags{.WINDOW_RESIZABLE, .WINDOW_ALWAYS_RUN}
-	if !args.fast do flags += {.VSYNC_HINT}
-	if args.hidden do flags += {.WINDOW_HIDDEN}
-	rl.SetConfigFlags(flags)
-	rl.InitWindow(i32(size.x), i32(size.y), strings.clone_to_cstring(options.title))
-	if !rl.IsWindowReady() { fmt.eprintln("cheetah: no window can be opened here"); return 1 }
-	defer rl.CloseWindow()
-	rl.SetExitKey(.KEY_NULL)
-	if !a.mute do rl.InitAudioDevice()
-	defer if !a.mute do rl.CloseAudioDevice()
+	w := options.window
+	if !w.open({options.title, size, args.fast, args.hidden, a.mute}) { fmt.eprintln("cheetah: no window can be opened here"); return 1 }
+	defer w.close()
 
+	a.native = w.native()
 	a.size = {f32(size.x), f32(size.y)}
 	l.view.start(l.state, &a)
 	defer l.view.stop(l.state, &a)
@@ -195,7 +187,9 @@ run :: proc(options: Options) -> int {
 	been: bool // In a match
 	alone: time.Tick // Since when it stays for the others
 	took :: proc(since: time.Tick) -> f32 { return f32(time.duration_milliseconds(time.tick_since(since))) }
-	for !a.quit && !rl.WindowShouldClose() {
+	for !a.quit {
+		devices, stays := w.devices()
+		if !stays do break
 		if args.frames > 0 && a.frame >= args.frames {
 			if !args.stay || match.players(&m) <= 1 do break
 			if alone == {} do alone = time.tick_now()
@@ -223,8 +217,8 @@ run :: proc(options: Options) -> int {
 			if seen != assets_were && seen == assets_seen { assets_were = seen; a.assets_changed = true } // Once whoever writes there is done
 			assets_seen = seen
 		}
-		a.input = read_devices() if len(args.deeds) == 0 else play(args.deeds[:], a.frame, &pointer) if !waiting else {}
-		a.size = {f32(rl.GetScreenWidth()), f32(rl.GetScreenHeight())}
+		a.input = devices if len(args.deeds) == 0 else play(args.deeds[:], a.frame, &pointer) if !waiting else {}
+		a.size = w.size()
 
 		use_console(&console, &a)
 
@@ -246,26 +240,32 @@ run :: proc(options: Options) -> int {
 			a.reloaded = look(&l, &a, &m)
 		}
 
+		pictures := args.shot != "" && a.frame + 1 == args.shot_at
+		for d in args.deeds do pictures |= d.what == "shot" && d.frame == a.frame
+		pictures &&= !waiting
 		began = time.tick_now()
-		rl.BeginDrawing()
+		w.begin(pictures)
+		a.times.present = took(began)
+		began = time.tick_now()
 		if a.developing && behind(&l, &m) {
-			rl.ClearBackground(rl.BLACK)
-			rl.DrawText("The view that goes with these rules can't be loaded yet", 10, 10, 20, rl.GRAY)
+			w.rectangle({}, a.size, {0, 0, 0, 255})
+			w.text("The view that goes with these rules can't be loaded yet", {10, 10}, {130, 130, 130, 255})
 			time.sleep(10 * time.Millisecond) // A scripted run doesn't end before it's here
 		} else do l.view.frame(l.state, &a)
 		a.times.view = took(began)
 		began = time.tick_now()
-		if a.developing { notice(&l, a.size); draw_console(&console, a.size) }
-		rlgl.DrawRenderBatchActive() // What EndDrawing would do first: it's drawing, not presenting
-		if !waiting {
-			for &d in args.deeds do if d.what == "shot" && d.frame == a.frame { d.done = true; if !take_picture(d.text) do code = 1 }
-			if args.shot != "" && a.frame + 1 == args.shot_at { pictured = true; if !take_picture(args.shot) do code = 1 }
+		if a.developing { notice(&l, w, a.size); draw_console(&console, w, a.size) }
+		w.finish()
+		if pictures {
+			for &d in args.deeds do if d.what == "shot" && d.frame == a.frame { d.done = true; if !take_picture(w, d.text) do code = 1 }
+			if args.shot != "" && a.frame + 1 == args.shot_at { pictured = true; if !take_picture(w, args.shot) do code = 1 }
 		}
 		a.times.draw = took(began)
-		rl.EndDrawing()
-		if args.bench && a.frame > WARM_UP { append(&times[.Match], a.times.match); append(&times[.View], a.times.view); append(&times[.Draw], a.times.draw) }
-		if rl.IsWindowMinimized() do time.sleep(10 * time.Millisecond) // Nothing waits for the screen then
-		if a.fullscreen != rl.IsWindowState({.BORDERLESS_WINDOWED_MODE}) do rl.ToggleBorderlessWindowed()
+		began = time.tick_now()
+		w.show()
+		a.times.present += took(began)
+		if args.bench && a.frame > WARM_UP { append(&times[.Match], a.times.match); append(&times[.View], a.times.view); append(&times[.Draw], a.times.draw); append(&times[.Present], a.times.present) }
+		w.fullscreen(a.fullscreen)
 		if a.frame == 0 do for given in a.args do if strings.has_prefix(given, "--") && !slice.contains(a.asked[:], given) {
 			fmt.eprintfln("cheetah: nothing here takes %s", given)
 			if args.frames > 0 { code = 1; a.quit = true } // A scripted run isn't the one that was asked for
@@ -336,7 +336,7 @@ sources_of :: proc(match_folder: string) -> string {
 	return ""
 }
 
-// A file among the assets, for raylib
+// A file among the assets, for raylib or SDL
 asset :: proc(a: ^App, name: string) -> cstring { return fmt.ctprintf("%s/%s", a.assets, name) }
 
 // Whether the program was started with it: `app.flag(a, "--editor")`. Ask in `start`: what nobody asked for by the first
@@ -359,13 +359,6 @@ number :: proc(a: ^App, name: string, otherwise := 0) -> int {
 	n, ok := strconv.parse_int(text)
 	if !ok { fmt.eprintfln("cheetah: %s takes a number, not %s", name, text); return otherwise }
 	return n
-}
-
-play_sound :: proc(a: ^App, sound: rl.Sound, volume: f32 = 1, pitch: f32 = 1) {
-	if a.mute do return
-	rl.SetSoundVolume(sound, volume)
-	rl.SetSoundPitch(sound, pitch)
-	rl.PlaySound(sound)
 }
 
 @(private)
@@ -519,20 +512,18 @@ id_of :: proc(path: string) -> (id: [2]u64, ok: bool) {
 said_by :: proc(m: ^match.Match) -> string { s := match.status(m); return strings.clone(match.text_of(s.message_bytes[:]), context.temp_allocator) }
 
 @(private)
-take_picture :: proc(path: string) -> bool {
-	picture := rl.LoadImageFromScreen()
-	defer rl.UnloadImage(picture)
-	if rl.ExportImage(picture, fmt.ctprint(path)) do return true
+take_picture :: proc(w: Window, path: string) -> bool {
+	if w.save(path) do return true
 	fmt.eprintfln("cheetah: %s can't be written", path)
 	return false
 }
 
-@(private) Part :: enum { Match, View, Draw, Frame }
+@(private) Part :: enum { Match, View, Draw, Present, Frame }
 
 @(private)
 print_bench :: proc(name: string, frames: int, times: ^[Part][dynamic]f32, entities: int) {
 	fmt.printf(`{{"game":"%s","frames":%d,"entities":%d`, name, frames, entities)
-	words := [Part]string{.Match = "match_ms", .View = "view_ms", .Draw = "draw_ms", .Frame = "frame_ms"}
+	words := [Part]string{.Match = "match_ms", .View = "view_ms", .Draw = "draw_ms", .Present = "present_ms", .Frame = "frame_ms"}
 	for word, part in words {
 		all := times[part][:]
 		slice.sort(all)

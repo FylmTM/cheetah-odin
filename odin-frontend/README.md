@@ -15,7 +15,7 @@ cheetah dev
 - **[Coverage](docs/coverage.md)**: which of Cheetah's features work
 - **[Limits](docs/limits.md)**: what doesn't, and what to do instead
 - **[Design](docs/design.md)**: how it's made
-- **[Arena Survivors](../game/README.md)**: a whole game made with it
+- **Arena Survivors**: a whole game made with it, drawn with [raylib](../game-raylib/README.md) and with [SDL3](../game-sdl3/README.md)
 
 ## Tests
 
@@ -44,7 +44,8 @@ Logs are in `.build/logs`. Each test also runs by itself, such as `bash tests/ne
 | `host` | Builds that are cut off or run at once, strange names, packages, recordings |
 | `net` | Several programs over a bad network record the same match, and nobody is sent another's secrets |
 | `arena` | The arena's rules play the same as the original in Purr: eight matches of 10,000 ticks, tick by tick. Eleven deliberate mistakes are each noticed |
-| `game` | The arena's own tests, a session in its editor compared with pictures, two programs in one match, its package |
+| `raylib` | The raylib arena's own tests, a session in its editor compared with pictures, two programs in one match, its package |
+| `sdl3` | The same for the SDL3 arena. Its view, sprites and shaders change while it runs, and Direct3D 12 and Vulkan draw the same picture |
 | `guide` | The code in the guide builds and passes its tests, and the docs' links and counts are right |
 | `small` | A small game runs without a window |
 

@@ -5,7 +5,6 @@ import "core:os"
 import "core:strings"
 import "core:unicode/utf8"
 import "cheetah:match"
-import rl "vendor:raylib"
 
 // The backquote key opens a line for the match's `dev` commands and for a few tools of Cheetah's own: `help` lists them.
 // Tab completes, Page Up shows earlier answers, the arrows go through what was entered before, and `bind F6 give_gold 100` puts a line on a key. Only in
@@ -128,15 +127,12 @@ say :: proc(c: ^Console, text: string, kind: type_of(Answer{}.kind)) {
 take_keys :: proc(i: ^match.Input) { i.keys, i.keys_pressed, i.text_count = {}, {}, 0 }
 
 @(private)
-draw_console :: proc(c: ^Console, size: [2]f32) {
+draw_console :: proc(c: ^Console, w: Window, size: [2]f32) {
 	LINE :: 18
-	FONT :: 10
-	width := i32(size.x)
-	draw :: proc(text: string, x, y: i32, color: rl.Color) { rl.DrawText(strings.clone_to_cstring(text, context.temp_allocator), x, y, FONT, color) }
 	if !c.open {
 		if c.left > 0 && len(c.said) > 0 {
-			rl.DrawRectangle(0, 0, width, LINE + 4, {10, 14, 24, 220})
-			draw(c.said[len(c.said) - 1].text, 10, 6, {190, 230, 200, 255})
+			w.rectangle({}, {size.x, LINE + 4}, {10, 14, 24, 220})
+			w.text(c.said[len(c.said) - 1].text, {10, 6}, {190, 230, 200, 255})
 		}
 		return
 	}
@@ -144,18 +140,18 @@ draw_console :: proc(c: ^Console, size: [2]f32) {
 	hints = hints[:min(len(hints), 6)]
 	last := len(c.said) - c.back
 	shown := c.said[max(last - SHOWN, 0):last]
-	height := i32(len(shown) + len(hints) + 1) * LINE + 14
-	rl.DrawRectangle(0, 0, width, height, {10, 14, 24, 235})
-	y := i32(6)
+	height := f32((len(shown) + len(hints) + 1) * LINE + 14)
+	w.rectangle({}, {size.x, height}, {10, 14, 24, 235})
+	y := f32(6)
 	for s in shown {
-		color := rl.Color{190, 230, 200, 255}
+		color := Color{190, 230, 200, 255}
 		switch s.kind { case .Fine: case .Entered: color = {150, 160, 180, 255}; case .Wrong: color = {255, 150, 140, 255} }
-		draw(s.text, 10, y, color)
+		w.text(s.text, {10, y}, color)
 		y += LINE
 	}
-	draw(">", 10, y, {255, 215, 120, 255})
-	draw(all(c), 22, y, rl.WHITE)
-	rl.DrawRectangle(22 + rl.MeasureText(strings.clone_to_cstring(before(c), context.temp_allocator), FONT) + 1, y - 1, 1, FONT + 2, {255, 215, 120, 255})
-	for h in hints { y += LINE; draw(h, 22, y, {130, 145, 170, 255}) }
-	rl.DrawRectangle(0, height, width, 1, {255, 215, 120, 90})
+	w.text(">", {10, y}, {255, 215, 120, 255})
+	w.text(all(c), {22, y}, 255)
+	w.rectangle({22 + w.text_width(before(c)) + 1, y - 1}, {1, 12}, {255, 215, 120, 255})
+	for h in hints { y += LINE; w.text(h, {22, y}, {130, 145, 170, 255}) }
+	w.rectangle({0, height}, {size.x, 1}, {255, 215, 120, 90})
 }

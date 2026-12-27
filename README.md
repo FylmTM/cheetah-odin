@@ -10,7 +10,7 @@
 Write multiplayer games in [Odin](https://odin-lang.org). Your rules are ordinary Odin code. Cheetah runs them as a match, with prediction
 and rollback, so no rule has to know about the network.
 
-![Arena Survivors, the game in this repository](game/arena.png)
+![Arena Survivors, the game in this repository, drawn with SDL3](game-sdl3/arena.png)
 
 ```odin
 @(component) Player :: struct {
@@ -33,7 +33,7 @@ That's from the small game that `cheetah new` gives you. Change `SPEED` while it
 1. [Install](odin-frontend/docs/guide.md#install) Odin and Cheetah's SDK.
 2. Play the arena, in PowerShell:
    ```powershell
-   cd game
+   cd game-sdl3
    ..\odin-frontend\cheetah.cmd dev
    ```
 3. [Make your own game](odin-frontend/docs/guide.md#your-first-game).
@@ -47,7 +47,8 @@ That's from the small game that `cheetah new` gives you. Change `SPEED` while it
 | [Limits](odin-frontend/docs/limits.md) | What doesn't work, and what to do instead |
 | [Design](odin-frontend/docs/design.md) | How the frontend works |
 | [`odin-frontend/`](odin-frontend/README.md) | The `cheetah` command, the libraries for games, and the tests |
-| [`game/`](game/README.md) | Arena Survivors, a co-op game for one to four players |
+| [`game-raylib/`](game-raylib/README.md) | Arena Survivors, a co-op game for one to four players, drawn with raylib |
+| [`game-sdl3/`](game-sdl3/README.md) | The same game drawn with SDL3 on the graphics card, with lights |
 
 ## License
 

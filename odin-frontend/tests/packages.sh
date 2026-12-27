@@ -12,7 +12,7 @@ lines=$(wc -l < expected.txt)
 # Games in Purr and the same in Odin: every number that both say, in sorted lines, as systems run at the same time. Cheetah's own
 # test of its vehicles, for each of the things a car does there; someone who walks, jabs and falls out of step; scenes that
 # take each other's place, and what else goes by the entity or the clock; and Cheetah's own test of a world in regions
-sdk=${CHEETAH_SDK:-$(ls -d "$LOCALAPPDATA"/PurrNet/Cheetah/purr/0.52.0-* | tail -1)}
+sdk=${CHEETAH_SDK:-$(ls -d "$LOCALAPPDATA"/PurrNet/Cheetah/purr/0.52.0-???????????? | tail -1)}
 same() { # game, frames, fewest lines, seeds... MORE: other arguments
 	cd "../$1" || return 1
 	local frames=$2 fewest=$3 game=$1; shift 3

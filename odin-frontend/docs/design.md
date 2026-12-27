@@ -62,10 +62,10 @@ then copies by offset. A field that doesn't fit is a message with both sides, no
 
 | Folder | |
 |---|---|
-| `cheetah/` | What games import: `sim` for rules, `match` to run a match, `app` for the window, `carry` for live changes, and Cheetah's packages |
+| `cheetah/` | What games import: `sim` for rules, `match` to run a match, `app` for the frame, `raylib` and `sdl3` for the window, `carry` for live changes, and Cheetah's packages |
 | `compiler/` | Odin to Purr. `source` and `program` read packages, `types`, `values` and `exact` know Odin's types and constants, the others write Purr |
 | `cli/` | The `cheetah` command |
 | `native/` | Builds Cheetah's C for math, random numbers and text into native programs |
 | `template/` | What `cheetah new` copies |
 | `tests/` | [The tests](../README.md#tests) |
-| `tools/` | `gen_math` writes `cheetah/sim/math_generated.odin`. `bound.sh` compiles every procedure of the packages |
+| `tools/` | `shaders.py` builds shaders for SDL3. `gen_math` writes `cheetah/sim/math_generated.odin`. `bound.sh` compiles every procedure of the packages |

@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
-# The reference game (../game) as its players and makers have it, in a copy of it: its own tests, the editor's round trip to
+# `game.sh raylib` or `game.sh sdl3`: that arena (../game-raylib, ../game-sdl3) as its players and makers have it, in a copy: its own tests, the editor's round trip to
 # the level's source, two programs in one match over a bad network, and the package, run elsewhere. Pictures for a look are
-# left in .build/game-test.
+# left in .build/game-raylib-test or .build/game-sdl3-test.
 cd "$(dirname "$0")/.." || exit 1
 cheetah=$PWD/.build/cheetah.exe
-here=$PWD; odin build tests/pictures -out:.build/pictures.exe || exit 1
-out=$PWD/.build/game-test; seen=$(cygpath -m "$out")
-rm -rf "$PWD/.build/game-test"
+here=$PWD; library=${1:-raylib}; from=$here/../game-$library; odin build tests/pictures -out:.build/pictures-$library.exe || exit 1
+case $library in raylib) name=arena; parts=("raylib|Ramon Santamaria" "raylib-parts|Dominic Szablewski") ;; sdl3) name=arena-sdl3; parts=("sdl3|Sam Lantinga") ;; *) echo "raylib or sdl3?"; exit 2 ;; esac
+out=$PWD/.build/game-$library-test; seen=$(cygpath -m "$out")
+rm -rf "$out"
 mkdir -p "$out/arena/sim" "$out/elsewhere"
-cp -r ../game/{sim,view,tests,assets,cheetah.json} "$out/arena/"
+cp -r "$from"/{sim,view,tests,assets,cheetah.json} "$out/arena/"
 cd "$out/arena" || exit 1
 "$cheetah" build > "$out/build.txt" 2>&1 || { cat "$out/build.txt"; exit 1; }
-game=.build/arena.exe
+game=.build/$name.exe
 failed=0
 say() { if [ "$1" = 0 ]; then echo "  fine  $2"; else echo "  WRONG $2"; failed=1; fi; }
 
@@ -33,10 +34,10 @@ say $together "two in one match, 60 ms away, losing 3%"
 say $play "a round of 9000 frames"
 say $editor "the editor's session"
 pillars() { grep -o '{[-0-9.]*, [-0-9.]*}' "$1" | sort; }
-diff <({ pillars "$here/../game/sim/level.odin"; echo '{20.5, 23}'; } | sort) <(pillars sim/level.odin); say $? "the level it saved has its pillar beside all the others, where they were"
-"$here/.build/pictures.exe" "$here/../game/tests/pictures" "$seen" > "$out/pictures.txt"; say $? "each picture shows what it did: $(tr '\n' ' ' < "$out/pictures.txt")"
+diff <({ pillars "$from/sim/level.odin"; echo '{20.5, 23}'; } | sort) <(pillars sim/level.odin); say $? "the level it saved has its pillar beside all the others, where they were"
+"$here/.build/pictures-$library.exe" "$from/tests/pictures" "$seen" > "$out/pictures.txt"; say $? "each picture shows what it did: $(tr '\n' ' ' < "$out/pictures.txt")"
 mkdir -p "$out/swapped"; cp "$out"/{placed,back,tuned,over}.png "$out/swapped/"; cp "$out/over.png" "$out/swapped/cards.png"
-! "$here/.build/pictures.exe" "$here/../game/tests/pictures" "$seen/swapped" > "$out/swapped.txt" && [ "$(grep -c 'another picture' "$out/swapped.txt")" = 1 ]; say $? "...and another one would be noticed"
+! "$here/.build/pictures-$library.exe" "$from/tests/pictures" "$seen/swapped" > "$out/swapped.txt" && [ "$(grep -c 'another picture' "$out/swapped.txt")" = 1 ]; say $? "...and another one would be noticed"
 # A number that's none, typed as a pillar's place; and another match's level, which goes to where that match is from
 cp -r "$out/arena" "$out/other"; cp sim/level.odin "$out/before.odin"
 timeout 60 $game --hidden --fast --steady --seed 7 --editor --frames 200 --do "60 click 1018 171" --do "80 click 540 300" --do "90 click 1018 93" --do "100 click 540 290" \
@@ -48,9 +49,9 @@ cmp -s "$out/before.odin" sim/level.odin && ! cmp -s "$out/before.odin" "$out/ot
 "$cheetah" test the_level_is_as_the_editor_writes_it a_match_begins_with_its_level > "$out/again.txt" 2>&1; say $? "and the next match begins with it"
 
 "$cheetah" package -o "$seen/package" > "$out/package.txt" 2>&1; say $? "the package"
-(cd "$out/elsewhere" && timeout 60 ../package/arena.exe --hidden --bench --crowd 600 --auto --frames 1200 --seed 7 --shot crowd.png --shot-at 1100 > ../bench.txt 2>&1); say $? "...runs in another folder: $(cat "$out/bench.txt")"
+(cd "$out/elsewhere" && timeout 60 ../package/$name.exe --hidden --bench --crowd 600 --auto --frames 1200 --seed 7 --shot crowd.png --shot-at 1100 > ../bench.txt 2>&1); say $? "...runs in another folder: $(cat "$out/bench.txt")"
 [ -z "$(find "$out/package" -name '*.odin' -o -name '*.purr' -o -name '*.pdb')" ]; say $? "...and has no sources in it"
-licensed() { local of; for of in "cheetah|Romer Intelligence" "musl|Rich Felker" "litenetlib|Ruslan Pyrch" "mingw-w64|mingw-w64 project" "raylib|Ramon Santamaria" "raylib-parts|Dominic Szablewski" "odin|Ginger Bill" "microui|rxi" "cheetah-odin|Dmitry Vrublevsky" "musl|David Schultz" "musl|Sun Microsystems"; do grep -q "${of#*|}" "$out/package/licenses/${of%|*}.txt" || return 1; done; }
+licensed() { local of; for of in "cheetah|Romer Intelligence" "musl|Rich Felker" "litenetlib|Ruslan Pyrch" "mingw-w64|mingw-w64 project" "${parts[@]}" "odin|Ginger Bill" "microui|rxi" "cheetah-odin|Dmitry Vrublevsky" "musl|David Schultz" "musl|Sun Microsystems"; do grep -q "${of#*|}" "$out/package/licenses/${of%|*}.txt" || return 1; done; }
 licensed; say $? "...and the licenses of what's in it"
 python - "$out/package" "${out%/odin-frontend/*}" "$(odin root)" "$USERNAME" <<'P'; say $? "...and nothing of this machine's folders"
 import sys, pathlib

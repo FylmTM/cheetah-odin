@@ -18,10 +18,10 @@ One square is one row further down:
 | [🏰 Scenes, prefabs and singletons](#-scenes-prefabs-and-singletons) | 6 | 2 | 1 | 🟩🟩🟩🟩🟩🟩🟨🟨🟥 |
 | [🎮 Input, commands and events](#-input-commands-and-events) | 9 | 3 |  | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨🟨🟨 |
 | [🌐 Multiplayer](#-multiplayer) | 9 | 6 |  | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨🟨🟨🟨🟨🟨 |
-| [🧰 Packages and the view](#-packages-and-the-view) | 5 | 5 | 3 | 🟩🟩🟩🟩🟩🟨🟨🟨🟨🟨🟥🟥🟥 |
+| [🧰 Packages and the view](#-packages-and-the-view) | 6 | 5 | 3 | 🟩🟩🟩🟩🟩🟩🟨🟨🟨🟨🟨🟥🟥🟥 |
 | [🔧 Tools](#-tools) | 8 | 3 |  | 🟩🟩🟩🟩🟩🟩🟩🟩🟨🟨🟨 |
 | [🚧 Outside the simulation](#-outside-the-simulation) |  |  | 5 | 🟥🟥🟥🟥🟥 |
-| **All 100** | **64** | **26** | **10** | |
+| **All 101** | **65** | **26** | **10** | |
 
 What doesn't work, and what to do instead: [limits.md](limits.md). How to use what works: [guide.md](guide.md).
 
@@ -57,7 +57,7 @@ What doesn't work, and what to do instead: [limits.md](limits.md). How to use wh
 | 🟡 | JSON of every type | **Partly:** no unions, `bit_set`s, `u64` or entities. `i8`, `i16`, `u16` and `u32` can only be written | `refused` |
 | 🟡 | More text functions | **Partly:** no `Insert`, `Repeat`, `LastIndexOf`, `PadLeft`, `PadRight`, `TrimStart`, `TrimEnd`, `CompareTo` | |
 | 🟡 | Data rows, build code | **Differently:** constant tables, `#load`, `when` | `language` |
-| 🟡 | Asset imports | **Differently:** the view loads its files, and `#load` gives the rules a file's bytes | `game` `language` |
+| 🟡 | Asset imports | **Differently:** the view loads its files, and `#load` gives the rules a file's bytes | `raylib` `sdl3` `language` |
 
 ## 👾 Entities and systems
 
@@ -114,12 +114,12 @@ What doesn't work, and what to do instead: [limits.md](limits.md). How to use wh
 | ✅ | Prediction and rollback | By itself, or `prediction = .Rollback` | `net` `arena` |
 | ✅ | The confirmed state | `match.rows(m, T, .Verified)`, `get`, `singleton`, `exists` | `kinds` `net` |
 | ✅ | Lag compensation | `max_rewind`, `sim.View_Time`, `box2d.rewind` | `packages` `net` |
-| ✅ | Desync check | `match.check_desync`, `--desync-check` | `game` `net` |
+| ✅ | Desync check | `match.check_desync`, `--desync-check` | `raylib` `sdl3` `net` |
 | ✅ | Secrets: who's sent what | `sim.Visibility`, `sim.restrict`, audiences, groups | `net` `roles` `packages` |
 | ✅ | Result and end of a match | `purr:"result"`, `sim.finish_match` | `more` |
 | ✅ | Saved data | `sim.save`, `load`, `list_saved`, `delete_saved` | `roles` |
 | ✅ | Sessions by address | `--host`, `--connect`, `match.request` | `net` `kinds` |
-| 🟡 | Smooth corrections, teleports | **Untested to the eye:** `purr:"position"`, `"rotation"` and `sim.snap` are accepted | `game` |
+| 🟡 | Smooth corrections, teleports | **Untested to the eye:** `purr:"position"`, `"rotation"` and `sim.snap` are accepted | `raylib` `sdl3` |
 | 🟡 | Predict only one's own entities | **Partly:** `prediction = .Owned` was tried with one player | `packages` |
 | 🟡 | Input delay in place of rollback, prediction range | **Untested over a network:** `.Delay`, `prediction_range` | `cli` |
 | 🟡 | A world in regions (shards) | **Partly:** with 1, 2 and 4 regions on one machine, as in Purr. Never over several servers, and without the `Shards` functions | `packages` |
@@ -133,11 +133,12 @@ What doesn't work, and what to do instead: [limits.md](limits.md). How to use wh
 | ✅ | Box2D, Box3D, navigation, geometry, chunks, corner culling, behavior trees, state machines | `cheetah:box2d` … | `packages` |
 | ✅ | Vehicles, animator | `cheetah:vehicles`, `cheetah:animator`: the same numbers as in Purr | `packages` |
 | ✅ | Packages of others | `cheetah bind <folder>`, which says what it leaves out | `cli` |
-| ✅ | A view with raylib | `cheetah:app` | `game` `dev` |
+| ✅ | A view with raylib | `cheetah:app`, `cheetah:raylib` | `raylib` `dev` |
+| ✅ | A view with SDL3 and shaders | `"graphics": "sdl3"`, `cheetah:sdl3` | `sdl3` |
 | ✅ | A match in any Odin program | `cheetah:match` | `kinds` `more` |
 | 🟡 | Cars driven by their pedals, new in 0.52.0 | **Untested:** `box3d.Car` and `vehicles.drive_car` are bound and compile | |
 | 🟡 | The rules call the view | **Differently:** send an event | |
-| 🟡 | Code outside asks the running match | **Differently:** call the rules' own helpers on what the view has read | `language` `game` |
+| 🟡 | Code outside asks the running match | **Differently:** call the rules' own helpers on what the view has read | `language` `raylib` `sdl3` |
 | 🟡 | Workers, with files and web requests | **Differently:** Odin's threads and `core:os` in the view, `@(prepare)` in the match | |
 | 🟡 | Entities and fields that one machine alone has | **Differently:** the view's `State` | |
 | ❌ | What one package adds to another | The animator's shapes on bones, Box3D's walking bodies | |
@@ -150,15 +151,15 @@ What doesn't work, and what to do instead: [limits.md](limits.md). How to use wh
 |:-:|---|---|---|
 | ✅ | Change a running game | `cheetah dev`: new rules and a new view, state carried over | `dev` `carry` |
 | ✅ | Console and cheats | Backquote key, `match.console`, `@(command, dev)` | `more` `kinds` |
-| ✅ | Time travel, recordings, replays | `match.pause`, `step`, `show`, `recording`, `cheetah replay` | `kinds` `game` `host` |
+| ✅ | Time travel, recordings, replays | `match.pause`, `step`, `show`, `recording`, `cheetah replay` | `kinds` `raylib` `sdl3` `host` |
 | ✅ | Checkpoints | `match.save_checkpoint`, `load_checkpoint` | `kinds` |
 | ✅ | Profile, schedule, rules without a window | `cheetah profile`, `schedule`, `rules` | `cli` `host` |
 | ✅ | A simulated bad network | `--latency`, `--jitter`, `--loss` | `net` |
-| ✅ | A package for players, on Windows | `cheetah package` | `game` `host` `cli` |
+| ✅ | A package for players, on Windows | `cheetah package` | `raylib` `sdl3` `host` `cli` |
 | ✅ | A dedicated server, on Windows | `cheetah server --run`, with two players | `cli` |
 | 🟡 | How the console looks | **Untested** | |
 | 🟡 | A server to put elsewhere, for Windows or Linux | **Untested:** `cheetah server`, `cheetah server --linux` | |
-| 🟡 | Values to tune in `.tweaks` files | **Differently:** change the Odin source, or build an editor with `match.poke` | `dev` `game` |
+| 🟡 | Values to tune in `.tweaks` files | **Differently:** change the Odin source, or build an editor with `match.poke` | `dev` `raylib` `sdl3` |
 
 ## 🚧 Outside the simulation
 

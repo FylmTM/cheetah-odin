@@ -1,13 +1,13 @@
 # Arena Survivors' art
 
-`gen.py` draws every sprite and makes every sound of the game. You don't need it to build or play: its results are in `game/assets`.
+`gen.py` draws every sprite and makes every sound of the game. You don't need it to build or play: its results are in `game-raylib/assets`.
 
 ```
 python gen.py
 ```
 
-It needs Python 3 and Pillow (tested with 3.12 and 13.0). It writes `atlas.png`, `atlas.txt` and the eight sounds to `game/assets`, after
-checking them. The same script always gives the same files. In `game/.build/art` it leaves the rest:
+It needs Python 3 and Pillow (tested with 3.12 and 13.0). It writes `atlas.png`, `atlas.txt` and the eight sounds to `game-raylib/assets`, after
+checking them. The same script always gives the same files. In `game-raylib/.build/art` it leaves the rest:
 
 | | |
 |---|---|
@@ -29,4 +29,4 @@ checking them. The same script always gives the same files. In `game/.build/art`
 1. Give its name and size, beside the others: `group('relic', 16, 16)`.
 2. Draw it, for example in `loot()`: `a = Art(16, 16)`, then `a.stamp(6, 6, 'yy yY')`. Each letter is a color of `colors`, a dot leaves the pixel out.
 3. `a.save('relic', True)` saves it with a dark outline.
-4. Name it in `Sprite` in `game/view/draw.odin`, and run the script.
+4. Name it in `Sprite` in `game-raylib/view/draw.odin`, and run the script.

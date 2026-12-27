@@ -3,6 +3,8 @@
 *.cmd text eol=crlf
 *.bin binary
 *.clip binary
+*.dxil binary
 *.png binary
 *.res binary
+*.spv binary
 *.wav binary

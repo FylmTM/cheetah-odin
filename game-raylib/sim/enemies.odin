@@ -78,11 +78,15 @@ Foe :: struct {
 	next:                      i32, // The next one in its cell of the grid, or -1
 }
 
+// What is asked of each neighbour, for every enemy: small, so that a large crowd is gone through faster than in whole Foes
+Near :: struct { at: [2]f32, radius: f32, next: i32 }
+
 // The crowd in one step: enemies walk, push each other apart, hurt players, and are hurt by bolts and blades. One system,
 // as all of it asks the same grid
 @(system, after=spawn_waves)
 swarm :: proc(match: ^Match, world: ^sim.World, tuning: Tuning, time: sim.Time, enemies: []Enemy_Row, players: []Player_Row, bolts: []Bolt_Row, blades: []Blade_Row, pillars: []Pillar_Row, gems: []Gem_Id) {
 	foes: [dynamic]Foe
+	near: [dynamic]Near
 	first: [dynamic]i32 // Of each cell of the grid
 	resize(&first, CELLS * CELLS)
 	for &f in first do f = -1
@@ -93,13 +97,14 @@ swarm :: proc(match: ^Match, world: ^sim.World, tuning: Tuning, time: sim.Time, 
 			id = row.entity, kind = e.kind, health = e.health, damage = e.damage, radius = sim.max(0.1, e.radius), speed = e.speed,
 			push = e.push, flash = e.flash, blade_wait = e.blade_wait, left = e.left, at = row.pos.at, next = first[cell],
 		})
+		append(&near, Near{row.pos.at, sim.max(0.1, e.radius), first[cell]})
 		first[cell] = i32(len(foes) - 1)
 	}
 	blocks := places_of(pillars)
 	heroes: [dynamic][2]f32
 	for row in players do if !row.player.down do append(&heroes, row.pos.at)
 
-	for i in 0 ..< i32(len(foes)) do walk(&foes, i, first, blocks, heroes, tuning, time)
+	for i in 0 ..< i32(len(foes)) do walk(&foes, near, i, first, blocks, heroes, tuning, time)
 
 	for row in bolts do fly(row, &foes, first, blocks, match, world, time)
 
@@ -163,7 +168,7 @@ swarm :: proc(match: ^Match, world: ^sim.World, tuning: Tuning, time: sim.Time, 
 }
 
 // To the nearest player, apart from each other. `to` is made from where all were, so the order doesn't matter
-walk :: proc(foes: ^[dynamic]Foe, i: i32, first: [dynamic]i32, blocks, heroes: [dynamic][2]f32, tuning: Tuning, time: sim.Time) {
+walk :: proc(foes: ^[dynamic]Foe, near: [dynamic]Near, i: i32, first: [dynamic]i32, blocks, heroes: [dynamic][2]f32, tuning: Tuning, time: sim.Time) {
 	foe := foes[i]
 	best: f32 = 1000000
 	way: [2]f32
@@ -179,14 +184,14 @@ walk :: proc(foes: ^[dynamic]Foe, i: i32, first: [dynamic]i32, blocks, heroes: [
 	apart: [2]f32
 	cell := cell_of(foe.at)
 	for y in i32(-1) ..= 1 do for x in i32(-1) ..= 1 {
-		for other := first[cell + y * CELLS + x]; other >= 0; other = foes[other].next {
+		for other := first[cell + y * CELLS + x]; other >= 0; other = near[other].next {
 			if other == i do continue
-			away := foe.at - foes[other].at
-			least := foe.radius + foes[other].radius
+			away := foe.at - near[other].at
+			least := foe.radius + near[other].radius
 			square := sim.dot(away, away)
 			if square >= least * least do continue
 			// The heavier one gives way less
-			share := foes[other].radius / least
+			share := near[other].radius / least
 			if square < 0.0001 do apart += {0.02 if i < other else -0.02, 0.01}
 			else do apart += away * ((least / sim.sqrt(square) - 1) * share * 0.5)
 		}

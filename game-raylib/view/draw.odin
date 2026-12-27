@@ -7,6 +7,7 @@ import "core:reflect"
 import "core:strconv"
 import "core:strings"
 import "cheetah:app"
+import "cheetah:raylib"
 import rl "vendor:raylib"
 
 // Named as in assets/atlas.txt. Frames of one animation stand together
@@ -84,7 +85,7 @@ read_atlas :: proc(art: ^Art) {
 
 play :: proc(sound: Sound, volume, pitch: f32) {
 	art := &s.art
-	app.play_sound(a, art.sounds[sound][art.voice[sound]], volume, pitch)
+	raylib.play_sound(a, art.sounds[sound][art.voice[sound]], volume, pitch)
 	art.voice[sound] = (art.voice[sound] + 1) % VOICES
 }
 

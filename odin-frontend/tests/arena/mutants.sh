@@ -2,9 +2,9 @@
 # Whether arena.sh would notice: the lowered rules with one thing wrong at a time, each of which has to come out different.
 # After arena.sh, whose builds and runs it uses.
 cd "$(dirname "$0")/../.." || exit 1
-sdk=$(cygpath -m "${CHEETAH_SDK:-$(ls -d "$LOCALAPPDATA"/PurrNet/Cheetah/purr/0.52.0-* | tail -1)}")
+sdk=$(cygpath -m "${CHEETAH_SDK:-$(ls -d "$LOCALAPPDATA"/PurrNet/Cheetah/purr/0.52.0-???????????? | tail -1)}")
 out=.build/arena
-rules=../game/.build/purr/game.purr
+rules=../game-raylib/.build/purr/game.purr
 one() { # name, what, by what
     local d=$out/mutants/$1 text; mkdir -p $d/src
     text=$(<$rules)

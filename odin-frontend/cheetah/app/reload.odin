@@ -9,7 +9,6 @@ import "core:strings"
 import "core:time"
 import "cheetah:carry"
 import "cheetah:match"
-import rl "vendor:raylib"
 
 // ------------------------------------------------------------------------------------------------- the view's library, live
 
@@ -146,7 +145,7 @@ behind :: proc(l: ^Loader, m: ^match.Match) -> bool { return l.schema != m.layou
 
 // What `cheetah dev` can't build is in the window too, until it can
 @(private)
-notice :: proc(l: ^Loader, size: [2]f32) {
+notice :: proc(l: ^Loader, w: Window, size: [2]f32) {
 	path := fmt.tprintf("%s/errors.txt", l.folder)
 	at, err := os.modification_time_by_path(path)
 	if err != nil { delete(l.said); l.said = ""; return }
@@ -159,9 +158,9 @@ notice :: proc(l: ^Loader, size: [2]f32) {
 	if l.said == "" do return
 	lines := strings.split_lines(l.said, context.temp_allocator)
 	lines = lines[:min(len(lines), 8)]
-	height := i32(len(lines)) * 14 + 16
-	rl.DrawRectangle(0, i32(size.y) - height, i32(size.x), height, {90, 10, 20, 230})
-	for line, i in lines do rl.DrawText(fmt.ctprint(line), 10, i32(size.y) - height + 8 + i32(i) * 14, 10, rl.WHITE)
+	height := f32(len(lines) * 14 + 16)
+	w.rectangle({0, size.y - height}, {size.x, height}, {90, 10, 20, 230})
+	for line, i in lines do w.text(line, {10, size.y - height + 8 + f32(i) * 14}, 255)
 }
 
 // What the program and a view have to agree on: how the types that both use are laid out

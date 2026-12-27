@@ -522,6 +522,7 @@ fill_package :: proc(p: Project, mode: Mode, target: string) -> (changed, ok: bo
 	if !view_exported(p) || !make_program(p, mode, program_text(p, true, folder)) do return
 	program := fmt.aprintf("%s%s", p.name, PROGRAM)
 	if e := os.copy_file(join(target, program), made_program(p, true)); e != nil { complain("the program can't be copied: %v", e); return }
+	if !put_library(p, target, true) do return
 	count := 0
 	assets := join(p.dir, p.assets)
 	if os.is_dir(assets) && !copy_folder(assets, join(target, "assets"), nil, nil, &count) do return
@@ -553,7 +554,7 @@ lower_for_others :: proc(p: Project, rules: compiler.Result, folder: string) -> 
 	return true
 }
 
-// The notices that have to go with a program which has this frontend, Cheetah, raylib and what they're made with in it, and
+// The notices that have to go with a program which has this frontend, Cheetah, raylib or SDL3, and what they're made with in it, and
 // those of the packages and of Odin's vendor libraries that the game uses. For all else the game has a `licenses` folder of
 // its own.
 @(private)
@@ -593,8 +594,11 @@ add_licenses :: proc(p: Project, packages, to: string) -> bool {
 	put(to, "litenetlib.txt", comment_of(join(p.sdk_dir, "src/platform/src/rtc/lite.c")) or_return) or_return
 	put(to, "mingw-w64.txt", text_in(join(p.sdk_dir, "licenses/mingw-w64/COPYING.MinGW-w64-runtime.txt")) or_return) or_return
 	put(to, "odin.txt", text_in(join(root, "LICENSE")) or_return) or_return
-	put(to, "raylib.txt", text_in(join(root, "vendor/raylib/LICENSE")) or_return) or_return
-	put(to, "raylib-parts.txt", text_in(join(p.frontend, "native/raylib-parts.txt")) or_return) or_return
+	if p.graphics == "sdl3" do put(to, "sdl3.txt", text_in(join(root, "vendor/sdl3/LICENSE.txt")) or_return) or_return
+	else {
+		put(to, "raylib.txt", text_in(join(root, "vendor/raylib/LICENSE")) or_return) or_return
+		put(to, "raylib-parts.txt", text_in(join(p.frontend, "native/raylib-parts.txt")) or_return) or_return
+	}
 
 	used := make([dynamic]string) // Folders of packages, and of what they use themselves
 	add_package :: proc(p: Project, used: ^[dynamic]string, from, name: string) {

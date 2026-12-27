@@ -1,6 +1,7 @@
 # Arena Survivors
 
 One to four players hold out against a growing swarm. Weapons shoot by themselves. You walk, pick up gems and choose upgrades. All of it is Odin.
+This one is drawn with raylib. [game-sdl3](../game-sdl3/README.md) has the same rules, drawn with SDL3.
 
 ![Two players among bats, slimes and skeletons](arena.png)
 
@@ -44,6 +45,6 @@ The rules are the same: `odin-frontend/tests/arena.sh` plays both with the same 
   field can't hold isn't taken.
 - On a dedicated server the first player has the tools that the host has: placing, removing, clearing, adding bots. Fields and the tuning
   belong to the server, which nobody edits.
-- `--bench` implies `--fast`, leaves out the first 121 frames and says `match_ms` (once `sim_ms`), `view_ms`, `draw_ms` and `frame_ms`. It has no `host` or
-  `quads`, as there's one way to draw here. F3 shows the first three too.
-- One program instead of one for raylib and one for SDL3. The flags are what every game here takes: `cheetah run --help-game`.
+- `--bench` implies `--fast`, leaves out the first 121 frames and says `match_ms` (once `sim_ms`), `view_ms`, `draw_ms`, `present_ms` and
+  `frame_ms`. It has no `host` or `quads`. F3 shows the first four too.
+- The flags are what every game here takes: `cheetah run --help-game`.
