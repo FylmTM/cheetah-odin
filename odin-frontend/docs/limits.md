@@ -61,7 +61,7 @@ What doesn't work, or works in a way you may not expect, and what to do instead.
 | `i8`, `i16`, `u16` or `u32` in what `sim.read_json` reads | Read an `i32` or `i64` and convert it. Writing them works |
 | Passing `&items[i]` or `&maybe_field`, when the call can also reach that component in another way | Copy it into a variable, pass that, and put it back |
 | Passing a list as `[]T`, when the call can change the same list | Pass a clone |
-| Passing a large array or struct by value beside a pointer to the same one | Copy it into a variable, and pass that. Odin would show the change |
+| Passing a large array or struct by value beside a pointer to the same one | Copy it into a variable, and pass that |
 
 - **Maps are looped over in the order the keys were added.** Native Odin's order is random.
 - **Two kinds of loop can stop the match with an error:** a `#reverse` loop that removes several elements in one turn and then
@@ -124,7 +124,6 @@ What doesn't work, or works in a way you may not expect, and what to do instead.
 | `x: T = ---`, `size_of` outside a `when`, most `transmute`s, a pointer that changes what it points to | Begin with zeros, and use indices |
 | `u64` in `sim.format`, in random numbers or as a loop's counter | Use `i64` or `int`, and `i32` for the bounds of `sim.next_int`. Calculating with `u64` works |
 | Enum values outside `i32`, a `bit_set` without an enum or beyond 0 to 63 | Use smaller values, and an enum |
-| Two file-private generics with the same name in different files | Rename one |
 | `ODIN_DEBUG`, `ODIN_OS`, `#config` or `core:` constants in a `when` of the rules, `#+build`, file names such as `x_windows.odin` | Use them in the view. The rules are translated once for all builds |
 | `v == raise(&v)`, where the call changes a string, vector, array or struct used beside it | Do the call on its own line. Odin doesn't say which goes first |
 | `half: Maybe(f32) = 3 / 2` | Write `f32(3) / 2`. Odin gives 1.5 here, and 1 elsewhere |

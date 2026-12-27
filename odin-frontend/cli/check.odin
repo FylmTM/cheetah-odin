@@ -119,7 +119,7 @@ semantics :: proc(command, files: []string, path: string) -> (all: compiler.Expo
 		ran := run_quietly(line[:])
 		if from == 0 || ran.code != 0 { pass_on(ran.out); pass_on(ran.err) } // It says the same each time
 		if ran.code != 0 do return
-		if !compiler.add_export(&all, path) { complain("Odin wrote no %s: is it dev-2026-11 or later?", path); return }
+		if !compiler.add_export(&all, path) { complain("Odin wrote no %s: is it dev-2026-12 or later?", path); return }
 		if len(files) == 0 do break
 	}
 	return all, true

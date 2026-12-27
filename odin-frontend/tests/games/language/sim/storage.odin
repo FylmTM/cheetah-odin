@@ -21,7 +21,7 @@ storage :: proc(out: ^Out) {
 	n := 0
 	for k in End.A ..= End.B { n += 1; if n == 5 do break }; say(out, "to the enum's end", n)
 	n = 0; for k in Three_Things.A ..< Three_Things.C { if k == .A do continue; n += 1 }; say(out, "half an enum", n)
-	say(out, "twins", twin_a() * 10 + twin_b())
+	say(out, "twins", twin_a() * 10 + twin_b()); say(out, "of files", of_file_a() * 100 + of_file_b())
 	say(out, "largest", largest_of(i32(1))); say(out, "largest 2", largest_of(i64(2))); say(out, "type", which_type(i32(1)) * 10 + which_type(i64(1))); say(out, "even", is_even(6)); say(out, "odd", is_even(7))
 	n = 0; x := five(&n)[up(&n)]; say(out, "a call's element", x); say(out, "calls", n)
 	n = 0; x = made_map(&n)[0] or_else -1; say(out, "a call's map", x); say(out, "map calls", n)

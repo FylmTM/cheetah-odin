@@ -316,7 +316,7 @@ take :: proc(m: ^Match, b: ^Binding, from, to: rawptr) {
 			bytes := stored(m, src)
 			if len(bytes) < 8 do continue
 			count := int((^u32)(&bytes[0])^)
-			info := s.type.variant.(reflect.Type_Info_Map)
+			info := s.type.variant.(^reflect.Type_Info_Map)
 			raw := (^runtime.Raw_Map)(dst)
 			raw.allocator = allocator
 			key := make([]u8, info.key.size, allocator)
@@ -332,13 +332,13 @@ take :: proc(m: ^Match, b: ^Binding, from, to: rawptr) {
 			}
 		case .Optional:
 			if !(^bool)(moved(from, s.offset))^ do continue
-			u := s.type.variant.(reflect.Type_Info_Union)
+			u := s.type.variant.(^reflect.Type_Info_Union)
 			take(m, s.inner, src, dst)
 			if u.tag_type != nil && u.tag_offset > 0 do set_integer(moved(dst, int(u.tag_offset)), u.tag_type.size, 1)
 		case .Union:
 			tag := int((^i32)(moved(from, s.offset))^)
 			if tag <= 0 || tag > len(s.parts) do continue
-			u := s.type.variant.(reflect.Type_Info_Union)
+			u := s.type.variant.(^reflect.Type_Info_Union)
 			take(m, s.parts[tag - 1], moved(from, s.from + m.layout.types[s.extra].fields[tag].offset), dst)
 			set_integer(moved(dst, int(u.tag_offset)), u.tag_type.size, i128(tag - 1 if u.no_nil else tag))
 		}
@@ -366,7 +366,7 @@ take_grid :: proc(m: ^Match, s: ^Step, bytes: []u8, to: rawptr, allocator: mem.A
 	cells := size.x * size.y * size.z
 	open := head[5] == 0 || head[6] == 0 || s.count == 3 && head[7] == 0 // One axis is enough
 	if !open && cells <= 0 || s.inner.size != int(head[1]) do return
-	info := s.wide_type.variant.(reflect.Type_Info_Map)
+	info := s.wide_type.variant.(^reflect.Type_Info_Map)
 	raw := (^runtime.Raw_Map)(moved(to, s.extra))
 	raw.allocator = allocator
 	cell := make([]u8, s.type.size, allocator) // Of an open one
@@ -510,7 +510,7 @@ give_value :: proc(o: ^Outgoing, b: ^Binding, from, to: rawptr, only: ^Field = n
 			(^bool)(moved(to, s.offset))^ = true
 			give_value(o, s.inner, src, dst)
 		case .Union:
-			u := s.type.variant.(reflect.Type_Info_Union)
+			u := s.type.variant.(^reflect.Type_Info_Union)
 			tag := int(raw_integer(moved(src, int(u.tag_offset)), u.tag_type.size, false)) + (1 if u.no_nil else 0)
 			(^i32)(moved(to, s.offset))^ = i32(tag)
 			if tag > 0 do give_value(o, s.parts[tag - 1], src, moved(to, s.from + o.m.layout.types[s.extra].fields[tag].offset))

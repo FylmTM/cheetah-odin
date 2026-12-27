@@ -476,12 +476,12 @@ player :: proc(m: ^Match) -> sim.Player_Id { return transmute(sim.Player_Id)i32(
 // A prefab as the simulation has it in a sim.Prefab: to compare one it shows with, or to send in a command. What none is, `{}`,
 // when the match has no such prefab, or it has no C: the messages say which
 prefab :: proc(m: ^Match, $P, $C: typeid) -> sim.Prefab(C) {
-	named, is := type_info_of(P).variant.(reflect.Type_Info_Named)
+	named, is := type_info_of(P).variant.(^reflect.Type_Info_Named)
 	has := false
 	if is do for f in reflect.struct_fields_zipped(P) do has |= f.type.id == C
 	if !has { problem(m, "%v has no %v", typeid_of(P), typeid_of(C)); return {} }
 	at := prefab_at(m, named)
-	if part, named_part := type_info_of(C).variant.(reflect.Type_Info_Named); at > 0 && named_part && prefab_at(m, part) > 0 {
+	if part, named_part := type_info_of(C).variant.(^reflect.Type_Info_Named); at > 0 && named_part && prefab_at(m, part) > 0 {
 		problem(m, "%v is a prefab under %v, not a component it has", typeid_of(C), typeid_of(P))
 		return {}
 	}
@@ -491,7 +491,7 @@ prefab :: proc(m: ^Match, $P, $C: typeid) -> sim.Prefab(C) {
 
 // Which of the match's prefabs this is, from 1, or 0. Two packages can each have one of this name
 @(private)
-prefab_at :: proc(m: ^Match, type: reflect.Type_Info_Named) -> i32 {
+prefab_at :: proc(m: ^Match, type: ^reflect.Type_Info_Named) -> i32 {
 	name := type.name
 	if i, known := m.layout.names.by_odin[fmt.tprintf("%s.%s", type.pkg, name)]; known do name = m.layout.names.types[i].purr
 	else if len(m.layout.names.types) > 0 do return 0

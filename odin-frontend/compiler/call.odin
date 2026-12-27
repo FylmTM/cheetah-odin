@@ -152,20 +152,25 @@ not_clear :: proc(c: ^Compiler, x: ^ast.Call_Expr, name: string) -> Operand {
 
 // How a procedure of a group fits a call. What it costs is as Odin's checker counts it, found by asking it which one it picks
 // in 11000 calls: each argument its distance from the parameter's type, squared (and once more, and 1, when it goes to a
-// variadic parameter), 1 for a parameter that's left out, much for a variadic one that gets nothing, and once for the
-// procedure 2 if it's generic, 1 if by a specialization, `$T/[]$E`, and -2 if it takes a constant, `$N: int`.
+// variadic parameter), 1 for a parameter that's left out, much for a variadic one that gets nothing (`..$T` then doesn't
+// fit), and once for the procedure 2 if it's generic, 1 if by a specialization, `$T/[]$E`, and -2 if it takes a constant,
+// `$N: int`.
 Fit :: struct { decl: ^Decl, cost: int, generic, special, constant, doubt: bool }
 
 @(private="file")
 charge :: proc(fit: ^Fit, distance: int, variadic: bool) { fit.cost += distance * distance + (distance + 1 if variadic else 0) }
 
 @(private="file")
-fits :: proc(c: ^Compiler, d: ^Decl, params: []Param, ops: []Operand, names: []string) -> (fit: Fit, ok: bool) {
+fits :: proc(c: ^Compiler, d: ^Decl, params: []Param, ops: []Operand, names: []string, known: map[string]^Type = nil) -> (fit: Fit, ok: bool) {
 	fit.decl = d
 	last := len(params) - 1
 	if len(ops) > len(params) && !(last >= 0 && params[last].variadic) do return
 	given := make([]bool, len(params))
 	bound := types_around(d, params)
+	for name, type in known do bound[name] = type
+	fit.generic = len(known) != 0
+	bare: map[string]bool
+	defer c.bare = nil
 	arguments: for op, i in ops {
 		at := min(i, last)
 		if names[i] != "" { at = -1; for p, k in params do if p.name == names[i] do at = k; if at < 0 do return }
@@ -230,6 +235,17 @@ fits :: proc(c: ^Compiler, d: ^Decl, params: []Param, ops: []Operand, names: []s
 			fit.doubt = true
 			continue
 		}
+		c.bare = &bare if p.variadic else nil // Of a group's, only the arguments of one `..$T` settle its type together
+		if p.variadic && len(bare) != 0 && op.type != nil && !is_untyped(op.type) { // Once more, when it says what the bare numbers before it are
+			names_before := make([dynamic]string)
+			for name in bare do append(&names_before, name)
+			unify(c, d.file, p.node, op.type, &bound)
+			settled := make(map[string]^Type)
+			for name, type in known do settled[name] = type
+			turned := false
+			for name in names_before do if !bare[name] { settled[name] = bound[name]; turned = true }
+			if turned do return fits(c, d, params, ops, names, settled)
+		}
 		want := type_of_expr(c, {d.file, bound, true}, p.node)
 		if want == nil || is_invalid(want) {
 			generic, special := generics_of(p.node)
@@ -240,7 +256,6 @@ fits :: proc(c: ^Compiler, d: ^Decl, params: []Param, ops: []Operand, names: []s
 			if special do fit.special = true
 			else do fit.generic = true
 			charge(&fit, 0 if !is_untyped(op.type) else 1 if op.mode == .Constant else 2, p.variadic)
-			if p.variadic do fit.cost += 1 << 40 // `..$T` is what Odin takes when nothing else fits, `..any` included
 			continue
 		}
 		distance, near := distance_to(c, op, want)
@@ -250,6 +265,7 @@ fits :: proc(c: ^Compiler, d: ^Decl, params: []Param, ops: []Operand, names: []s
 	}
 	for p, k in params do if !given[k] {
 		if p.default == nil && !p.variadic do return
+		if p.variadic do if t := type_of_expr(c, {d.file, bound, true}, p.node); t == nil do if generic, _ := generics_of(p.node); generic do return // Nothing says what `..$T` is of
 		fit.cost += 1000 if p.variadic else 1
 	}
 	fit.cost += -2 if fit.constant else 1 if fit.special else 2 if fit.generic else 0
@@ -373,11 +389,14 @@ unify :: proc(c: ^Compiler, file: ^Source_File, node: ^ast.Expr, t: ^Type, bound
 	#partial switch x in node.derived_expr {
 	case ^ast.Poly_Type:
 		whole := default_type(c, t)
+		if turned(c, x.type.name, t, whole, bound) do return true
 		if had, ok := bound[x.type.name]; ok do return had == whole || had.kind == .Number && whole.kind == .Number && had.value == whole.value
 		if x.specialization != nil && !unify(c, file, x.specialization, whole, bound, sliced) do return false
 		bound[x.type.name] = whole
+		if c.bare != nil && is_untyped(t) do c.bare[x.type.name] = true
 		return true
 	case ^ast.Ident:
+		if turned(c, x.name, t, t, bound) do return true
 		if had, ok := bound[x.name]; ok do return had == t || is_untyped(t) || had.kind == .Number && t.kind == .Number && had.value == t.value
 	case ^ast.Pointer_Type: return t.kind == .Pointer && unify(c, file, x.elem, t.elem, bound)
 	case ^ast.Dynamic_Array_Type: return t.kind == .Dynamic && unify(c, file, x.elem, t.elem, bound)
@@ -411,6 +430,15 @@ unify :: proc(c: ^Compiler, file: ^Source_File, node: ^ast.Expr, t: ^Type, bound
 	}
 	want := type_of_expr(c, {file, bound^, true}, node)
 	return want != nil && (want == t || is_untyped(t))
+}
+
+// A bare number says what `$T` is only until an argument with a type does: `f(1, x)` is of x's type for `a, b: $T`
+@(private="file")
+turned :: proc(c: ^Compiler, name: string, t, whole: ^Type, bound: ^map[string]^Type) -> bool {
+	if c.bare == nil || is_untyped(t) || !c.bare[name] do return false
+	delete_key(c.bare, name)
+	bound[name] = whole
+	return true
 }
 
 // `$T` of a parameter like `less: proc(a, b: $T) -> bool`, from the procedure that's passed
@@ -544,6 +572,7 @@ arguments :: proc(c: ^Compiler, x: ^ast.Call_Expr, d: ^Decl, params: []Param, bo
 	result = make([][dynamic]Argument, len(params))
 	ops := make([]Argument, len(x.args))
 	places := make([]int, len(x.args))
+	bare: map[string]bool
 	for a, i in x.args {
 		value := a
 		at := i
@@ -588,10 +617,21 @@ arguments :: proc(c: ^Compiler, x: ^ast.Call_Expr, d: ^Decl, params: []Param, bo
 		places[i] = at
 		if !p.typeid_ && p.node != nil {
 			if op.mode == .Proc do unify_proc(c, d.file, p.node, op.decl, bound)
-			else if op.mode != .Type && op.mode != .Nil && op.mode != .Query && op.mode != .Row do unify(c, d.file, p.node, slice_of(c, op.type.elem) if op.name == "slice" else op.type, bound, true)
+			else if op.mode != .Type && op.mode != .Nil && op.mode != .Query && op.mode != .Row {
+				type := slice_of(c, op.type.elem) if op.name == "slice" else op.type
+				if is_number(type) && !is_untyped(type) do if bent := bent_untyped(c, value); bent != nil do type = bent
+				c.bare = &bare
+				unify(c, d.file, p.node, type, bound, true)
+				c.bare = nil
+			}
 		}
 	}
-	// Odin gives a pointer or a large value by its address, so what a later argument changes is seen through an earlier one
+	for a, i in ops do if p := params[places[i]]; p.node != nil && !p.typeid_ && a.op.type != nil && is_number(a.op.type) && bent_untyped(c, a.node) != nil { // `1 if ok else 2` has been worked out by now
+		if want := type_of_expr(c, {d.file, bound^, true}, p.node); want != nil && want.kind == .Basic && want != a.op.type && !is_untyped(a.op.type) {
+			if generic, _ := generics_of(p.node); generic { fail(c, a.node, fmt.aprintf("this is a %s here, and a later argument makes it a %s", a.op.type.odin, want.odin), "write its type: f32(1) if ok else 2"); return result, false }
+		}
+	}
+	// Odin gives a pointer or a slice by its address, so what a later argument changes is seen through an earlier one
 	for a, i in ops[:max(len(ops) - 1, 0)] {
 		t := a.op.type
 		if a.op.origin == "" || t == nil || t.kind == .Basic && !is_string(t) || t.kind == .Enum do continue
@@ -756,7 +796,7 @@ call_instance :: proc(c: ^Compiler, x: ^ast.Node, d: ^Decl, params: []Param, giv
 		join(&result, op)
 	}
 	for r in read do for q in places do if overlap(r.text, q.text) {
-		return fail(c, q.node, "this call changes a variable that another argument gives it whole", "Odin passes a large value by reference, so the change may show in it or not: copy it into a variable first")
+		return fail(c, q.node, "this call changes a variable that another argument gives it whole", "copy it into a variable first: a slice would show the change in Odin, and here it goes in as it was")
 	}
 	SHOWN :: "Odin shows a change through the one in the other, and here one is of a copy: copy it into a variable, pass that, and put it back"
 	for p in places do if p.copied {
@@ -1197,13 +1237,6 @@ instance :: proc(c: ^Compiler, d: ^Decl, params: []Param, bound: map[string]^Typ
 		} else if !ok do c.rough[rough] = {strings.clone(strings.to_string(key)), at}
 	}
 	if found, ok := c.instances[strings.to_string(key)]; ok do return found
-	if d.of_file && proc_lit_of(d).type.generic {
-		// dev-2026-11 calls the first one it made for both
-		all := strings.to_string(key)
-		same := fmt.aprintf("%s#%s%s", d.pkg.dir, d.name, all[max(strings.index_byte(all, '|'), 0):])
-		if other, ok := c.of_files[same]; ok do error_at(c, d.ident.pos, fmt.aprintf("Odin takes this for the %s of %s, which has the same name and types", d.name, filepath.base(other.file.path)), "give one of them another name")
-		else do c.of_files[same] = d
-	}
 	inst := new(Instance)
 	inst.decl = d
 	inst.key = strings.to_string(key)

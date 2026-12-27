@@ -67,8 +67,6 @@ big_quaternion_of_f32 :: proc() -> f32 { q := quaternion(x = f32(1), y = 0, z = 
 big_quaternion_part :: proc() -> int { return int(quaternion(x = 16777217, y = 0, z = 0, w = 0).x) } //! this is a quaternion256 in Odin
 Sized :: struct($F: f32) { x: int }
 of_a_float :: proc() -> int { s: Sized(1.5); return s.x } //! takes types, whole numbers, bools and an enum's values
-@(private="file") same_name :: proc(x: $T) -> int { return int(x) + 1 }
-another_file :: proc() -> int { return same_name(1) + same_name_there() }
 
 by_rows :: proc() -> f32 { a := #row_major matrix[2, 2]f32{1, 2, 3, 4}; return a[1, 0] } //! a simulation has no #row_major
 By_Rows :: #row_major matrix[2, 2]f32 //! a simulation has no #row_major
@@ -80,7 +78,7 @@ shared_or_else :: proc() -> int { a := [dynamic]int{1}; u: Maybe([dynamic]int); 
 
 @(system)
 look_last :: proc(_: sim.With(Body)) {
-	sim.print(sim.format("%d", map_added_to() + map_grown_by_constant() + map_grown_by_name() + map_put_back_by_place() + map_one_or_other() + map_in_array() + map_in_array_too() + map_beside() + map_own_added_to() + int(big_quaternion() + big_quaternion_of_f32()) + big_quaternion_part() + of_a_float() + another_file() + int(only_the_number() + by_rows() + by_rows_too() + by_columns()) + shared_in_a_map() + shared_or_else()))
+	sim.print(sim.format("%d", map_added_to() + map_grown_by_constant() + map_grown_by_name() + map_put_back_by_place() + map_one_or_other() + map_in_array() + map_in_array_too() + map_beside() + map_own_added_to() + int(big_quaternion() + big_quaternion_of_f32()) + big_quaternion_part() + of_a_float() + int(only_the_number() + by_rows() + by_rows_too() + by_columns()) + shared_in_a_map() + shared_or_else()))
 }
 
 Named_Seat :: struct { name: string }

@@ -36,10 +36,10 @@ light :: proc(_: sim.Spawned, _: sim.With(Main), dark: ^Dark, world: sim.World, 
 	dark.fresh = sim.cell(grid, {1, 1}).oil
 	dark.by[1] = OIL
 	here := sim.Ref(Here){sim.spawn(LANTERN, Here{})}
-	dark.first = {entity = here} // Known to have the one, said to have the other
+	dark.first = {entity = here.entity} // Known to have the one, said to have the other
 	dark.second.entity = self
 	dark.second.entity = dark.first.entity
-	pair: [2]sim.Ref(Lantern); pair[1].entity, dark.third = dark.second, {dark.first}
+	pair: [2]sim.Ref(Lantern); pair[1].entity, dark.third = dark.second, {dark.first.entity}
 	if dark.none == {} && dark.first.entity == here.entity && dark.second == dark.first && pair[1] == dark.third && pair[1] == dark.first do dark.refs += 1
 	dark.refs += sim.get(world, dark.none, Lantern).oil
 }

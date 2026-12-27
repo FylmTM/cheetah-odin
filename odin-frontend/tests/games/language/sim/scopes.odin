@@ -55,9 +55,6 @@ seen_by_its_own :: proc($N: i32) -> i32 {
 	{ N :: 5; k :: h; if false do return k() + N }
 	return h()
 }
-in_if :: proc($N: int) -> int { if N :: 7; true { a: [N]i32; return len(a) }; return 0 }
-in_switch :: proc($N: int) -> int { switch N :: 7; N { case 3: return 30; case 7: return 70 }; return N }
-in_for :: proc($N: int) -> int { n := 0; for N :: 7; n < N; { n += 1 }; return n }
 on_the_way :: proc($N: int) -> int {
 	switch N {
 	case 3: N :: 5; if N == 0 do return N; fallthrough
@@ -103,7 +100,7 @@ scopes :: proc(out: ^Out) {
 	say(out, "whole", whole(16777217.0) - whole(16777216.0)); say(out, "whole 64", whole_64(9007199254740993.0)); say(out, "wide", wide(0.1)); say(out, "tenth", is_tenth(0.1))
 	F :: 0.1; say(out, "exact", of_flag(F == 0.1)); THIRD :: 1.0/3; thirds: [int(THIRD*3)]i32; say(out, "thirds", len(thirds))
 	unrounded(out, 16777217.0)
-	say(out, "its own", seen_by_its_own(3)); say(out, "if", in_if(3)); say(out, "switch", in_switch(3)); say(out, "for", in_for(3)); say(out, "on the way", on_the_way(3))
+	say(out, "its own", seen_by_its_own(3)); say(out, "on the way", on_the_way(3))
 	say(out, "when after", when_after(3)*100 + when_after(4)*10 + when_after(9)); say(out, "when before", when_before(3)*10 + when_before(4)); say(out, "when chosen", when_chosen(3)*10 + when_chosen(9))
 	say(out, "gone", gone_from(true)); say(out, "not gone", gone_from(false)); say(out, "case", gone_from_case(out, 1)*100 + gone_from_case(out, 2)); say(out, "own name", own_name())
 	say(out, "enums", own_enum(2)*1000 + own_enum(3)); say(out, "unions", own_union(2)*10 + own_union(3))

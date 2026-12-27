@@ -393,11 +393,6 @@ lower_stmt :: proc(c: ^Compiler, s: ^ast.Stmt) {
 	case ^ast.Defer_Stmt: append(&c.f.defers, Deferred{x.stmt, copy_scopes(c.f.scopes[:]), c.f.env.types})
 	case ^ast.For_Stmt: lower_for(c, x)
 	case ^ast.Range_Stmt: lower_range(c, x, x.label, x.vals, x.expr, x.body, x.reverse, x.init)
-	case ^ast.Unroll_Range_Stmt:
-		vals := make([dynamic]^ast.Expr)
-		if x.val0 != nil do append(&vals, x.val0)
-		if x.val1 != nil do append(&vals, x.val1)
-		lower_range(c, x, x.label, vals[:], x.expr, x.body, false, nil)
 	case ^ast.Case_Clause: fail(c, x, "this case is of no switch")
 	case ^ast.Switch_Stmt: lower_switch(c, x)
 	case ^ast.Type_Switch_Stmt: lower_type_switch(c, x)

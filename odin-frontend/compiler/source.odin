@@ -143,7 +143,6 @@ Compiler :: struct {
 	taken:       map[string]bool,  // Every name at the top of the Purr file
 	inside:      map[string]bool,  // Every name that some function has given
 	rough:       map[string]struct { key: string, pos: Pos }, // By a generic procedure and its constants as f64s, the instance it is
-	of_files:    map[string]^Decl, // The generic procedures private to a file, by package, name and types
 	chunks:      [dynamic]^Chunk,
 	instances:   map[string]^Instance,
 	queue:       [dynamic]^Instance,
@@ -151,6 +150,7 @@ Compiler :: struct {
 	helpers:     map[string]string,
 	unions:      map[string]^Type,
 	procs_seen:  map[string]bool,
+	bare:        ^map[string]bool, // The generic names that only bare numbers have said a type for so far, while a call's arguments say them
 	decls:       []^Decl, // See declarations
 
 	f:           ^Function, // The one being lowered

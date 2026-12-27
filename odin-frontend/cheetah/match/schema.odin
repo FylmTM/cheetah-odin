@@ -214,7 +214,7 @@ bind :: proc(m: ^Match, id: typeid, command := "") -> ^Binding {
 	s.bindings[{id, name}] = b
 	purr := name
 	if purr == "" {
-		named, is := b.info.variant.(reflect.Type_Info_Named)
+		named, is := b.info.variant.(^reflect.Type_Info_Named)
 		if !is { problem(m, "%v isn't a type of the simulation: it has no name", id); b.wrong = true; return b }
 		purr = named.name
 		if i, known := s.names.by_odin[fmt.tprintf("%s.%s", named.pkg, named.name)]; known do purr = s.names.types[i].purr
@@ -316,10 +316,10 @@ bind_value :: proc(m: ^Match, b: ^Binding, shape_at, from, to: int, type: ^refle
 	}
 	// A vector is an array with a number of lanes
 	lanes, element := 1, base
-	if a, is := base.variant.(reflect.Type_Info_Array); is do lanes, element = a.count, reflect.type_info_base(a.elem)
-	else if e, by_enum := base.variant.(reflect.Type_Info_Enumerated_Array); by_enum do lanes, element = e.count, reflect.type_info_base(e.elem)
+	if a, is := base.variant.(^reflect.Type_Info_Array); is do lanes, element = a.count, reflect.type_info_base(a.elem)
+	else if e, by_enum := base.variant.(^reflect.Type_Info_Enumerated_Array); by_enum do lanes, element = e.count, reflect.type_info_base(e.elem)
 	is_integer :: proc(t: ^reflect.Type_Info) -> bool {
-		#partial switch _ in t.variant { case reflect.Type_Info_Integer, reflect.Type_Info_Enum, reflect.Type_Info_Bit_Set, reflect.Type_Info_Rune: return true }
+		#partial switch _ in t.variant { case ^reflect.Type_Info_Integer, ^reflect.Type_Info_Enum, ^reflect.Type_Info_Bit_Set, ^reflect.Type_Info_Rune: return true }
 		return false
 	}
 	integer :: proc(b: ^Binding, from, to, size: int, type: ^reflect.Type_Info, path: string) {
@@ -327,18 +327,18 @@ bind_value :: proc(m: ^Match, b: ^Binding, shape_at, from, to: int, type: ^refle
 		name := path if size < type.size else ""
 		signed := true
 		base := reflect.type_info_base(reflect.type_info_core(type))
-		if i, is := base.variant.(reflect.Type_Info_Integer); is do signed = i.signed
-		if set, is := base.variant.(reflect.Type_Info_Bit_Set); is do signed, shift, name = false, int(set.lower), ""
+		if i, is := base.variant.(^reflect.Type_Info_Integer); is do signed = i.signed
+		if set, is := base.variant.(^reflect.Type_Info_Bit_Set); is do signed, shift, name = false, int(set.lower), ""
 		if size == type.size && shift == 0 { plain(b, from, to, size); return }
 		append(&b.steps, Step{kind = .Integer, from = from, to = to, size = size, wide = type.size, signed = signed, shift = shift, name = strings.clone(name)})
 	}
 	is_named :: proc(t: ^reflect.Type_Info, name: string) -> bool {
-		n, is := t.variant.(reflect.Type_Info_Named)
+		n, is := t.variant.(^reflect.Type_Info_Named)
 		return is && n.pkg == "sim" && (n.name == name || len(n.name) > len(name) && n.name[:len(name)] == name && n.name[len(name)] == '(')
 	}
 	is_constant :: proc(t: ^reflect.Type_Info) -> bool { // With slices in it
-		s, is := t.variant.(reflect.Type_Info_Struct)
-		if is do for f in s.types[:s.field_count] do if _, slice := reflect.type_info_base(f).variant.(reflect.Type_Info_Slice); slice do return true
+		s, is := t.variant.(^reflect.Type_Info_Struct)
+		if is do for f in s.types[:s.field_count] do if _, slice := reflect.type_info_base(f).variant.(^reflect.Type_Info_Slice); slice do return true
 		return false
 	}
 	if shape.kind == .Enum && is_constant(base) { // Here it's an empty one, and stays so
@@ -348,7 +348,7 @@ bind_value :: proc(m: ^Match, b: ^Binding, shape_at, from, to: int, type: ^refle
 	}
 	switch shape.kind {
 	case .Bool:
-		if _, is := base.variant.(reflect.Type_Info_Boolean); !is || base.size != 1 { wrong(m, b, path, type, shape); return }
+		if _, is := base.variant.(^reflect.Type_Info_Boolean); !is || base.size != 1 { wrong(m, b, path, type, shape); return }
 		plain(b, from, to, 1)
 	case .Player:
 		if !is_named(type, "Player_Id") { wrong(m, b, path, type, shape); return }
@@ -363,40 +363,40 @@ bind_value :: proc(m: ^Match, b: ^Binding, shape_at, from, to: int, type: ^refle
 		for i in 0 ..< dim do integer(b, from + i * shape.size / dim, to + i * element.size, shape.size / dim, element, path)
 	case .Float, .Double:
 		dim := max(shape.dim, 1)
-		_, float := element.variant.(reflect.Type_Info_Float)
+		_, float := element.variant.(^reflect.Type_Info_Float)
 		if dim != lanes || !float || element.size != shape.size / dim { wrong(m, b, path, type, shape); return }
 		plain(b, from, to, shape.size)
 	case .Quaternion:
-		if _, is := base.variant.(reflect.Type_Info_Quaternion); !is || base.size != 16 { wrong(m, b, path, type, shape); return }
+		if _, is := base.variant.(^reflect.Type_Info_Quaternion); !is || base.size != 16 { wrong(m, b, path, type, shape); return }
 		plain(b, from, to, 16)
 	case .Color, .Rect:
 		if !is_named(type, "Color" if shape.kind == .Color else "Rect") { wrong(m, b, path, type, shape); return }
 		plain(b, from, to, 16)
 	case .Matrix, .Double_Matrix:
-		x, is := base.variant.(reflect.Type_Info_Matrix)
+		x, is := base.variant.(^reflect.Type_Info_Matrix)
 		if !is || x.row_count != shape.dim || x.column_count != shape.dim || x.elem.size != (4 if shape.kind == .Matrix else 8) { wrong(m, b, path, type, shape); return }
 		for column in 0 ..< shape.dim do plain(b, from + column * shape.dim * x.elem.size, to + column * x.elem_stride * x.elem.size, shape.dim * x.elem.size)
 	case .Entity:
 		if base.size != 16 || !(is_named(type, "Entity") || is_named(type, "Ref")) { wrong(m, b, path, type, shape); return }
 		plain(b, from, to, 16)
 	case .Text:
-		if _, is := base.variant.(reflect.Type_Info_String); !is || base.size != 16 { wrong(m, b, path, type, shape); return }
+		if _, is := base.variant.(^reflect.Type_Info_String); !is || base.size != 16 { wrong(m, b, path, type, shape); return }
 		append(&b.steps, Step{kind = .Text, from = from, to = to, name = strings.clone(path)})
 	case .List:
-		d, is := base.variant.(reflect.Type_Info_Dynamic_Array)
+		d, is := base.variant.(^reflect.Type_Info_Dynamic_Array)
 		if !is { wrong(m, b, path, type, shape); return }
 		append(&b.steps, Step{kind = .List, from = from, to = to, type = d.elem, inner = bind_inner(m, shape.item, d.elem, fmt.tprintf("%s[]", path), b)})
 	case .Set:
 		fields := reflect.struct_fields_zipped(base.id)
 		if !is_named(type, "Set") || len(fields) != 1 { wrong(m, b, path, type, shape); return }
-		d := reflect.type_info_base(fields[0].type).variant.(reflect.Type_Info_Dynamic_Array)
+		d := reflect.type_info_base(fields[0].type).variant.(^reflect.Type_Info_Dynamic_Array)
 		append(&b.steps, Step{kind = .Set, from = from, to = to, type = d.elem, inner = bind_inner(m, shape.item, d.elem, fmt.tprintf("%s[]", path), b)})
 	case .Map:
-		d, is := base.variant.(reflect.Type_Info_Map)
+		d, is := base.variant.(^reflect.Type_Info_Map)
 		if !is { wrong(m, b, path, type, shape); return }
 		append(&b.steps, Step{kind = .Map, from = from, to = to, type = base, key = bind_inner(m, shape.item, d.key, fmt.tprintf("%s's keys", path), b), inner = bind_inner(m, shape.value, d.value, fmt.tprintf("%s[]", path), b)})
 	case .Optional:
-		u, is := base.variant.(reflect.Type_Info_Union)
+		u, is := base.variant.(^reflect.Type_Info_Union)
 		if !is || len(u.variants) != 1 { wrong(m, b, path, type, shape); return }
 		inside := &m.layout.types[shape.ref]
 		value, _ := field_named(inside, "value")
@@ -406,15 +406,15 @@ bind_value :: proc(m: ^Match, b: ^Binding, shape_at, from, to: int, type: ^refle
 		if lanes != shape.count { wrong(m, b, path, type, shape); return }
 		of: ^reflect.Type_Info
 		#partial switch a in base.variant {
-		case reflect.Type_Info_Array: of = a.elem
-		case reflect.Type_Info_Enumerated_Array: of = a.elem
+		case ^reflect.Type_Info_Array: of = a.elem
+		case ^reflect.Type_Info_Enumerated_Array: of = a.elem
 		case: wrong(m, b, path, type, shape); return
 		}
 		append(&b.steps, Step{kind = .Array, from = from, to = to, count = shape.count, type = of, inner = bind_inner(m, shape.item, of, fmt.tprintf("%s[]", path), b)})
 	case .Struct:
 		inside := &m.layout.types[shape.ref]
 		if is_opaque(type) { opaque(m, b, from, to, type, path, shape, plain, wrong); return }
-		if u, is := base.variant.(reflect.Type_Info_Union); is { // {tag, v1, v2, ...}
+		if u, is := base.variant.(^reflect.Type_Info_Union); is { // {tag, v1, v2, ...}
 			tag, tagged := field_named(inside, "tag")
 			if !tagged || len(inside.fields) != len(u.variants) + 1 { wrong(m, b, path, type, shape); return }
 			parts := make([]^Binding, len(u.variants))
@@ -422,7 +422,7 @@ bind_value :: proc(m: ^Match, b: ^Binding, shape_at, from, to: int, type: ^refle
 			append(&b.steps, Step{kind = .Union, from = from, to = to, offset = from + tag.offset, extra = shape.ref, type = base, parts = parts})
 			return
 		}
-		if _, is := base.variant.(reflect.Type_Info_Struct); !is { wrong(m, b, path, type, shape); return }
+		if _, is := base.variant.(^reflect.Type_Info_Struct); !is { wrong(m, b, path, type, shape); return }
 		inner := new(Binding)
 		inner.type, inner.info = -1, type
 		bind_struct(m, inner, shape.ref, path)
@@ -435,7 +435,7 @@ bind_value :: proc(m: ^Match, b: ^Binding, shape_at, from, to: int, type: ^refle
 	case .Grid:
 		fields := reflect.struct_fields_zipped(base.id)
 		if !is_named(type, "Grid2") && !is_named(type, "Grid3") || len(fields) != 3 || shape.size > 8 { wrong(m, b, path, type, shape); return }
-		d := reflect.type_info_base(fields[1].type).variant.(reflect.Type_Info_Dynamic_Array)
+		d := reflect.type_info_base(fields[1].type).variant.(^reflect.Type_Info_Dynamic_Array)
 		append(&b.steps, Step{kind = .Grid, from = from, to = to, offset = int(fields[1].offset), count = 2 if is_named(type, "Grid2") else 3, extra = int(fields[2].offset), type = d.elem, wide_type = reflect.type_info_base(fields[2].type), inner = bind_inner(m, shape.item, d.elem, fmt.tprintf("%s[]", path), b)})
 		b.shown = strings.clone(path)
 	case .Other, .Prefab, .Local_Entity, .Object:
@@ -455,7 +455,7 @@ bind_value :: proc(m: ^Match, b: ^Binding, shape_at, from, to: int, type: ^refle
 
 @(private)
 check_enum :: proc(m: ^Match, b: ^Binding, ref: int, type: ^reflect.Type_Info, path: string) {
-	e, is := type.variant.(reflect.Type_Info_Enum)
+	e, is := type.variant.(^reflect.Type_Info_Enum)
 	if !is || ref < 0 do return
 	theirs := &m.layout.enums[ref]
 	same := len(theirs.members) == len(e.names)
@@ -472,32 +472,32 @@ signature :: proc(type: ^reflect.Type_Info) -> string {
 		return strings.join(parts, between, context.temp_allocator)
 	}
 	name := ""
-	if n, is := type.variant.(reflect.Type_Info_Named); is {
+	if n, is := type.variant.(^reflect.Type_Info_Named); is {
 		name = n.name
 		at := strings.index_byte(name, '(')
-		if s, is_struct := reflect.type_info_base(type).variant.(reflect.Type_Info_Struct); at >= 0 && is_struct { // A generic one is what it was made with
+		if s, is_struct := reflect.type_info_base(type).variant.(^reflect.Type_Info_Struct); at >= 0 && is_struct { // A generic one is what it was made with
 			return fmt.tprintf("%s.%s{{%s}}", n.pkg, name, list(s.types[:s.field_count], ","))
 		}
 		if at >= 0 do name = name[:at]
-		if name == "Maybe" { if u, one := reflect.type_info_base(type).variant.(reflect.Type_Info_Union); one && len(u.variants) == 1 do return fmt.tprintf("Maybe(%s)", signature(u.variants[0])) }
+		if name == "Maybe" { if u, one := reflect.type_info_base(type).variant.(^reflect.Type_Info_Union); one && len(u.variants) == 1 do return fmt.tprintf("Maybe(%s)", signature(u.variants[0])) }
 		name = fmt.tprintf("%s.%s", n.pkg, name)
 	}
 	base := reflect.type_info_base(type)
 	text := "?"
 	#partial switch t in base.variant {
-	case reflect.Type_Info_Struct: return name if name != "" else "struct"
-	case reflect.Type_Info_Enum:
+	case ^reflect.Type_Info_Struct: return name if name != "" else "struct"
+	case ^reflect.Type_Info_Enum:
 		parts := make([]string, len(t.names), context.temp_allocator)
 		for n, i in t.names do parts[i] = fmt.tprintf("%s=%d", n, i64(t.values[i]))
 		return fmt.tprintf("%s:%s{{%s}}", name, signature(t.base), strings.join(parts, ",", context.temp_allocator))
-	case reflect.Type_Info_Union: return fmt.tprintf("%s{{%s}}", name, list(t.variants, "|"))
-	case reflect.Type_Info_Bit_Set: text = fmt.tprintf("bit_set[%s;%d%s]", signature(t.elem), t.upper + 1, fmt.tprintf(";%d", t.lower) if t.lower != 0 else "")
-	case reflect.Type_Info_Array: text = fmt.tprintf("[%d]%s", t.count, signature(t.elem))
-	case reflect.Type_Info_Enumerated_Array: text = fmt.tprintf("[%s]%s", signature(t.index), signature(t.elem))
-	case reflect.Type_Info_Dynamic_Array: text = fmt.tprintf("[dynamic]%s", signature(t.elem))
-	case reflect.Type_Info_Slice: text = fmt.tprintf("[]%s", signature(t.elem))
-	case reflect.Type_Info_Map: text = fmt.tprintf("map[%s]%s", signature(t.key), signature(t.value))
-	case reflect.Type_Info_Matrix: text = fmt.tprintf("matrix[%d,%d]%s", t.row_count, t.column_count, signature(t.elem))
+	case ^reflect.Type_Info_Union: return fmt.tprintf("%s{{%s}}", name, list(t.variants, "|"))
+	case ^reflect.Type_Info_Bit_Set: text = fmt.tprintf("bit_set[%s;%d%s]", signature(t.elem), t.upper + 1, fmt.tprintf(";%d", t.lower) if t.lower != 0 else "")
+	case ^reflect.Type_Info_Array: text = fmt.tprintf("[%d]%s", t.count, signature(t.elem))
+	case ^reflect.Type_Info_Enumerated_Array: text = fmt.tprintf("[%s]%s", signature(t.index), signature(t.elem))
+	case ^reflect.Type_Info_Dynamic_Array: text = fmt.tprintf("[dynamic]%s", signature(t.elem))
+	case ^reflect.Type_Info_Slice: text = fmt.tprintf("[]%s", signature(t.elem))
+	case ^reflect.Type_Info_Map: text = fmt.tprintf("map[%s]%s", signature(t.key), signature(t.value))
+	case ^reflect.Type_Info_Matrix: text = fmt.tprintf("matrix[%d,%d]%s", t.row_count, t.column_count, signature(t.elem))
 	case: text = fmt.tprint(base.id)
 	}
 	return fmt.tprintf("%s:%s", name, text) if name != "" else text

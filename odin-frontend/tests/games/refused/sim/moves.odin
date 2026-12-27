@@ -81,5 +81,3 @@ moves :: proc(log: ^Log) {
 	_ = sim.Entity{}
 }
 
-@(private="file") same_name :: proc(x: $T) -> int { return int(x) + 2 } //! Odin takes this for the same_name of later.odin
-same_name_there :: proc() -> int { return same_name(1) }

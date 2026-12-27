@@ -5,7 +5,7 @@
 > edges. Nobody promises support, stability, or that it still builds tomorrow.
 >
 > - **Unofficial.** Not made or endorsed by PurrNet, who make [Cheetah](https://github.com/PurrNet/Cheetah).
-> - **Windows only**, tested on one machine, with Odin dev-2026-11 and Cheetah 0.52.0.
+> - **Windows only**, tested on one machine, with Odin dev-2026-12 and Cheetah 0.52.0.
 
 Write multiplayer games in [Odin](https://odin-lang.org). Your rules are ordinary Odin code. Cheetah runs them as a match, with prediction
 and rollback, so no rule has to know about the network.

@@ -26,58 +26,58 @@ same :: proc(a, b: Info) -> bool {
 	}
 	alike :: proc(a, b: Info, seen: ^map[Seen]bool) -> bool {
 		if a == b do return true
-		if a == nil || b == nil || a.size != b.size || a.align != b.align || a.flags != b.flags do return false
+		if a == nil || b == nil || a.size != b.size || a.align != b.align || a.type_flags != b.type_flags do return false
 		if seen[{a, b}] do return true
 		seen[{a, b}] = true
 		switch x in a.variant {
-		case runtime.Type_Info_Named: y, is := b.variant.(runtime.Type_Info_Named); return is && x.name == y.name && alike(x.base, y.base, seen)
-		case runtime.Type_Info_Struct:
-			y, is := b.variant.(runtime.Type_Info_Struct)
+		case ^runtime.Type_Info_Named: y, is := b.variant.(^runtime.Type_Info_Named); return is && x.name == y.name && alike(x.base, y.base, seen)
+		case ^runtime.Type_Info_Struct:
+			y, is := b.variant.(^runtime.Type_Info_Struct)
 			if !is || x.field_count != y.field_count || x.flags != y.flags || x.soa_kind != y.soa_kind || x.soa_len != y.soa_len do return false
 			for i in 0 ..< int(x.field_count) do if x.names[i] != y.names[i] || x.offsets[i] != y.offsets[i] || !alike(x.types[i], y.types[i], seen) do return false
 			return true
-		case runtime.Type_Info_Union:
-			y, is := b.variant.(runtime.Type_Info_Union)
+		case ^runtime.Type_Info_Union:
+			y, is := b.variant.(^runtime.Type_Info_Union)
 			if !is || x.tag_offset != y.tag_offset || x.no_nil != y.no_nil || x.shared_nil != y.shared_nil || !list(x.variants, y.variants, seen) do return false
 			for v, i in x.variants do if !same_packages(v, y.variants[i]) { // Two packages' types of one name may have changed places
 				for other, k in y.variants do if k != i && twins(v, other) do return false
 			}
 			return true
-		case runtime.Type_Info_Enum:
-			y, is := b.variant.(runtime.Type_Info_Enum)
+		case ^runtime.Type_Info_Enum:
+			y, is := b.variant.(^runtime.Type_Info_Enum)
 			if !is || len(x.names) != len(y.names) || !alike(x.base, y.base, seen) do return false
 			for name, i in x.names do if name != y.names[i] || x.values[i] != y.values[i] do return false
 			return true
-		case runtime.Type_Info_Procedure:
-			y, is := b.variant.(runtime.Type_Info_Procedure)
+		case ^runtime.Type_Info_Procedure:
+			y, is := b.variant.(^runtime.Type_Info_Procedure)
 			return is && x.variadic == y.variadic && x.convention == y.convention && alike(x.params, y.params, seen) && alike(x.results, y.results, seen)
-		case runtime.Type_Info_Parameters: y, is := b.variant.(runtime.Type_Info_Parameters); return is && list(x.types, y.types, seen)
-		case runtime.Type_Info_Pointer: y, is := b.variant.(runtime.Type_Info_Pointer); return is && alike(x.elem, y.elem, seen)
-		case runtime.Type_Info_Multi_Pointer: y, is := b.variant.(runtime.Type_Info_Multi_Pointer); return is && alike(x.elem, y.elem, seen)
-		case runtime.Type_Info_Soa_Pointer: y, is := b.variant.(runtime.Type_Info_Soa_Pointer); return is && alike(x.elem, y.elem, seen)
-		case runtime.Type_Info_Array: y, is := b.variant.(runtime.Type_Info_Array); return is && x.count == y.count && alike(x.elem, y.elem, seen)
-		case runtime.Type_Info_Enumerated_Array: y, is := b.variant.(runtime.Type_Info_Enumerated_Array); return is && x.count == y.count && alike(x.elem, y.elem, seen) && alike(x.index, y.index, seen)
-		case runtime.Type_Info_Fixed_Capacity_Dynamic_Array: y, is := b.variant.(runtime.Type_Info_Fixed_Capacity_Dynamic_Array); return is && x.capacity == y.capacity && alike(x.elem, y.elem, seen)
-		case runtime.Type_Info_Simd_Vector: y, is := b.variant.(runtime.Type_Info_Simd_Vector); return is && x.count == y.count && alike(x.elem, y.elem, seen)
-		case runtime.Type_Info_Dynamic_Array: y, is := b.variant.(runtime.Type_Info_Dynamic_Array); return is && alike(x.elem, y.elem, seen)
-		case runtime.Type_Info_Slice: y, is := b.variant.(runtime.Type_Info_Slice); return is && alike(x.elem, y.elem, seen)
-		case runtime.Type_Info_Map: y, is := b.variant.(runtime.Type_Info_Map); return is && alike(x.key, y.key, seen) && alike(x.value, y.value, seen)
-		case runtime.Type_Info_Bit_Set: y, is := b.variant.(runtime.Type_Info_Bit_Set); return is && x.lower == y.lower && x.upper == y.upper && swapped(x.underlying) == swapped(y.underlying) && alike(x.elem, y.elem, seen)
-		case runtime.Type_Info_Bit_Field:
-			y, is := b.variant.(runtime.Type_Info_Bit_Field)
+		case ^runtime.Type_Info_Parameters: y, is := b.variant.(^runtime.Type_Info_Parameters); return is && list(x.types, y.types, seen)
+		case ^runtime.Type_Info_Pointer: y, is := b.variant.(^runtime.Type_Info_Pointer); return is && alike(x.elem, y.elem, seen)
+		case ^runtime.Type_Info_Multi_Pointer: y, is := b.variant.(^runtime.Type_Info_Multi_Pointer); return is && alike(x.elem, y.elem, seen)
+		case ^runtime.Type_Info_Soa_Pointer: y, is := b.variant.(^runtime.Type_Info_Soa_Pointer); return is && alike(x.elem, y.elem, seen)
+		case ^runtime.Type_Info_Array: y, is := b.variant.(^runtime.Type_Info_Array); return is && x.count == y.count && alike(x.elem, y.elem, seen)
+		case ^runtime.Type_Info_Enumerated_Array: y, is := b.variant.(^runtime.Type_Info_Enumerated_Array); return is && x.count == y.count && alike(x.elem, y.elem, seen) && alike(x.index, y.index, seen)
+		case ^runtime.Type_Info_Fixed_Capacity_Dynamic_Array: y, is := b.variant.(^runtime.Type_Info_Fixed_Capacity_Dynamic_Array); return is && x.capacity == y.capacity && alike(x.elem, y.elem, seen)
+		case ^runtime.Type_Info_Simd_Vector: y, is := b.variant.(^runtime.Type_Info_Simd_Vector); return is && x.count == y.count && alike(x.elem, y.elem, seen)
+		case ^runtime.Type_Info_Dynamic_Array: y, is := b.variant.(^runtime.Type_Info_Dynamic_Array); return is && alike(x.elem, y.elem, seen)
+		case ^runtime.Type_Info_Slice: y, is := b.variant.(^runtime.Type_Info_Slice); return is && alike(x.elem, y.elem, seen)
+		case ^runtime.Type_Info_Map: y, is := b.variant.(^runtime.Type_Info_Map); return is && alike(x.key, y.key, seen) && alike(x.value, y.value, seen)
+		case ^runtime.Type_Info_Bit_Set: y, is := b.variant.(^runtime.Type_Info_Bit_Set); return is && x.lower == y.lower && x.upper == y.upper && swapped(x.underlying) == swapped(y.underlying) && alike(x.elem, y.elem, seen)
+		case ^runtime.Type_Info_Bit_Field:
+			y, is := b.variant.(^runtime.Type_Info_Bit_Field)
 			if !is || x.field_count != y.field_count || !alike(x.backing_type, y.backing_type, seen) do return false
 			for i in 0 ..< x.field_count do if x.names[i] != y.names[i] || x.bit_sizes[i] != y.bit_sizes[i] || x.bit_offsets[i] != y.bit_offsets[i] || !alike(x.types[i], y.types[i], seen) do return false
 			return true
-		case runtime.Type_Info_Matrix: y, is := b.variant.(runtime.Type_Info_Matrix); return is && x.row_count == y.row_count && x.column_count == y.column_count && x.elem_stride == y.elem_stride && x.layout == y.layout && alike(x.elem, y.elem, seen)
-		case runtime.Type_Info_Integer: y, is := b.variant.(runtime.Type_Info_Integer); return is && x == y && a.id == b.id // int isn't i64: a union can have both
-		case runtime.Type_Info_Float: y, is := b.variant.(runtime.Type_Info_Float); return is && x == y
-		case runtime.Type_Info_String: y, is := b.variant.(runtime.Type_Info_String); return is && x == y
-		case runtime.Type_Info_Rune: _, is := b.variant.(runtime.Type_Info_Rune); return is
-		case runtime.Type_Info_Complex: _, is := b.variant.(runtime.Type_Info_Complex); return is
-		case runtime.Type_Info_Quaternion: _, is := b.variant.(runtime.Type_Info_Quaternion); return is
-		case runtime.Type_Info_Boolean: _, is := b.variant.(runtime.Type_Info_Boolean); return is && a.id == b.id
-		case runtime.Type_Info_Any: _, is := b.variant.(runtime.Type_Info_Any); return is
-		case runtime.Type_Info_Type_Id: _, is := b.variant.(runtime.Type_Info_Type_Id); return is
+		case ^runtime.Type_Info_Matrix: y, is := b.variant.(^runtime.Type_Info_Matrix); return is && x.row_count == y.row_count && x.column_count == y.column_count && x.elem_stride == y.elem_stride && x.layout == y.layout && alike(x.elem, y.elem, seen)
+		case ^runtime.Type_Info_Integer: y, is := b.variant.(^runtime.Type_Info_Integer); return is && x.signed == y.signed && x.endianness == y.endianness && a.id == b.id // int isn't i64: a union can have both
+		case ^runtime.Type_Info_Float: y, is := b.variant.(^runtime.Type_Info_Float); return is && x.endianness == y.endianness
+		case ^runtime.Type_Info_String: y, is := b.variant.(^runtime.Type_Info_String); return is && x.is_cstring == y.is_cstring && x.encoding == y.encoding
+		case ^runtime.Type_Info_Rune: _, is := b.variant.(^runtime.Type_Info_Rune); return is
+		case ^runtime.Type_Info_Complex: _, is := b.variant.(^runtime.Type_Info_Complex); return is
+		case ^runtime.Type_Info_Quaternion: _, is := b.variant.(^runtime.Type_Info_Quaternion); return is
+		case ^runtime.Type_Info_Boolean: _, is := b.variant.(^runtime.Type_Info_Boolean); return is && a.id == b.id
+		case ^runtime.Type_Info_Any: _, is := b.variant.(^runtime.Type_Info_Any); return is
+		case ^runtime.Type_Info_Type_Id: _, is := b.variant.(^runtime.Type_Info_Type_Id); return is
 		}
 		return false
 	}
@@ -94,29 +94,29 @@ hash :: proc(type: typeid, from := u64(14695981039346656037)) -> u64 {
 		seen[t] = len(seen)
 		mix(h, fmt.tprint(t.size, t.align, reflect.type_kind(t.id)))
 		switch x in t.variant {
-		case runtime.Type_Info_Named: mix(h, x.name); walk(h, x.base, seen)
-		case runtime.Type_Info_Struct: for i in 0 ..< int(x.field_count) { mix(h, x.names[i]); mix(h, fmt.tprint(x.offsets[i])); walk(h, x.types[i], seen) }
-		case runtime.Type_Info_Union: mix(h, fmt.tprint(x.tag_offset, x.no_nil, x.shared_nil)); for v in x.variants do walk(h, v, seen)
-		case runtime.Type_Info_Enum: walk(h, x.base, seen); for name, i in x.names do mix(h, fmt.tprint(name, i64(x.values[i])))
-		case runtime.Type_Info_Procedure: mix(h, fmt.tprint(x.variadic, x.convention)); walk(h, x.params, seen); walk(h, x.results, seen)
-		case runtime.Type_Info_Parameters: for p in x.types do walk(h, p, seen)
-		case runtime.Type_Info_Pointer: walk(h, x.elem, seen)
-		case runtime.Type_Info_Multi_Pointer: walk(h, x.elem, seen)
-		case runtime.Type_Info_Soa_Pointer: walk(h, x.elem, seen)
-		case runtime.Type_Info_Array: walk(h, x.elem, seen)
-		case runtime.Type_Info_Enumerated_Array: walk(h, x.index, seen); walk(h, x.elem, seen)
-		case runtime.Type_Info_Fixed_Capacity_Dynamic_Array: walk(h, x.elem, seen)
-		case runtime.Type_Info_Simd_Vector: walk(h, x.elem, seen)
-		case runtime.Type_Info_Dynamic_Array: walk(h, x.elem, seen)
-		case runtime.Type_Info_Slice: walk(h, x.elem, seen)
-		case runtime.Type_Info_Map: walk(h, x.key, seen); walk(h, x.value, seen)
-		case runtime.Type_Info_Bit_Set: mix(h, fmt.tprint(x.lower, x.upper, swapped(x.underlying))); walk(h, x.elem, seen)
-		case runtime.Type_Info_Bit_Field: for i in 0 ..< x.field_count { mix(h, x.names[i]); mix(h, fmt.tprint(x.bit_sizes[i], x.bit_offsets[i])); walk(h, x.types[i], seen) }
-		case runtime.Type_Info_Matrix: mix(h, fmt.tprint(x.row_count, x.column_count, x.elem_stride, x.layout)); walk(h, x.elem, seen)
-		case runtime.Type_Info_Integer: mix(h, fmt.tprint(x.signed, x.endianness))
-		case runtime.Type_Info_String: mix(h, fmt.tprint(x.is_cstring, x.encoding))
-		case runtime.Type_Info_Float: mix(h, fmt.tprint(x.endianness))
-		case runtime.Type_Info_Rune, runtime.Type_Info_Complex, runtime.Type_Info_Quaternion, runtime.Type_Info_Boolean, runtime.Type_Info_Any, runtime.Type_Info_Type_Id:
+		case ^runtime.Type_Info_Named: mix(h, x.name); walk(h, x.base, seen)
+		case ^runtime.Type_Info_Struct: for i in 0 ..< int(x.field_count) { mix(h, x.names[i]); mix(h, fmt.tprint(x.offsets[i])); walk(h, x.types[i], seen) }
+		case ^runtime.Type_Info_Union: mix(h, fmt.tprint(x.tag_offset, x.no_nil, x.shared_nil)); for v in x.variants do walk(h, v, seen)
+		case ^runtime.Type_Info_Enum: walk(h, x.base, seen); for name, i in x.names do mix(h, fmt.tprint(name, i64(x.values[i])))
+		case ^runtime.Type_Info_Procedure: mix(h, fmt.tprint(x.variadic, x.convention)); walk(h, x.params, seen); walk(h, x.results, seen)
+		case ^runtime.Type_Info_Parameters: for p in x.types do walk(h, p, seen)
+		case ^runtime.Type_Info_Pointer: walk(h, x.elem, seen)
+		case ^runtime.Type_Info_Multi_Pointer: walk(h, x.elem, seen)
+		case ^runtime.Type_Info_Soa_Pointer: walk(h, x.elem, seen)
+		case ^runtime.Type_Info_Array: walk(h, x.elem, seen)
+		case ^runtime.Type_Info_Enumerated_Array: walk(h, x.index, seen); walk(h, x.elem, seen)
+		case ^runtime.Type_Info_Fixed_Capacity_Dynamic_Array: walk(h, x.elem, seen)
+		case ^runtime.Type_Info_Simd_Vector: walk(h, x.elem, seen)
+		case ^runtime.Type_Info_Dynamic_Array: walk(h, x.elem, seen)
+		case ^runtime.Type_Info_Slice: walk(h, x.elem, seen)
+		case ^runtime.Type_Info_Map: walk(h, x.key, seen); walk(h, x.value, seen)
+		case ^runtime.Type_Info_Bit_Set: mix(h, fmt.tprint(x.lower, x.upper, swapped(x.underlying))); walk(h, x.elem, seen)
+		case ^runtime.Type_Info_Bit_Field: for i in 0 ..< x.field_count { mix(h, x.names[i]); mix(h, fmt.tprint(x.bit_sizes[i], x.bit_offsets[i])); walk(h, x.types[i], seen) }
+		case ^runtime.Type_Info_Matrix: mix(h, fmt.tprint(x.row_count, x.column_count, x.elem_stride, x.layout)); walk(h, x.elem, seen)
+		case ^runtime.Type_Info_Integer: mix(h, fmt.tprint(x.signed, x.endianness))
+		case ^runtime.Type_Info_String: mix(h, fmt.tprint(x.is_cstring, x.encoding))
+		case ^runtime.Type_Info_Float: mix(h, fmt.tprint(x.endianness))
+		case ^runtime.Type_Info_Rune, ^runtime.Type_Info_Complex, ^runtime.Type_Info_Quaternion, ^runtime.Type_Info_Boolean, ^runtime.Type_Info_Any, ^runtime.Type_Info_Type_Id:
 		}
 	}
 	h := from
@@ -131,14 +131,14 @@ holds_address :: proc(type: Info) -> bool {
 		if t == nil || seen[t] do return false
 		seen[t] = true
 		#partial switch x in t.variant {
-		case runtime.Type_Info_Named: return walk(x.base, seen)
-		case runtime.Type_Info_Struct: for i in 0 ..< int(x.field_count) do if walk(x.types[i], seen) do return true
-		case runtime.Type_Info_Union: for v in x.variants do if walk(v, seen) do return true
-		case runtime.Type_Info_Array: return walk(x.elem, seen)
-		case runtime.Type_Info_Enumerated_Array: return walk(x.elem, seen)
-		case runtime.Type_Info_Fixed_Capacity_Dynamic_Array: return walk(x.elem, seen)
-		case runtime.Type_Info_Pointer, runtime.Type_Info_Multi_Pointer, runtime.Type_Info_Soa_Pointer, runtime.Type_Info_Procedure, runtime.Type_Info_Dynamic_Array, runtime.Type_Info_Slice,
-		     runtime.Type_Info_Map, runtime.Type_Info_String, runtime.Type_Info_Any: return true
+		case ^runtime.Type_Info_Named: return walk(x.base, seen)
+		case ^runtime.Type_Info_Struct: for i in 0 ..< int(x.field_count) do if walk(x.types[i], seen) do return true
+		case ^runtime.Type_Info_Union: for v in x.variants do if walk(v, seen) do return true
+		case ^runtime.Type_Info_Array: return walk(x.elem, seen)
+		case ^runtime.Type_Info_Enumerated_Array: return walk(x.elem, seen)
+		case ^runtime.Type_Info_Fixed_Capacity_Dynamic_Array: return walk(x.elem, seen)
+		case ^runtime.Type_Info_Pointer, ^runtime.Type_Info_Multi_Pointer, ^runtime.Type_Info_Soa_Pointer, ^runtime.Type_Info_Procedure, ^runtime.Type_Info_Dynamic_Array, ^runtime.Type_Info_Slice,
+		     ^runtime.Type_Info_Map, ^runtime.Type_Info_String, ^runtime.Type_Info_Any: return true
 		}
 		return false
 	}
@@ -151,7 +151,7 @@ holds_address :: proc(type: Info) -> bool {
 // The program's own match is left out: it takes the types in anew.
 unknown :: proc(type: Info) -> string {
 	return first_that(type, proc(t: Info) -> bool {
-		#partial switch _ in t.variant { case runtime.Type_Info_Any, runtime.Type_Info_Type_Id: return true }
+		#partial switch _ in t.variant { case ^runtime.Type_Info_Any, ^runtime.Type_Info_Type_Id: return true }
 		return false
 	})
 }
@@ -159,7 +159,7 @@ unknown :: proc(type: Info) -> string {
 // The first #raw_union with addresses, of which nothing says whether it has them now: they can't follow what moves
 blurred :: proc(type: Info) -> string {
 	return first_that(type, proc(t: Info) -> bool {
-		x := t.variant.(runtime.Type_Info_Struct) or_return
+		x := t.variant.(^runtime.Type_Info_Struct) or_return
 		return .raw_union in x.flags && holds_address(t)
 	})
 }
@@ -172,20 +172,20 @@ first_that :: proc(type: Info, is: proc(t: Info) -> bool) -> string {
 		if is(t) do return path if path != "" else "?"
 		here := path
 		#partial switch x in t.variant {
-		case runtime.Type_Info_Named:
+		case ^runtime.Type_Info_Named:
 			if x.pkg == "match" && x.name == "Match" || x.pkg == "app" && x.name == "App" do return ""
 			return walk(x.base, is, seen, path)
-		case runtime.Type_Info_Struct: for i in 0 ..< int(x.field_count) do if at := walk(x.types[i], is, seen, in_path(path, x.names[i])); at != "" do return at
-		case runtime.Type_Info_Union: for v in x.variants do if at := walk(v, is, seen, path); at != "" do return at
-		case runtime.Type_Info_Pointer: return walk(x.elem, is, seen, path)
-		case runtime.Type_Info_Multi_Pointer: return walk(x.elem, is, seen, path)
-		case runtime.Type_Info_Soa_Pointer: return walk(x.elem, is, seen, path)
-		case runtime.Type_Info_Array: return walk(x.elem, is, seen, path)
-		case runtime.Type_Info_Enumerated_Array: return walk(x.elem, is, seen, path)
-		case runtime.Type_Info_Fixed_Capacity_Dynamic_Array: return walk(x.elem, is, seen, path)
-		case runtime.Type_Info_Dynamic_Array: return walk(x.elem, is, seen, path)
-		case runtime.Type_Info_Slice: return walk(x.elem, is, seen, path)
-		case runtime.Type_Info_Map: if at := walk(x.key, is, seen, path); at != "" do return at; return walk(x.value, is, seen, path)
+		case ^runtime.Type_Info_Struct: for i in 0 ..< int(x.field_count) do if at := walk(x.types[i], is, seen, in_path(path, x.names[i])); at != "" do return at
+		case ^runtime.Type_Info_Union: for v in x.variants do if at := walk(v, is, seen, path); at != "" do return at
+		case ^runtime.Type_Info_Pointer: return walk(x.elem, is, seen, path)
+		case ^runtime.Type_Info_Multi_Pointer: return walk(x.elem, is, seen, path)
+		case ^runtime.Type_Info_Soa_Pointer: return walk(x.elem, is, seen, path)
+		case ^runtime.Type_Info_Array: return walk(x.elem, is, seen, path)
+		case ^runtime.Type_Info_Enumerated_Array: return walk(x.elem, is, seen, path)
+		case ^runtime.Type_Info_Fixed_Capacity_Dynamic_Array: return walk(x.elem, is, seen, path)
+		case ^runtime.Type_Info_Dynamic_Array: return walk(x.elem, is, seen, path)
+		case ^runtime.Type_Info_Slice: return walk(x.elem, is, seen, path)
+		case ^runtime.Type_Info_Map: if at := walk(x.key, is, seen, path); at != "" do return at; return walk(x.value, is, seen, path)
 		}
 		return ""
 	}
@@ -205,18 +205,18 @@ stuck_in :: proc(to, from: Info, path: string, seen: ^map[[2]Info]bool) -> strin
 	seen[{to, from}] = true // One that has lists of itself is being looked at already
 	a, b := reflect.type_info_base(to), reflect.type_info_base(from)
 	#partial switch x in a.variant {
-	case runtime.Type_Info_Struct:
-		y, is := b.variant.(runtime.Type_Info_Struct)
+	case ^runtime.Type_Info_Struct:
+		y, is := b.variant.(^runtime.Type_Info_Struct)
 		if !is || .raw_union in x.flags || .raw_union in y.flags || x.soa_kind != .None || y.soa_kind != .None do break
 		for i in 0 ..< int(x.field_count) do for k in 0 ..< int(y.field_count) do if x.names[i] == y.names[k] {
 			if at := stuck_in(x.types[i], y.types[k], in_path(path, x.names[i]), seen); at != "" do return at
 		}
 		return ""
-	case runtime.Type_Info_Array: if y, is := b.variant.(runtime.Type_Info_Array); is do return stuck_in(x.elem, y.elem, fmt.tprintf("%s[]", path), seen)
-	case runtime.Type_Info_Enumerated_Array: if y, is := b.variant.(runtime.Type_Info_Enumerated_Array); is do return stuck_in(x.elem, y.elem, fmt.tprintf("%s[]", path), seen)
-	case runtime.Type_Info_Fixed_Capacity_Dynamic_Array: if y, is := b.variant.(runtime.Type_Info_Fixed_Capacity_Dynamic_Array); is do return stuck_in(x.elem, y.elem, fmt.tprintf("%s[]", path), seen)
-	case runtime.Type_Info_Dynamic_Array: if y, is := b.variant.(runtime.Type_Info_Dynamic_Array); is do return stuck_in(x.elem, y.elem, fmt.tprintf("%s[]", path), seen)
-	case runtime.Type_Info_Pointer: if y, is := b.variant.(runtime.Type_Info_Pointer); is && same_name(x.elem, y.elem) do return "" // `value` sees where it points
+	case ^runtime.Type_Info_Array: if y, is := b.variant.(^runtime.Type_Info_Array); is do return stuck_in(x.elem, y.elem, fmt.tprintf("%s[]", path), seen)
+	case ^runtime.Type_Info_Enumerated_Array: if y, is := b.variant.(^runtime.Type_Info_Enumerated_Array); is do return stuck_in(x.elem, y.elem, fmt.tprintf("%s[]", path), seen)
+	case ^runtime.Type_Info_Fixed_Capacity_Dynamic_Array: if y, is := b.variant.(^runtime.Type_Info_Fixed_Capacity_Dynamic_Array); is do return stuck_in(x.elem, y.elem, fmt.tprintf("%s[]", path), seen)
+	case ^runtime.Type_Info_Dynamic_Array: if y, is := b.variant.(^runtime.Type_Info_Dynamic_Array); is do return stuck_in(x.elem, y.elem, fmt.tprintf("%s[]", path), seen)
+	case ^runtime.Type_Info_Pointer: if y, is := b.variant.(^runtime.Type_Info_Pointer); is && same_name(x.elem, y.elem) do return "" // `value` sees where it points
 	}
 	return path if holds_address(to) || holds_address(from) else ""
 }
@@ -224,35 +224,35 @@ stuck_in :: proc(to, from: Info, path: string, seen: ^map[[2]Info]bool) -> strin
 @(private)
 same_name :: proc(a, b: Info) -> bool {
 	if a == nil || b == nil do return false
-	x, named := a.variant.(runtime.Type_Info_Named)
-	y, named2 := b.variant.(runtime.Type_Info_Named)
+	x, named := a.variant.(^runtime.Type_Info_Named)
+	y, named2 := b.variant.(^runtime.Type_Info_Named)
 	return named && named2 && x.name == y.name
 }
 
 // What a type is made of, down to what has a name, in their order
 @(private)
-named_in :: proc(t: Info) -> []runtime.Type_Info_Named {
-	walk :: proc(t: Info, all: ^[dynamic]runtime.Type_Info_Named) {
+named_in :: proc(t: Info) -> []^runtime.Type_Info_Named {
+	walk :: proc(t: Info, all: ^[dynamic]^runtime.Type_Info_Named) {
 		if t == nil do return
 		#partial switch x in t.variant {
-		case runtime.Type_Info_Named: append(all, x)
-		case runtime.Type_Info_Pointer: walk(x.elem, all)
-		case runtime.Type_Info_Multi_Pointer: walk(x.elem, all)
-		case runtime.Type_Info_Soa_Pointer: walk(x.elem, all)
-		case runtime.Type_Info_Slice: walk(x.elem, all)
-		case runtime.Type_Info_Dynamic_Array: walk(x.elem, all)
-		case runtime.Type_Info_Array: walk(x.elem, all)
-		case runtime.Type_Info_Fixed_Capacity_Dynamic_Array: walk(x.elem, all)
-		case runtime.Type_Info_Enumerated_Array: walk(x.index, all); walk(x.elem, all)
-		case runtime.Type_Info_Map: walk(x.key, all); walk(x.value, all)
-		case runtime.Type_Info_Bit_Set: walk(x.elem, all)
-		case runtime.Type_Info_Procedure: walk(x.params, all); walk(x.results, all)
-		case runtime.Type_Info_Parameters: for p in x.types do walk(p, all)
-		case runtime.Type_Info_Struct: for i in 0 ..< int(x.field_count) do walk(x.types[i], all)
-		case runtime.Type_Info_Union: for v in x.variants do walk(v, all)
+		case ^runtime.Type_Info_Named: append(all, x)
+		case ^runtime.Type_Info_Pointer: walk(x.elem, all)
+		case ^runtime.Type_Info_Multi_Pointer: walk(x.elem, all)
+		case ^runtime.Type_Info_Soa_Pointer: walk(x.elem, all)
+		case ^runtime.Type_Info_Slice: walk(x.elem, all)
+		case ^runtime.Type_Info_Dynamic_Array: walk(x.elem, all)
+		case ^runtime.Type_Info_Array: walk(x.elem, all)
+		case ^runtime.Type_Info_Fixed_Capacity_Dynamic_Array: walk(x.elem, all)
+		case ^runtime.Type_Info_Enumerated_Array: walk(x.index, all); walk(x.elem, all)
+		case ^runtime.Type_Info_Map: walk(x.key, all); walk(x.value, all)
+		case ^runtime.Type_Info_Bit_Set: walk(x.elem, all)
+		case ^runtime.Type_Info_Procedure: walk(x.params, all); walk(x.results, all)
+		case ^runtime.Type_Info_Parameters: for p in x.types do walk(p, all)
+		case ^runtime.Type_Info_Struct: for i in 0 ..< int(x.field_count) do walk(x.types[i], all)
+		case ^runtime.Type_Info_Union: for v in x.variants do walk(v, all)
 		}
 	}
-	all := make([dynamic]runtime.Type_Info_Named, context.temp_allocator)
+	all := make([dynamic]^runtime.Type_Info_Named, context.temp_allocator)
 	walk(t, &all)
 	return all[:]
 }
@@ -278,24 +278,24 @@ twins :: proc(a, b: Info) -> bool {
 same_shape :: proc(a, b: Info) -> bool {
 	a, b := a, b
 	for a != nil && b != nil && reflect.get_union_variant_raw_tag(a.variant) == reflect.get_union_variant_raw_tag(b.variant) do #partial switch x in a.variant {
-	case runtime.Type_Info_Pointer: a, b = x.elem, b.variant.(runtime.Type_Info_Pointer).elem
-	case runtime.Type_Info_Multi_Pointer: a, b = x.elem, b.variant.(runtime.Type_Info_Multi_Pointer).elem
-	case runtime.Type_Info_Slice: a, b = x.elem, b.variant.(runtime.Type_Info_Slice).elem
-	case runtime.Type_Info_Dynamic_Array: a, b = x.elem, b.variant.(runtime.Type_Info_Dynamic_Array).elem
-	case runtime.Type_Info_Array:
-		y := b.variant.(runtime.Type_Info_Array)
+	case ^runtime.Type_Info_Pointer: a, b = x.elem, b.variant.(^runtime.Type_Info_Pointer).elem
+	case ^runtime.Type_Info_Multi_Pointer: a, b = x.elem, b.variant.(^runtime.Type_Info_Multi_Pointer).elem
+	case ^runtime.Type_Info_Slice: a, b = x.elem, b.variant.(^runtime.Type_Info_Slice).elem
+	case ^runtime.Type_Info_Dynamic_Array: a, b = x.elem, b.variant.(^runtime.Type_Info_Dynamic_Array).elem
+	case ^runtime.Type_Info_Array:
+		y := b.variant.(^runtime.Type_Info_Array)
 		if x.count != y.count do return false
 		a, b = x.elem, y.elem
-	case runtime.Type_Info_Fixed_Capacity_Dynamic_Array:
-		y := b.variant.(runtime.Type_Info_Fixed_Capacity_Dynamic_Array)
+	case ^runtime.Type_Info_Fixed_Capacity_Dynamic_Array:
+		y := b.variant.(^runtime.Type_Info_Fixed_Capacity_Dynamic_Array)
 		if x.capacity != y.capacity do return false
 		a, b = x.elem, y.elem
-	case runtime.Type_Info_Enumerated_Array:
-		y := b.variant.(runtime.Type_Info_Enumerated_Array)
+	case ^runtime.Type_Info_Enumerated_Array:
+		y := b.variant.(^runtime.Type_Info_Enumerated_Array)
 		if !same_name(x.index, y.index) do return false
 		a, b = x.elem, y.elem
-	case runtime.Type_Info_Struct:
-		y := b.variant.(runtime.Type_Info_Struct)
+	case ^runtime.Type_Info_Struct:
+		y := b.variant.(^runtime.Type_Info_Struct)
 		if x.field_count != y.field_count do return false
 		for i in 0 ..< int(x.field_count) do if x.names[i] != y.names[i] || !same_shape(x.types[i], y.types[i]) do return false
 		return true
@@ -461,22 +461,22 @@ loses_of :: proc(c: ^Carrying, list: int, path: string, count: int) {
 @(private)
 no_zero :: proc(to, from: Info) -> bool {
 	#partial switch x in reflect.type_info_base(to).variant {
-	case runtime.Type_Info_Enum: return is_number(reflect.type_info_core(from))
-	case runtime.Type_Info_Union: _, is := reflect.type_info_base(from).variant.(runtime.Type_Info_Union); return is && x.no_nil
+	case ^runtime.Type_Info_Enum: return is_number(reflect.type_info_core(from))
+	case ^runtime.Type_Info_Union: _, is := reflect.type_info_base(from).variant.(^runtime.Type_Info_Union); return is && x.no_nil
 	}
 	return false
 }
 @(private)
 is_number :: proc(t: Info) -> bool {
-	#partial switch _ in t.variant { case runtime.Type_Info_Integer, runtime.Type_Info_Float, runtime.Type_Info_Boolean, runtime.Type_Info_Rune: return true }
+	#partial switch _ in t.variant { case ^runtime.Type_Info_Integer, ^runtime.Type_Info_Float, ^runtime.Type_Info_Boolean, ^runtime.Type_Info_Rune: return true }
 	return false
 }
 
 @(private)
 says_with_zero :: proc(t: Info) -> bool { // That a value is all zeros doesn't mean that nobody set it
 	#partial switch x in reflect.type_info_base(t).variant {
-	case runtime.Type_Info_Enum: return true
-	case runtime.Type_Info_Union: return x.no_nil
+	case ^runtime.Type_Info_Enum: return true
+	case ^runtime.Type_Info_Union: return x.no_nil
 	}
 	return false
 }
@@ -486,35 +486,35 @@ says_with_zero :: proc(t: Info) -> bool { // That a value is all zeros doesn't m
 put_changed :: proc(to, from: rawptr, to_type, from_type: Info, c: ^Carrying, path: string) -> bool {
 	a, b := reflect.type_info_base(to_type), reflect.type_info_base(from_type)
 	#partial switch x in a.variant {
-	case runtime.Type_Info_Struct:
-		y := b.variant.(runtime.Type_Info_Struct) or_return
+	case ^runtime.Type_Info_Struct:
+		y := b.variant.(^runtime.Type_Info_Struct) or_return
 		if .raw_union in x.flags || .raw_union in y.flags || x.soa_kind != .None || y.soa_kind != .None do return false
 		for i in 0 ..< int(x.field_count) do for k in 0 ..< int(y.field_count) do if x.names[i] == y.names[k] {
 			put(at(to, int(x.offsets[i])), at(from, int(y.offsets[k])), x.types[i], y.types[k], c, in_path(path, x.names[i]))
 		}
 		return true
-	case runtime.Type_Info_Array:
-		y := b.variant.(runtime.Type_Info_Array) or_return
+	case ^runtime.Type_Info_Array:
+		y := b.variant.(^runtime.Type_Info_Array) or_return
 		for i in 0 ..< min(x.count, y.count) do put(at(to, i * x.elem_size), at(from, i * y.elem_size), x.elem, y.elem, c, path)
 		return true
-	case runtime.Type_Info_Enumerated_Array:
-		y := b.variant.(runtime.Type_Info_Enumerated_Array) or_return
+	case ^runtime.Type_Info_Enumerated_Array:
+		y := b.variant.(^runtime.Type_Info_Enumerated_Array) or_return
 		// By the names of what they're indexed with, which may have others between them now
-		theirs, ours := reflect.type_info_base(y.index).variant.(runtime.Type_Info_Enum), reflect.type_info_base(x.index).variant.(runtime.Type_Info_Enum)
+		theirs, ours := reflect.type_info_base(y.index).variant.(^runtime.Type_Info_Enum), reflect.type_info_base(x.index).variant.(^runtime.Type_Info_Enum)
 		for name, i in ours.names do for other, k in theirs.names do if name == other {
 			put(at(to, int(ours.values[i] - x.min_value) * x.elem_size), at(from, int(theirs.values[k] - y.min_value) * y.elem_size), x.elem, y.elem, c, path)
 		}
 		return true
-	case runtime.Type_Info_Fixed_Capacity_Dynamic_Array:
-		y := b.variant.(runtime.Type_Info_Fixed_Capacity_Dynamic_Array) or_return
+	case ^runtime.Type_Info_Fixed_Capacity_Dynamic_Array:
+		y := b.variant.(^runtime.Type_Info_Fixed_Capacity_Dynamic_Array) or_return
 		had := (^int)(at(from, int(y.len_offset)))^
 		count := min(had, x.capacity)
 		if count < had do loses(c, path)
 		for i in 0 ..< count do put(at(to, i * x.elem_size), at(from, i * y.elem_size), x.elem, y.elem, c, path)
 		(^int)(at(to, int(x.len_offset)))^ = count
 		return true
-	case runtime.Type_Info_Dynamic_Array:
-		y := b.variant.(runtime.Type_Info_Dynamic_Array) or_return
+	case ^runtime.Type_Info_Dynamic_Array:
+		y := b.variant.(^runtime.Type_Info_Dynamic_Array) or_return
 		old := (^runtime.Raw_Dynamic_Array)(from)^
 		allocator := old.allocator if old.allocator.procedure != nil else context.allocator
 		(^runtime.Raw_Dynamic_Array)(to)^ = {allocator = old.allocator}
@@ -553,13 +553,13 @@ put_changed :: proc(to, from: rawptr, to_type, from_type: Info, c: ^Carrying, pa
 		(^runtime.Raw_Dynamic_Array)(to)^ = {c.lists[known].new, old.len, c.lists[known].count, allocator}
 		loses_of(c, known, path, old.len)
 		return true
-	case runtime.Type_Info_Pointer:
-		y := b.variant.(runtime.Type_Info_Pointer) or_return
+	case ^runtime.Type_Info_Pointer:
+		y := b.variant.(^runtime.Type_Info_Pointer) or_return
 		(^rawptr)(to)^ = (^rawptr)(from)^
 		append(&c.pointers, Pointer{(^rawptr)(to), x.elem, y.elem, path})
 		return true
-	case runtime.Type_Info_Union: // The variant that it had, if there's still one
-		y := b.variant.(runtime.Type_Info_Union) or_return
+	case ^runtime.Type_Info_Union: // The variant that it had, if there's still one
+		y := b.variant.(^runtime.Type_Info_Union) or_return
 		had := variant_of(from, y, b.size)
 		if had < 0 do return x.no_nil == y.no_nil
 		pick := -1
@@ -576,18 +576,18 @@ put_changed :: proc(to, from: rawptr, to_type, from_type: Info, c: ^Carrying, pa
 			if as_good > 1 do return false // Nothing says which
 		} else do for v, i in x.variants do if same(v, y.variants[had]) do pick = i
 		if pick < 0 do for v, i in x.variants { // An i64 that was an int, when there's no int
-			ours := v.variant.(runtime.Type_Info_Integer) or_continue
-			theirs := y.variants[had].variant.(runtime.Type_Info_Integer) or_continue
-			if ours == theirs && v.size == y.variants[had].size do pick = i
+			ours := v.variant.(^runtime.Type_Info_Integer) or_continue
+			theirs := y.variants[had].variant.(^runtime.Type_Info_Integer) or_continue
+			if ours.signed == theirs.signed && ours.endianness == theirs.endianness && v.size == y.variants[had].size do pick = i
 		}
 		if pick < 0 do return false
 		put(to, from, x.variants[pick], y.variants[had], c, path)
-		if !reflect.type_info_union_is_pure_maybe(x) { tag := pick + (0 if x.no_nil else 1); mem.copy(at(to, int(x.tag_offset)), &tag, x.tag_type.size) }
+		if !reflect.type_info_union_is_pure_maybe(x^) { tag := pick + (0 if x.no_nil else 1); mem.copy(at(to, int(x.tag_offset)), &tag, x.tag_type.size) }
 		return true
-	case runtime.Type_Info_Bit_Set:
-		y := b.variant.(runtime.Type_Info_Bit_Set) or_return
-		ours, by_name := reflect.type_info_base(x.elem).variant.(runtime.Type_Info_Enum)
-		theirs, named := reflect.type_info_base(y.elem).variant.(runtime.Type_Info_Enum)
+	case ^runtime.Type_Info_Bit_Set:
+		y := b.variant.(^runtime.Type_Info_Bit_Set) or_return
+		ours, by_name := reflect.type_info_base(x.elem).variant.(^runtime.Type_Info_Enum)
+		theirs, named := reflect.type_info_base(y.elem).variant.(^runtime.Type_Info_Enum)
 		if by_name != named do return false
 		if a.size > 16 || b.size > 16 do return false
 		all := true
@@ -602,8 +602,8 @@ put_changed :: proc(to, from: rawptr, to_type, from_type: Info, c: ^Carrying, pa
 		}
 		set_bits(to, a.size, swapped(x.underlying), has)
 		return all
-	case runtime.Type_Info_Enum:
-		y, is := b.variant.(runtime.Type_Info_Enum)
+	case ^runtime.Type_Info_Enum:
+		y, is := b.variant.(^runtime.Type_Info_Enum)
 		if !is {
 			put_number(to, a, b, from, whole = true) or_return
 			for v in x.values do if member_bits(v, a.size) == bits_of(to, a.size, swapped(x.base)) do return true
@@ -616,15 +616,15 @@ put_changed :: proc(to, from: rawptr, to_type, from_type: Info, c: ^Carrying, pa
 			for name, i in x.names do if name == y.names[k] { set_bits(to, a.size, swapped(x.base), member_bits(x.values[i], a.size)); return true }
 		}
 		return !named && mem.check_zero_ptr(from, b.size) // Nobody ever set it
-	case runtime.Type_Info_Integer, runtime.Type_Info_Float, runtime.Type_Info_Boolean, runtime.Type_Info_Rune: return put_number(to, a, b, from)
+	case ^runtime.Type_Info_Integer, ^runtime.Type_Info_Float, ^runtime.Type_Info_Boolean, ^runtime.Type_Info_Rune: return put_number(to, a, b, from)
 	}
 	return false
 }
 
 // Which of its variants a union has, or -1
 @(private)
-variant_of :: proc(p: rawptr, u: runtime.Type_Info_Union, size: int) -> int {
-	if reflect.type_info_union_is_pure_maybe(u) do return -1 if mem.check_zero_ptr(p, size) else 0 // Of one pointer, which says it itself
+variant_of :: proc(p: rawptr, u: ^runtime.Type_Info_Union, size: int) -> int {
+	if reflect.type_info_union_is_pure_maybe(u^) do return -1 if mem.check_zero_ptr(p, size) else 0 // Of one pointer, which says it itself
 	tag := 0
 	mem.copy(&tag, at(p, int(u.tag_offset)), min(u.tag_type.size, size_of(tag)))
 	tag -= 0 if u.no_nil else 1
@@ -637,8 +637,8 @@ swapped :: proc(t: Info) -> bool {
 	if t == nil do return false
 	of: runtime.Platform_Endianness
 	#partial switch x in reflect.type_info_core(t).variant {
-	case runtime.Type_Info_Integer: of = x.endianness
-	case runtime.Type_Info_Float: of = x.endianness
+	case ^runtime.Type_Info_Integer: of = x.endianness
+	case ^runtime.Type_Info_Float: of = x.endianness
 	}
 	return of == (.Big when ODIN_ENDIAN == .Little else .Little)
 }
@@ -664,23 +664,23 @@ put_number :: proc(to: rawptr, type, from_type: Info, from: rawptr, whole := fal
 	n: u128 // A whole one's bits, as an i128 when it's below zero
 	real: f64
 	negative, is_whole := false, true
-	is_signed :: proc(t: Info) -> bool { i, is := t.variant.(runtime.Type_Info_Integer); return is && i.signed || !is && t.size == 4 } // A rune is one too
+	is_signed :: proc(t: Info) -> bool { i, is := t.variant.(^runtime.Type_Info_Integer); return is && i.signed || !is && t.size == 4 } // A rune is one too
 	b := reflect.type_info_core(from_type)
 	bits := bits_of(from, b.size, swapped(b)) if b.size <= 16 else 0
 	#partial switch _ in b.variant {
-	case runtime.Type_Info_Integer, runtime.Type_Info_Rune:
+	case ^runtime.Type_Info_Integer, ^runtime.Type_Info_Rune:
 		n = bits
 		negative = is_signed(b) && bits >> uint(b.size * 8 - 1) & 1 == 1
 		if negative && b.size < 16 do n |= max(u128) << uint(b.size * 8)
-	case runtime.Type_Info_Boolean: n = 0 if bits == 0 else 1
-	case runtime.Type_Info_Float:
+	case ^runtime.Type_Info_Boolean: n = 0 if bits == 0 else 1
+	case ^runtime.Type_Info_Float:
 		switch b.size { case 2: real = f64(transmute(f16)u16(bits)); case 4: real = f64(transmute(f32)u32(bits)); case 8: real = transmute(f64)u64(bits); case: return false }
 		is_whole = false
 	case: return false
 	}
 	a := reflect.type_info_core(type)
 	#partial switch _ in a.variant {
-	case runtime.Type_Info_Float:
+	case ^runtime.Type_Info_Float:
 		single := f32(real)
 		if is_whole {
 			real = f64(transmute(i128)n) if negative else f64(n)
@@ -694,10 +694,10 @@ put_number :: proc(to: rawptr, type, from_type: Info, from: rawptr, whole := fal
 		case: return false
 		}
 		return true
-	case runtime.Type_Info_Boolean:
+	case ^runtime.Type_Info_Boolean:
 		(^u8)(to)^ = 1 if n != 0 || real != 0 else 0
 		return true
-	case runtime.Type_Info_Integer, runtime.Type_Info_Rune:
+	case ^runtime.Type_Info_Integer, ^runtime.Type_Info_Rune:
 		room := uint(a.size * 8)
 		if !is_whole {
 			cut := math.trunc(real)
@@ -801,7 +801,7 @@ point_anew :: proc(p: rawptr, type: Info, c: ^Carrying, seen: ^map[Place]bool, p
 		return nil
 	}
 	#partial switch x in base.variant {
-	case runtime.Type_Info_Struct:
+	case ^runtime.Type_Info_Struct:
 		if .raw_union in x.flags do return // `blurred` has told
 		if x.soa_kind == .Slice || x.soa_kind == .Dynamic { // A column of each field, and how long they are
 			count, room := 0, 0 // An empty one keeps its room
@@ -811,24 +811,24 @@ point_anew :: proc(p: rawptr, type: Info, c: ^Carrying, seen: ^map[Place]bool, p
 			}
 			for i in 0 ..< int(x.field_count) {
 				column, here := at(p, int(x.offsets[i])), begins(path, x.names[i])
-				if many, is := x.types[i].variant.(runtime.Type_Info_Multi_Pointer); is do each(list(column, max(count, room), many.elem, c, here, key), count, many.elem, c, here, key)
+				if many, is := x.types[i].variant.(^runtime.Type_Info_Multi_Pointer); is do each(list(column, max(count, room), many.elem, c, here, key), count, many.elem, c, here, key)
 				else if x.names[i] == "allocator" do turn(&(^runtime.Allocator)(column).data, 1, nil, c, here, key, true)
 			}
 			return
 		}
 		for i in 0 ..< int(x.field_count) do point_anew(at(p, int(x.offsets[i])), x.types[i], c, seen, begins(path, x.names[i]), key)
-	case runtime.Type_Info_Union:
+	case ^runtime.Type_Info_Union:
 		if had := variant_of(p, x, base.size); had >= 0 do point_anew(p, x.variants[had], c, seen, path, key)
-	case runtime.Type_Info_Array: for i in 0 ..< x.count do point_anew(at(p, i * x.elem_size), x.elem, c, seen, path, key)
-	case runtime.Type_Info_Enumerated_Array: for i in 0 ..< x.count do point_anew(at(p, i * x.elem_size), x.elem, c, seen, path, key)
-	case runtime.Type_Info_Fixed_Capacity_Dynamic_Array: for i in 0 ..< (^int)(at(p, int(x.len_offset)))^ do point_anew(at(p, i * x.elem_size), x.elem, c, seen, path, key)
-	case runtime.Type_Info_Pointer:
+	case ^runtime.Type_Info_Array: for i in 0 ..< x.count do point_anew(at(p, i * x.elem_size), x.elem, c, seen, path, key)
+	case ^runtime.Type_Info_Enumerated_Array: for i in 0 ..< x.count do point_anew(at(p, i * x.elem_size), x.elem, c, seen, path, key)
+	case ^runtime.Type_Info_Fixed_Capacity_Dynamic_Array: for i in 0 ..< (^int)(at(p, int(x.len_offset)))^ do point_anew(at(p, i * x.elem_size), x.elem, c, seen, path, key)
+	case ^runtime.Type_Info_Pointer:
 		now := turn(p, x.elem.size if x.elem != nil else 1, x.elem, c, path, key, align = x.elem.align if x.elem != nil else 1)
 		if x.elem != nil do each(now, 1, x.elem, c, path, key)
-	case runtime.Type_Info_Soa_Pointer: each(turn(p, x.elem.size, x.elem, c, path, key), 1, x.elem, c, path, key) // To the columns, and beside it which of them
-	case runtime.Type_Info_Multi_Pointer: turn(p, x.elem.size if x.elem != nil else 1, x.elem, c, path, key)
-	case runtime.Type_Info_Any: turn(p, 1, nil, c, path, key)
-	case runtime.Type_Info_String: // One that's a key is found by what it says, wherever that is
+	case ^runtime.Type_Info_Soa_Pointer: each(turn(p, x.elem.size, x.elem, c, path, key), 1, x.elem, c, path, key) // To the columns, and beside it which of them
+	case ^runtime.Type_Info_Multi_Pointer: turn(p, x.elem.size if x.elem != nil else 1, x.elem, c, path, key)
+	case ^runtime.Type_Info_Any: turn(p, 1, nil, c, path, key)
+	case ^runtime.Type_Info_String: // One that's a key is found by what it says, wherever that is
 		one := 1 if x.encoding == .UTF_8 else 2
 		if !x.is_cstring { list(p, (^runtime.Raw_String)(p).len * one, type_info_of(u8), c, path, false); return }
 		// As far as its end, which has to come along: else it would go on into what's behind it now
@@ -837,14 +837,14 @@ point_anew :: proc(p: rawptr, type: Info, c: ^Carrying, seen: ^map[Place]bool, p
 		size := one
 		for ; text[size - 1] != 0 || text[size - one] != 0; size += one do if !readable(&text[size], one) do break
 		turn(p, size, type_info_of(u8), c, path, false)
-	case runtime.Type_Info_Slice:
+	case ^runtime.Type_Info_Slice:
 		s := (^runtime.Raw_Slice)(p)
 		each(list(p, s.len, x.elem, c, path, key), s.len, x.elem, c, path, key)
-	case runtime.Type_Info_Dynamic_Array:
+	case ^runtime.Type_Info_Dynamic_Array:
 		d := (^runtime.Raw_Dynamic_Array)(p)
 		turn(&d.allocator.data, 1, nil, c, path, key, true)
 		each(list(p, d.cap, x.elem, c, path, key), d.len, x.elem, c, path, key)
-	case runtime.Type_Info_Map:
+	case ^runtime.Type_Info_Map:
 		m := (^runtime.Raw_Map)(p)
 		turn(&m.allocator.data, 1, nil, c, path, key, true)
 		if runtime.map_cap(m^) == 0 || x.map_info == nil do return

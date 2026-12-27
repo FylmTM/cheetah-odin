@@ -34,7 +34,7 @@ live_soa :: proc(t: ^testing.T) {
 	a.dots[0] = {23,41}
 	converts(t,&b,&a)
 	testing.expect(t, b.dots.allocator.data==&b.arena)
-	if !testing.expect(t, cap(b.dots)==4 && b.dots.x!=nil && b.dots.y!=nil && b.dots.x!=a.dots.x && b.dots.y!=a.dots.y) do return
+	if !testing.expect(t, cap(b.dots)==4 && raw_data(b.dots.x)!=nil && raw_data(b.dots.y)!=nil && raw_data(b.dots.x)!=raw_data(a.dots.x) && raw_data(b.dots.y)!=raw_data(a.dots.y)) do return
 	append_soa(&b.dots,Dot{6,7})
 	testing.expect(t, b.dots[0].x==23 && b.dots[0].y==41 && b.dots[1].x==6 && b.dots[1].y==7)
 }

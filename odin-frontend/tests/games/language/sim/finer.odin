@@ -82,12 +82,31 @@ pick_few :: proc{few_any, few_i64}
 letter_i32 :: proc(x: i32) -> int { return 1 }
 letter_rune :: proc(x: rune) -> int { return 2 }
 pick_letter :: proc{letter_i32, letter_rune}
+which_int :: proc(x: int) -> int { return 1 }
+which_i64 :: proc(x: i64) -> int { return 2 }
+which_f32 :: proc(x: f32) -> int { return 3 }
+which_f64 :: proc(x: f64) -> int { return 4 }
+which :: proc{which_int, which_i64, which_f32, which_f64}
+// An argument with a type says what the bare numbers before it are
+later_says :: proc(x: ..$T) -> int { return which(x[0]) * 10 + int(x[0]) }
+both_say :: proc(a, b: $T) -> int { return which(a) * 10 + int(a) + int(b) }
+rest_says :: proc(a: $T, x: ..T) -> int { return which(a) * 10 + int(a) + len(x) }
+array_says :: proc(a: $T, b: [2]T) -> int { return which(a) * 10 + int(a + b[1]) }
+later_f32 :: proc(x: ..f32) -> int { return 2 }
+later_after :: proc(a: i32, x: ..$T) -> int { return 3 }
+pick_later :: proc{many_any, later_f32, later_after}
+given_text :: proc(a: i32, x: ..string) -> int { return 1 }
+given_any :: proc(a: int, x: ..$T) -> int { return 2 } // Nothing says what T is when there's nothing for it
+pick_given :: proc{given_text, given_any}
 
 choices_of_calls :: proc(out: ^Out) { of_calls(out, 1) }
 of_calls :: proc(out: ^Out, $N: int) { // Generic, so that the compiler has to choose by itself
 	say(out, "whole", pick_whole(1)); say(out, "real", pick_real(1.5)); say(out, "real of 1", pick_real(1)); say(out, "flag", pick_flag(true)); say(out, "words", pick_words("a"))
 	say(out, "side", pick_side(.Right)); say(out, "side", pick_side(A_Side.Right)); v := A_Side.Right; say(out, "side", pick_side(v))
 	say(out, "none", pick_none_of(nil)); say(out, "many", pick_many(1)); say(out, "many", pick_many(1, 2)); say(out, "few", pick_few(1, 2)); say(out, "letter", pick_letter('s'))
+	f: f32 = 1.5; l: i64 = 3; i: i32 = 4
+	say(out, "later says", later_says(1, f)); say(out, "later says", later_says(1, 1, l)); say(out, "later says", later_says(2.5, 1)); say(out, "both say", both_say(1, f)); say(out, "both say", both_say(b = l, a = 1)); say(out, "rest says", rest_says(1, f)); say(out, "array says", array_says(1, [2]f32{1, 2}))
+	say(out, "pick later", pick_later(1, f)); say(out, "pick later", pick_later(1, l)); say(out, "pick later", pick_later(2.5, f)); say(out, "pick given", pick_given(1)); say(out, "pick given", pick_given(i)); say(out, "pick given", pick_given(1, 2))
 	none: A_Sides = nil; say(out, "nil set", card(none))
 }
 

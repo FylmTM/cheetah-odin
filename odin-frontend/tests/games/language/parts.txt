@@ -11,7 +11,7 @@
 31 maths
 23 sets
 115 order
-52 storage
+53 storage
 27 paths
 92 choices
 114 sizes
@@ -19,11 +19,11 @@
 1 second: héllo
 1 
 3 records
-61 scopes
+58 scopes
 89 literals
 211 again
 170 overloads
-490 finer
+503 finer
 87 places
 56 rvorder
 47 rvplaces

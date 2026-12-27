@@ -14,7 +14,7 @@ throw rocks: its rules, its view and its tests.
 
 ## Install
 
-It runs on Windows only so far. You need Odin dev-2026-11 on your `PATH`, and Cheetah's SDK 0.52.0.
+It runs on Windows only so far. You need Odin dev-2026-12 on your `PATH`, and Cheetah's SDK 0.52.0.
 
 These PowerShell lines put the SDK (about 108 MB) where Cheetah's own installer puts it. If you have Cheetah's Unity,
 Godot or web package of that version, it's already there.
