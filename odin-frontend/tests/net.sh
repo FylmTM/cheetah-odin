@@ -5,7 +5,7 @@
 # told what, what is heard twice, and who comes late or leaves early.
 cd "$(dirname "$0")/.." || exit 1
 cheetah=$PWD/.build/cheetah.exe; out=$PWD/.build/net-test; mkdir -p "$out"
-rm -f .build/net-test/*.match .build/net-test/*.txt
+rm -rf .build/net-test/*.match .build/net-test/*.txt .build/net-test/net # A program that was killed leaves files in it that no package has
 here=$PWD
 cd ../game-raylib || exit 1
 walk=(--do "30 hold D 40" --do "90 hold S 25" --do "130 hold A 60" --do "210 hold W 30" --do "260 hold D 20" --do "300 hold S 50" --do "380 hold W 45" --do "440 hold A 30" --do "500 hold D 80" --do "600 hold W 20")

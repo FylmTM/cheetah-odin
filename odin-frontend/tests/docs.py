@@ -38,6 +38,12 @@ for example in re.findall(r'^```odin\n(.*?)^```$', (ROOT / 'README.md').read_tex
     for part in example.strip().split('\n\n'):
         if part not in template: wrong.append(f'README.md: this isn\'t in template/sim/game.odin: {part}')
 
+# The Cheetah that they tell people to install is the one that the command looks for
+version = re.search(r'^SDK :: "(.+?)"', (ROOT / 'odin-frontend/cli/project.odin').read_text(encoding='utf-8'), re.M)[1]
+for doc in (ROOT / 'README.md', COVERAGE, COVERAGE.with_name('guide.md')):
+    said = set(re.findall(r"(?<![\d.])0\.\d+\.\d+", doc.read_text(encoding='utf-8')))
+    if said != {version}: wrong.append(f'{doc.name} is about Cheetah {", ".join(sorted(said)) or "of no version"}, and the command takes {version}')
+
 links = 0
 for doc in DOCS:
     for to in re.findall(r'\]\(([^)\s]+)\)', prose(doc.read_text(encoding='utf-8'))):

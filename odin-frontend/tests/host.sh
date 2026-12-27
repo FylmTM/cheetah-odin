@@ -39,7 +39,9 @@ case_names() {
 	sed -i 's/"name": *"[^"]*"/"name": "..\/outside"/' game/cheetah.json
 	expect 1 "letters, digits" "a name that leaves the game's folder is refused" "$C" build game
 	sed -i 's/"name": *"[^"]*"/"name": "fine", "view": "..\/names"/' game/cheetah.json
-	expect 1 "has to be a folder in the game's own" "so is a folder outside" "$C" build game
+	expect 1 'no setting "view", only name, title, graphics, window' "so is a setting that there isn't" "$C" build game
+	echo '{}' > game/cheetah.json
+	expect 0 "^game is fine" "one that says nothing is called as its folder" "$C" check game
 	mkdir taken taken/sim; echo mine > taken/sim/game.odin
 	expect 1 "would write over" "a new game writes over nothing" "$C" new taken
 	is "$(cat taken/sim/game.odin; ls taken)" "mine
@@ -207,6 +209,9 @@ case_strangers() {
 	mv game/view view-away
 	expect 1 "no view" "a game without a view makes no package" "$C" package game -o whole
 	is "$([ -e whole ] || echo none)" none "not even a folder"
+	rm -f game/.build/*.dll; sed -i 's/^SPEED :: 7/SPEED :: 6/' game/sim/game.odin # As its test expects
+	expect 0 "walking_right\|Finished" "but its rules are tested" "$C" test game
+	is "$(ls game/.build/*.dll 2>/dev/null)" "" "without a library to draw with"
 }
 # Runs and tests that don't do what they were asked for
 case_unasked() {

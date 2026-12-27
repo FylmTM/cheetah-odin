@@ -29,65 +29,10 @@ match_work :: proc(p: Project, release: bool) -> string { return join(p.build, "
 match_folder :: proc(p: Project, release: bool) -> string { return join(p.build, "release/match" if release else "match") }
 tests_match :: proc(p: Project) -> string { return join(p.build, "tests/match") }
 
-@(private)
-same_file :: proc(a, b: string) -> bool {
-	one, e := os.stat(a, context.temp_allocator)
-	two, e2 := os.stat(b, context.temp_allocator)
-	if e != nil || e2 != nil || one.size != two.size do return false
-	x, e3 := os.read_entire_file(a, context.allocator)
-	y, e4 := os.read_entire_file(b, context.allocator)
-	defer { delete(x); delete(y) }
-	return e3 == nil && e4 == nil && string(x) == string(y)
-}
-
-// The highest n among the files `<before><n><after>`, or 0
-@(private)
-newest_number :: proc(folder, before, after: string) -> (most: int) {
-	entries, err := os.read_all_directory_by_path(folder, context.allocator)
-	if err != nil do return
-	for e in entries do if n, is := number_in(e.name, before, after); is do most = max(most, n)
-	return
-}
-@(private)
-number_in :: proc(name, before, after: string) -> (n: int, ok: bool) {
-	if len(name) <= len(before) + len(after) || !strings.has_prefix(name, before) || !strings.has_suffix(name, after) do return
-	return parse_number(name[len(before):len(name) - len(after)])
-}
-
 LIBRARY :: ".dll" when ODIN_OS == .Windows else ".so"
 EMBED :: "purr_embed.dll" when ODIN_OS == .Windows else "libpurr_embed.so"
 
-// A file whole or not at all: whoever reads it sees the old one or the new one
-write_whole :: proc(path: string, text: string) -> bool {
-	new, ok := beside(path)
-	if !ok do return false
-	if e := os.write_entire_file(new, transmute([]u8)text); e != nil { complain("%s can't be written: %v", path, e); os.remove(new); return false }
-	e: os.Error
-	for try in 0 ..< 40 { // Another program may be reading it
-		e = os.rename(new, path)
-		if e == nil do return true
-		if try < 39 do time.sleep(25 * time.Millisecond)
-	}
-	complain("%s can't be replaced: %v. Is it write-protected, or open in another program?", path, e)
-	os.remove(new)
-	return false
-}
-
-// An empty file of its own beside another, where nothing was
-@(private)
-beside :: proc(path: string) -> (new: string, ok: bool) {
-	e: os.Error
-	for n in 0 ..< 100 {
-		new = fmt.aprintf("%s.%d-%d.new", path, os.get_pid(), n)
-		file: ^os.File
-		file, e = os.open(new, {.Write, .Create, .Excl})
-		if e == nil { os.close(file); return new, true }
-	}
-	complain("%s can't be written: %v", path, e)
-	return "", false
-}
-
-// ------------------------------------------------------------------------------------ several files that go together
+// ---------------------------------------------------------------------------------------- several files that go together
 
 // One of them: made in a folder where nobody looks, and what was there before is kept until all have their places
 @(private)
@@ -96,11 +41,13 @@ Placing :: struct {
 	aside:   string, // What was there, meanwhile
 	placed:  bool `json:"-"`,
 }
+
 Publication :: struct { build: string, files: [dynamic]Placing } // `build`: the game's .build
 
 // What a publication is about to do is written down before it begins. A program that's killed on the way leaves that, and the
 // next that has the lock finishes it: every file was whole by then. Nobody else writes in these.
 @(private) under_way :: proc(build: string) -> string { return join(build, "publishing.json") }
+
 @(private) staging :: proc(build: string) -> string { return join(build, "staging") }
 @(private) left_open :: proc(build: string) -> string { return join(build, "left-open.json") } // Old files that a running program had open
 
@@ -117,6 +64,7 @@ stage_file :: proc(all: ^Publication, from, to: string, move := false) -> bool {
 	append(&all.files, Placing{new = new, to = to})
 	return true
 }
+
 stage_text :: proc(all: ^Publication, to, text: string) -> bool {
 	new, ok := stage(all, to)
 	if !ok do return false
@@ -124,6 +72,7 @@ stage_text :: proc(all: ^Publication, to, text: string) -> bool {
 	append(&all.files, Placing{new = new, to = to})
 	return true
 }
+
 stage_gone :: proc(all: ^Publication, path: string) { append(&all.files, Placing{to = path}) }
 
 // A file for what's to be at `to`. What goes elsewhere than into .build is a package's, whose folder nobody has seen yet
@@ -248,7 +197,7 @@ free_aside :: proc(all: ^Publication, path: string) -> string {
 	return ""
 }
 
-// ------------------------------------------------------------------------------------------------------------ the match
+// ------------------------------------------------------------------------------------------------------------- the match
 
 // The names that the library which programs load from here was built with, or ""
 installed :: proc(to: string) -> string {
@@ -287,6 +236,7 @@ library_number :: proc(from, to: string) -> int {
 	same := last != 0 && same_file(fmt.aprintf("%s/game-%d%s", from, made, LIBRARY), fmt.aprintf("%s/game-%d%s", to, last, LIBRARY))
 	return last if same else last + 1
 }
+
 stage_library :: proc(all: ^Publication, from, to: string) -> bool {
 	made, n := newest_number(from, "game-", LIBRARY), library_number(from, to)
 	if n == newest_number(to, "game-", LIBRARY) do return true
@@ -308,15 +258,16 @@ publish_match :: proc(p: Project, from, to: string) -> bool {
 	return true
 }
 
-// ------------------------------------------------------------------------------------------------------------- the view
+// -------------------------------------------------------------------------------------------------------------- the view
 
 // `schema` is the names that the match has, and `library` its number in .build/match: rules that only do something else have
 // the same names. `before`: the pair that a program takes whose match is still the one before. `packages` are the folders
 // that the rules are from, and `sources` a number for all that was in them.
 Pair :: struct { schema, view: string, library: int }
-Live :: struct { schema, view: string, library: int, sources: string, packages: []string, before: Pair }
 
+Live :: struct { schema, view: string, library: int, sources: string, packages: []string, before: Pair }
 live_file :: proc(p: Project) -> string { return join(p.build, "live.json") }
+
 read_live :: proc(p: Project) -> (live: Live, ok: bool) {
 	data := os.read_entire_file(live_file(p), context.allocator) or_else nil
 	if data == nil || json.unmarshal(data, &live) != nil do return {}, false
@@ -336,6 +287,7 @@ next_view :: proc(p: Project) -> string {
 drop_view :: proc(p: Project, view: string) {
 	for end in VIEW_FILES do os.remove(fmt.aprintf("%s/%s%s", p.build, strings.trim_suffix(view, LIBRARY), end))
 }
+
 @(private) VIEW_FILES :: []string{LIBRARY, ".pdb", ".lib", ".exp", ".rdi"}
 
 stage_live :: proc(p: Project, all: ^Publication, now: Live) -> bool {
@@ -364,70 +316,4 @@ clear_views :: proc(p: Project) {
 		for end in VIEW_FILES do if e.name[at:] == end do made = true
 		if old, is := parse_number(e.name[:at]); is && made && old < n - 1 && old != kept do os.remove(join(p.build, "views", e.name))
 	}
-}
-
-// ------------------------------------------------------------------------------------------------ one build at a time
-
-// The library that tests run with, and the program they're in, stay while they run. Native: what all games share, in the
-// frontend's own folder
-Lock :: enum { Build, Tests, Native }
-@(private) held: [Lock]rawptr
-
-// Two builds of a game at once would write over each other. The second waits, and a build that's killed lets go. What it had
-// begun to put in place is finished first.
-lock_build :: proc(p: Project, what := Lock.Build) {
-	if held[what] != nil do return
-	path := join(p.frontend, ".build/native.lock") if what == .Native else join(p.build, "build.lock" if what == .Build else "tests.lock")
-	os.make_directory_all(filepath.dir(path))
-	since, said := time.tick_now(), false
-	for {
-		handle, taken, why := take_lock(path)
-		if why != 0 { complain("%s can't be opened, so nothing would keep two builds apart: the system says %d", path, why); os.exit(1) }
-		if !taken { held[what] = handle; if what == .Build do recover(p); return }
-		if !said && time.tick_since(since) > time.Second { said = true; fmt.eprintfln("cheetah: another cheetah is at work on %s: waiting for it", p.name) }
-		time.sleep(20 * time.Millisecond)
-	}
-}
-unlock_build :: proc(what := Lock.Build) {
-	if held[what] != nil do drop_lock(held[what])
-	held[what] = nil
-}
-
-when ODIN_OS == .Windows {
-	@(private="file")
-	take_lock :: proc(path: string) -> (handle: rawptr, taken: bool, why: u32) {
-		wide := make([]u16, len(path) + 1, context.temp_allocator)
-		at := 0
-		for r in path {
-			if r < 0x10000 { wide[at] = u16(r); at += 1 } else { wide[at] = u16(0xD800 + (r - 0x10000) >> 10); wide[at + 1] = u16(0xDC00 + (r - 0x10000) & 0x3FF); at += 2 }
-		}
-		// Nobody else can open it meanwhile. The file itself stays, whatever is in it
-		handle = CreateFileW(raw_data(wide), 0x40000000, 0, nil, 4, 0, nil)
-		if handle != rawptr(~uintptr(0)) do return
-		why = GetLastError()
-		if why == 32 || why == 33 do return nil, true, 0 // Another has it
-		return nil, false, max(why, 1)
-	}
-	@(private="file")
-	drop_lock :: proc(handle: rawptr) { CloseHandle(handle) }
-	@(private="file") foreign import kernel32 "system:Kernel32.lib"
-	@(private="file", default_calling_convention="system")
-	foreign kernel32 {
-		CreateFileW :: proc(name: [^]u16, access, share: u32, security: rawptr, creation, flags: u32, template: rawptr) -> rawptr ---
-		CloseHandle :: proc(handle: rawptr) -> b32 ---
-		GetLastError :: proc() -> u32 ---
-	}
-} else {
-	@(private="file")
-	take_lock :: proc(path: string) -> (handle: rawptr, taken: bool, why: u32) {
-		file, err := os.open(path, {.Write, .Create})
-		if err != nil do return nil, false, 1
-		if flock(i32(os.fd(file)), 2 | 4) != 0 { os.close(file); return nil, true, 0 }
-		return file, false, 0
-	}
-	@(private="file")
-	drop_lock :: proc(handle: rawptr) { os.close((^os.File)(handle)) }
-	@(private="file") foreign import libc "system:c"
-	@(private="file")
-	foreign libc { flock :: proc "c" (fd, operation: i32) -> i32 --- }
 }

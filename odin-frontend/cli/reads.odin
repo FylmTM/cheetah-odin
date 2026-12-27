@@ -26,7 +26,7 @@ check_native :: proc(p: Project, line: []string, result: compiler.Result) -> boo
 		if err != nil do return
 		for e in entries {
 			path := join(folder, e.name)
-			if strings.has_prefix(e.name, ".") || folder != join(p.dir, p.simulation) && path == join(p.dir, p.simulation) || path == join(p.dir, p.assets) do continue
+			if strings.has_prefix(e.name, ".") || folder != join(p.dir, RULES) && path == join(p.dir, RULES) || path == join(p.dir, ASSETS) do continue
 			if e.type == .Directory { find(p, path, files, reads); continue }
 			if !strings.has_suffix(e.name, ".odin") do continue
 			append(files, path)
@@ -35,7 +35,7 @@ check_native :: proc(p: Project, line: []string, result: compiler.Result) -> boo
 	}
 	find(p, p.dir, &files, &reads)
 	if !reads do return odin(line)
-	find(p, join(p.dir, p.simulation), &files, &reads)
+	find(p, join(p.dir, RULES), &files, &reads)
 	l := Looked{result = result, cheetah = slashes(join(p.frontend, "cheetah"))}
 	l.export = semantics(line, files[:], join(p.build, "native-semantics.json")) or_return
 	for x in l.export.exported { // Those that aren't in it are of no program
@@ -46,7 +46,7 @@ check_native :: proc(p: Project, line: []string, result: compiler.Result) -> boo
 	}
 	rules := make(map[string]bool) // The folders of the simulation's packages
 	for folder in result.packages do rules[strings.to_lower(slashes(folder))] = true
-	rules[strings.to_lower(slashes(join(p.dir, p.simulation)))] = true
+	rules[strings.to_lower(slashes(join(p.dir, RULES)))] = true
 	ours := make([dynamic]^Source)
 	for x in l.export.exported do if f, there := l.sources[x.file]; there {
 		folder := slashes(f.path)[:max(strings.last_index_byte(slashes(f.path), '/'), 0)]

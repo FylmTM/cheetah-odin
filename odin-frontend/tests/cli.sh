@@ -1,7 +1,7 @@
 #!/bin/bash
 # The command itself: what the README promises a newcomer, names in other letters, and what it says of wrong arguments.
 cd "$(dirname "$0")/.." || exit 1
-cheetah=$PWD/.build/cheetah.exe
+cheetah=$PWD/.build/cheetah.exe; source tests/sdk.sh
 rm -rf "$PWD/.build/cli-test"; mkdir -p .build/cli-test && cd .build/cli-test || exit 1
 failed=0
 fine() { echo "  fine  $1"; }
@@ -23,8 +23,8 @@ check "a new game with letters of its own is fine" "$cheetah" check "Rīga 空"
 refused "a flag that new doesn't have" "new doesn't take --unknown" new --unknown
 check "nothing was made for it" test ! -e ./--unknown
 "$cheetah" new plain > /dev/null || wrong "new"
-sdks="$PWD/other sdks"; mkdir -p "$sdks/PurrNet/Cheetah/purr/0.54.0-dev-772470feb6ce/include/purr"; echo 0.54.0-dev > "$sdks/PurrNet/Cheetah/purr/0.54.0-dev-772470feb6ce/VERSION"; : > "$sdks/PurrNet/Cheetah/purr/0.54.0-dev-772470feb6ce/include/purr/embed.h"
-CHEETAH_SDK= LOCALAPPDATA=$(cygpath -w "$sdks") refused "a version of Cheetah in the making isn't taken for the one that's asked for" "Cheetah 0.54.0 isn't installed here" check plain
+sdks="$PWD/other sdks"; mkdir -p "$sdks/PurrNet/Cheetah/purr/$version-dev-772470feb6ce/include/purr"; echo $version-dev > "$sdks/PurrNet/Cheetah/purr/$version-dev-772470feb6ce/VERSION"; : > "$sdks/PurrNet/Cheetah/purr/$version-dev-772470feb6ce/include/purr/embed.h"
+CHEETAH_SDK= LOCALAPPDATA=$(cygpath -w "$sdks") refused "a version of Cheetah in the making isn't taken for the one that's asked for" "Cheetah $version isn't installed here" check plain
 "$cheetah" new painted > /dev/null; sed -i 's/^{/{"graphics": "opengl", /' painted/cheetah.json
 refused "a graphics library that there isn't" '"graphics" is "raylib" or "sdl3", and not "opengl"' check painted
 

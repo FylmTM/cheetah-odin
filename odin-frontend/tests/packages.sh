@@ -3,7 +3,7 @@
 # (games/packages/expected.txt), at both ends of the optimizer, and native code reads their components.
 set -o pipefail
 cheetah=$PWD/.build/cheetah.exe
-cd "$(dirname "$0")/games/packages" || exit 1
+cd "$(dirname "$0")/games/packages" && source ../../sdk.sh || exit 1
 for level in -O0 -O2; do
 	"$cheetah" rules . --frames 200 $level | tr -d '\r' | LC_ALL=C sort | diff - expected.txt || { echo "FAILED at $level"; exit 1; }
 done
@@ -12,13 +12,12 @@ lines=$(wc -l < expected.txt)
 # Games in Purr and the same in Odin: every number that both say, in sorted lines, as systems run at the same time. Cheetah's own
 # test of its vehicles, for each of the things a car does there; someone who walks, jabs and falls out of step; scenes that
 # take each other's place, and what else goes by the entity or the clock; and Cheetah's own test of a world in regions
-sdk=${CHEETAH_SDK:-$(ls -d "$LOCALAPPDATA"/PurrNet/Cheetah/purr/0.54.0-???????????? | tail -1)}
 same() { # game, frames, fewest lines, seeds... MORE: other arguments
 	cd "../$1" || return 1
 	local frames=$2 fewest=$3 game=$1; shift 3
 	mkdir -p .build; rm -rf .build/original; cp -r original .build/original; [ ! -d sim/clips ] || cp -r sim/clips .build/original/
 	for seed in "$@"; do
-		"$(cygpath -m "$sdk")/bin/purr.exe" run .build/original --frames $frames --seed $seed $MORE 2>&1 | tr -d '\r' | grep '^[0-9]' | LC_ALL=C sort > .build/original.txt || { echo "FAILED: $game in Purr with seed $seed"; return 1; }
+		"$sdk/bin/purr.exe" run .build/original --frames $frames --seed $seed $MORE 2>&1 | tr -d '\r' | grep '^[0-9]' | LC_ALL=C sort > .build/original.txt || { echo "FAILED: $game in Purr with seed $seed"; return 1; }
 		"$cheetah" rules . --frames $frames --seed $seed $MORE 2>&1 | tr -d '\r' | LC_ALL=C sort > .build/ours-$seed.txt || { echo "FAILED: $game with seed $seed"; return 1; }
 		[ "$(wc -l < .build/original.txt)" -ge $fewest ] && diff .build/original.txt .build/ours-$seed.txt || { echo "FAILED: $game with seed $seed"; return 1; }
 	done

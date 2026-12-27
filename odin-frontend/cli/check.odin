@@ -5,7 +5,8 @@ import "core:os"
 import "core:path/filepath"
 import "core:strconv"
 import "core:strings"
-import compiler "../compiler"
+import "core:time"
+import "../compiler"
 
 ATTRIBUTES :: "purr,with,data,simulation,waits,component,sparse,singleton,event,shown,input,scene,prefab,number,row,initial,settings,system,after,before,stage,fixed,on,each,field,command,channel,unordered,secret,task,sample,sanitize,extrapolate,prepare,dev"
 
@@ -16,22 +17,6 @@ check_flags :: proc(p: Project) -> []string {
 }
 
 Said :: struct { errors, warnings: int }
-
-// What was said to be wrong since this was cleared, for the window of a running game
-told: strings.Builder
-
-tell :: proc(format: string, args: ..any) {
-	line := fmt.aprintf(format, ..args)
-	fmt.eprintln(line)
-	strings.write_string(&told, line)
-	strings.write_byte(&told, '\n')
-}
-
-// Prints what Odin's compiler said. It has the form of ours already.
-pass_on :: proc(text: string) {
-	s := strings.trim_space(text)
-	if s != "" do tell("%s", s)
-}
 
 // Checks the simulation and lowers it to Purr. ok is false when anything was wrong, and it has been said.
 lower :: proc(p: Project) -> (result: compiler.Result, ok: bool) {
@@ -61,7 +46,7 @@ written_since :: proc(c: ^compiler.Compiler) -> bool {
 
 @(private="file")
 lower_once :: proc(p: Project) -> (result: compiler.Result, c: ^compiler.Compiler, ok: bool) {
-	dir := join(p.dir, p.simulation)
+	dir := join(p.dir, RULES)
 	if !os.is_dir(dir) { complain("%s has no simulation: %s isn't there", p.name, dir); return }
 	collections := make(map[string]string)
 	collections["cheetah"] = join(p.frontend, "cheetah")
@@ -176,8 +161,6 @@ source_line :: proc(c: ^compiler.Compiler, pos: compiler.Pos) {
 	}
 }
 
-// ------------------------------------------------------------------------------------------- what Cheetah's compiler says
-
 // Style advice about Purr that nobody wrote says nothing about the Odin it came from
 STYLE := []string{"is never used", "never written", "is unused", "is never read", "never changes", "is never sent", "isn't used", "is always", "never spawned", "does nothing",
 	"unreachable", "never runs", "never heard", "nothing sends", "is only written"}
@@ -228,4 +211,35 @@ translate :: proc(p: Project, text: string, all := false, ran_in := "") -> int {
 		if !skipping do tell("%s", l)
 	}
 	return errors
+}
+
+// Checks everything without building it: the simulation's rules, then the native packages
+check_all :: proc(p: Project) -> bool {
+	start := time.tick_now()
+	result, ok := lower(p)
+	if !ok do return false
+	line := []string{p.purr, "schedule", join(p.build, "purr"), "--write", join(p.build, "schedule.txt")}
+	ran := run_quietly(line, p.dir)
+	errors := translate(p, ran.err, ran_in = p.dir)
+	if ran.code != 0 {
+		if errors == 0 do tell("%s", ran.err)
+		return false
+	}
+	packages := 1
+	if has_view(p) { // As a release has it
+		if !view_exported(p) do return false
+		called := calls_view(p)
+		if len(called) == 0 || !check_native(p, called, result) do return false
+		packages += 1
+	}
+	{ // What the game sends its commands with, which nothing may use yet
+		folder := join(p.build, "gen/commands")
+		if !odin(odin_line(p, "check", folder, {}, "-no-entry-point")) do return false
+	}
+	if dir := join(p.dir, TESTS); has_sources(dir) {
+		if !check_native(p, odin_line(p, "check", dir, {}, "-no-entry-point"), result) do return false
+		packages += 1
+	}
+	fmt.printfln("%s is fine: %d systems, %d variables checked against Odin's types, %d packages, %s", p.name, result.systems, result.checked, packages, took(start))
+	return true
 }
