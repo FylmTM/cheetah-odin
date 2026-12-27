@@ -596,6 +596,14 @@ Run `cheetah test`, then `cheetah dev`. Click to throw a rock.
 `cheetah dev` rebuilds what you save, while you play. The match goes on with the new rules, and the view keeps the fields of
 `State` that still exist. If something doesn't compile, the last working build goes on, and the window shows the error.
 
+**Faster changes.** Windows' antivirus reads each new build before the game can load it. In the arena that's a third of a
+second of every change to a rule, and most of the short freeze when it arrives. In a PowerShell that runs as administrator,
+you can exclude the folder that has your games in it. Nothing in there is scanned any more, so don't download into it:
+
+```powershell
+Add-MpPreference -ExclusionPath 'C:\path\to\my\games'
+```
+
 **Console.** The backquote key opens it. `help` lists what it knows, and `entities` what's in the match. It also runs your
 commands, if they are marked `@(command, dev)`: with that, `open_cave 5` works in the rock game. Tab completes names, and
 `bind F6 open_cave 5` puts a line on a key.

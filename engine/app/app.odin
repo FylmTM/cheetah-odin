@@ -215,6 +215,7 @@ run :: proc(options: Options) -> int {
 		if a.developing && time.tick_since(looked) > 50 * time.Millisecond {
 			looked = now
 			read_live(&l)
+			if l.wanted.library != m.library_number do match.take_build(&m)
 			seen := contents(a.assets)
 			if seen != assets_were && seen == assets_seen { assets_were = seen; a.assets_changed = true } // Once whoever writes there is done
 			assets_seen = seen

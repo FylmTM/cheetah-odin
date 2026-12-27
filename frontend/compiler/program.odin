@@ -11,6 +11,7 @@ Result :: struct {
 	lines:   [dynamic]Pos, // Where each of its lines comes from
 	checked: int,
 	systems: int,
+	names:   [dynamic][2]string, // What has another name in Purr than in Odin: that, and the Odin one
 	packages: []string, // The folders of the game's own it's made of
 	roles:   map[string]string, // Of the game's own structs, by "folder|name": "component", "event" ..., or ""
 	only_there: map[string]bool, // The procedures of cheetah:sim, and of others like it, that nothing but a match can run, by "folder|name"
@@ -163,6 +164,7 @@ compile :: proc(c: ^Compiler, title: string) -> (result: Result, ok: bool) {
 		for l in strings.split_lines(c.helpers[n]) do line(&b, &result, l, top)
 	}
 	result.purr = strings.to_string(b)
+	for d in declarations(c) do if d.purr_name != "" && d.purr_name != d.name do append(&result.names, [2]string{d.purr_name, d.name})
 	result.checked = c.checked
 	return result, true
 }
@@ -188,6 +190,7 @@ reserve_names :: proc(c: ^Compiler) {
 write_result :: proc(result: Result, path: string) -> bool {
 	b: strings.Builder
 	for p, i in result.lines do fmt.sbprintf(&b, "%d\t%s\t%d\t%d\n", i + 1, p.file, p.line, p.column)
+	for n in result.names do fmt.sbprintf(&b, "name\t%s\t%s\n", n[0], n[1]) // Cheetah says the second for the first
 	return write_if_new(path, result.purr) && write_if_new(fmt.tprintf("%s.map", path), strings.to_string(b))
 }
 

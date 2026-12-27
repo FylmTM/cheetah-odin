@@ -256,7 +256,7 @@ T
 	# What the reports say
 	"$cheetah" new told > /dev/null
 	"$cheetah" schedule told > schedule.txt 2>&1 || wrong "schedule"
-	says schedule.txt "2 systems each tick, 2 stages deep" && says schedule.txt "stage 1  Move" && says schedule.txt "after Move: both write Player.at" && fine "a schedule, and why a system waits" || wrong "a schedule, and why a system waits"
+	says schedule.txt "2 systems each tick, 2 stages deep" && says schedule.txt "stage 1  move" && says schedule.txt "after move: both write Player.at" && fine "a schedule, and why a system waits" || wrong "a schedule, and why a system waits"
 	"$cheetah" profile told --frames 200 --json told.json > profile-told.txt 2>&1 || wrong "a profile"
 	python - told.json <<'P' && fine "a profile of the frames after its first 60, with times" || wrong "a profile of the frames after its first 60, with times"
 import json, sys
@@ -264,7 +264,7 @@ p = json.load(open(sys.argv[1]))
 assert p["frames"]["total"] == 200 and p["frames"]["measured"] == 140, p["frames"]
 assert p["cpu_phases"]["match"]["total_ms"] > 0 and p["metadata"]["optimized"], p["metadata"]
 P
-	says profile-told.txt "Collect" && says profile-told.txt "sim/game.odin(" && fine "each system's time, by its line in the Odin source" || wrong "each system's time, by its line in the Odin source"
+	says profile-told.txt "   collect   " && says profile-told.txt "sim/game.odin(" && fine "each system's time, by its line in the Odin source" || wrong "each system's time, by its line in the Odin source"
 	exit $failed
 ) & reports=$!
 

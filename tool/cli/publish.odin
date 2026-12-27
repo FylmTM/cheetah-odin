@@ -243,11 +243,14 @@ stage_library :: proc(all: ^Publication, from, to: string) -> bool {
 	return stage_file(all, fmt.aprintf("%s/game-%d%s", from, made, LIBRARY), fmt.aprintf("%s/game-%d%s", to, n, LIBRARY))
 }
 
-// What no program takes any more. One that's open stays, and goes another time
+// What no program takes any more. One that's open stays, and goes another time. A running game goes from its build to the next
+// number that's there, and finds none past a gap: the last KEPT stay, for one that stood still while they were built, as in a
+// debugger
+KEPT :: 20
 clear_match :: proc(to: string) {
 	last := newest_number(to, "game-", LIBRARY)
 	entries, _ := os.read_all_directory_by_path(to, context.allocator)
-	for e in entries do if n, is := number_in(e.name, "game-", LIBRARY); is && n < last - 1 && e.type != .Directory do os.remove(join(to, e.name))
+	for e in entries do if n, is := number_in(e.name, "game-", LIBRARY); is && n <= last - KEPT && e.type != .Directory do os.remove(join(to, e.name))
 }
 
 publish_match :: proc(p: Project, from, to: string) -> bool {

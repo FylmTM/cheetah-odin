@@ -8,6 +8,8 @@ rm -rf "$F/.build/dev-test"; mkdir -p "$F/.build/dev-test"
 cat > "$G/view/watch.odin" <<'O'
 package view
 import "core:fmt"
+import "core:os"
+import "core:time"
 import "engine:app"
 import "cheetah:match"
 import game "game:sim"
@@ -20,6 +22,7 @@ JOINED :: #load(NAME + "ed.txt", string) // No text here is the file's name
 DEEP :: #load(DEEP_NAME, string) // That another file has
 ended :: proc() { fmt.eprintln("WATCH the old view ends") }
 watch :: proc(k: ^Kept, a: ^app.App) {
+	for os.exists(#directory + "/stall") do time.sleep(10 * time.Millisecond)
 	k.frames += 1
 	if k.frames == 1 { k.me = k; k.letters = {'k', 'e', 'p', 't'}; k.name = string(k.letters[:]); k.either = &k.frames; k.by["frames"] = &k.frames; k.mood = .Glad }
 	if k.me != k || raw_data(k.name) != &k.letters[0] || k.name != "kept" || k.either != &k.frames || k.by["frames"] != &k.frames || k.mood != .Glad do fmt.eprintln("WATCH LOST what pointed into the state")
@@ -53,6 +56,15 @@ sed() { local n; for n in $(seq 100); do command sed "$@" 2>/dev/null && return;
 SEEN=0
 expect "WATCH begun" "the game begins" 900
 sed -i 's/^SPEED :: 6/SPEED :: 7/' "$G/sim/game.odin";              expect "WATCH speed 7" "a rule changes, and the match goes on"
+# As in a debugger: no frame is drawn while several builds finish
+newest() { ls "$G/.build/match" | command sed -n 's/^game-\([0-9]*\)\..*/\1/p' | sort -n | tail -1; }
+touch "$G/view/stall"
+for v in 71 72 73 74; do
+	was=$(newest); sed -i "s/^SPEED :: 7[0-9]*/SPEED :: $v/" "$G/sim/game.odin"
+	for _ in $(seq 300); do [ "$(newest)" != "$was" ] && break; sleep 0.05; done
+done
+rm "$G/view/stall";                                                 expect "WATCH speed 74" "a game that stood still for four builds takes the last"
+sed -i 's/^SPEED :: 74/SPEED :: 7/' "$G/sim/game.odin";             expect "WATCH speed 7$" "and the next"
 sed -i 's/WORD :: "one"/WORD :: "two"/' "$G/view/watch.odin";       expect "WATCH view two frames=true ticks=true" "the view changes, and keeps its state"
 printf second > "$G/view/loaded.txt";                             expect "WATCH view two frames=true ticks=true loaded=second" "a file that the view has in it changes"
 printf two > "$G/view/joined.txt";                                expect "WATCH view two frames=true ticks=true loaded=second joined=two" "and one whose name is put together"

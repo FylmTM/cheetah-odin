@@ -148,6 +148,7 @@ Api :: struct {
 	create:               proc "c" (desc: ^Desc) -> Handle,
 	destroy:              proc "c" (e: Handle),
 	frame:                proc "c" (e: Handle, seconds: f32, input: ^Input, width, height: f32) -> f64,
+	reload_check:         proc "c" (e: Handle),
 	view:                 proc "c" (e: Handle, size: ^u32) -> [^]u8,
 	view_verified:        proc "c" (e: Handle, size: ^u32) -> [^]u8,
 	schema:               proc "c" (e: Handle, size: ^u32) -> [^]u8,
@@ -342,6 +343,9 @@ claim :: proc() -> bool {
 	return os.set_env(CLAIMED, own) == nil
 }
 @(private) CLAIMED :: "CHEETAH_MATCH_RUNS_IN"
+
+// A newer build is in the folder: the next frame takes it, rather than when Cheetah looks there again, ten times a second
+take_build :: proc(m: ^Match) { m.api.reload_check(m.handle) }
 
 // One frame of the match: `seconds` since the last, what the devices say, and the window's size.
 frame :: proc(m: ^Match, seconds: f32, input: ^Input = nil, size: [2]f32 = {1280, 720}) {
