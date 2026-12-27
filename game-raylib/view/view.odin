@@ -4,7 +4,7 @@ package view
 
 import "core:math"
 import "core:slice"
-import "cheetah:app"
+import "engine:app"
 import "cheetah:match"
 import "cheetah:sim"
 import game "game:sim"

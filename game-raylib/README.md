@@ -5,14 +5,14 @@ This one is drawn with raylib. [game-sdl3](../game-sdl3/README.md) has the same 
 
 ![Two players among bats, slimes and skeletons](arena.png)
 
-In PowerShell, in this folder, once [Odin and Cheetah are installed](../odin-frontend/docs/guide.md#install):
+In PowerShell, in this folder, once [Odin and Cheetah are installed](../docs/guide.md#install):
 
 ```powershell
-..\odin-frontend\cheetah.cmd dev               # Play, and change it while it runs
-..\odin-frontend\cheetah.cmd run --release     # As others get it
-..\odin-frontend\cheetah.cmd run --together 2  # Two programs in one match
-..\odin-frontend\cheetah.cmd test
-..\odin-frontend\cheetah.cmd package           # Makes .build\package, a folder to give to others
+..\cheetah.cmd dev               # Play, and change it while it runs
+..\cheetah.cmd run --release     # As others get it
+..\cheetah.cmd run --together 2  # Two programs in one match
+..\cheetah.cmd test
+..\cheetah.cmd package           # Makes .build\package, a folder to give to others
 ```
 
 | Key | |
@@ -33,11 +33,11 @@ In PowerShell, in this folder, once [Odin and Cheetah are installed](../odin-fro
 | `tests/` | Its tests |
 | `assets/` | What the view loads |
 | `art/` | The Python script that made `assets/`. The game doesn't need it |
-| `tests/pictures/` | What the editor's session has to look like, which `odin-frontend/tests/game.sh` compares |
+| `tests/pictures/` | What the editor's session has to look like, which `tests/game.sh` compares |
 
 ## Beside the arena it was ported from
 
-The rules are the same: `odin-frontend/tests/arena.sh` plays both with the same inputs and compares every tick. Around them these are different:
+The rules are the same: `tests/arena.sh` plays both with the same inputs and compares every tick. Around them these are different:
 
 - The level is `sim/level.odin`, which *Save level* writes, and no `level.purr`. Only the machine that runs the match can save, and only if there
   is a pillar and each is inside the arena. A match given with `--match` is saved into its own game.

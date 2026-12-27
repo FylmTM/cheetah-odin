@@ -4,9 +4,9 @@
 package view
 
 import "core:math"
-import "cheetah:app"
+import "engine:app"
 import "cheetah:match"
-import "cheetah:sdl3"
+import "engine:sdl3"
 import "cheetah:sim"
 import game "game:sim"
 import "gen:commands"

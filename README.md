@@ -30,23 +30,27 @@ That's from the small game that `cheetah new` gives you. Change `SPEED` while it
 
 ## Start
 
-1. [Install](odin-frontend/docs/guide.md#install) Odin and Cheetah's SDK.
+1. [Install](docs/guide.md#install) Odin and Cheetah's SDK.
 2. Play the arena, in PowerShell:
    ```powershell
    cd game-sdl3
-   ..\odin-frontend\cheetah.cmd dev
+   ..\cheetah.cmd dev
    ```
-3. [Make your own game](odin-frontend/docs/guide.md#your-first-game).
+3. [Make your own game](docs/guide.md#your-first-game).
 
 ## What's here
 
 | | |
 |---|---|
-| [Guide](odin-frontend/docs/guide.md) | How to write a game |
-| [Coverage](odin-frontend/docs/coverage.md) | Which of Cheetah's features work from Odin |
-| [Limits](odin-frontend/docs/limits.md) | What doesn't work, and what to do instead |
-| [Design](odin-frontend/docs/design.md) | How the frontend works |
-| [`odin-frontend/`](odin-frontend/README.md) | The `cheetah` command, the libraries for games, and the tests |
+| [Guide](docs/guide.md) | How to write a game |
+| [Coverage](docs/coverage.md) | Which of Cheetah's features work from Odin |
+| [Limits](docs/limits.md) | What doesn't work, and what to do instead |
+| [Design](docs/design.md) | How it works, and where things are |
+| `cheetah.cmd` | The `cheetah` command. It builds itself the first time |
+| `frontend/` | The translation from Odin to Cheetah's language, and the packages for rules: `cheetah:sim`, `cheetah:match`, `cheetah:box2d` … |
+| `engine/` | The program around a match: its window, live changes, and drawing with raylib or SDL3. Imported as `engine:app` … |
+| `tool/` | The sources of the command, and what `cheetah new` copies |
+| [`tests/`](tests/README.md) | The tests of all of it |
 | [`game-raylib/`](game-raylib/README.md) | Arena Survivors, a co-op game for one to four players, drawn with raylib |
 | [`game-sdl3/`](game-sdl3/README.md) | The same game drawn with SDL3 on the graphics card, with lights |
 

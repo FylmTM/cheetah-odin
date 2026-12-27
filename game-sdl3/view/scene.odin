@@ -5,8 +5,8 @@ package view
 
 import "core:math"
 import "core:slice"
-import "cheetah:app"
-import "cheetah:sdl3"
+import "engine:app"
+import "engine:sdl3"
 import sdl "vendor:sdl3"
 
 // From the lowest to the highest. Within Standing, who is nearer hides who is farther

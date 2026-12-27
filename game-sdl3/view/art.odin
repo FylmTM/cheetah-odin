@@ -5,8 +5,8 @@ import "core:os"
 import "core:reflect"
 import "core:strconv"
 import "core:strings"
-import "cheetah:app"
-import "cheetah:sdl3"
+import "engine:app"
+import "engine:sdl3"
 
 Color :: sdl3.Color
 

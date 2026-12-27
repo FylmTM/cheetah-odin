@@ -6,8 +6,8 @@ import "core:os"
 import "core:reflect"
 import "core:strconv"
 import "core:strings"
-import "cheetah:app"
-import "cheetah:raylib"
+import "engine:app"
+import "engine:raylib"
 import rl "vendor:raylib"
 
 // Named as in assets/atlas.txt. Frames of one animation stand together

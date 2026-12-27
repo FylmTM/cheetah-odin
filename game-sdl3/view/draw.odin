@@ -3,7 +3,7 @@ package view
 
 import "core:math"
 import "core:unicode/utf8"
-import "cheetah:sdl3"
+import "engine:sdl3"
 
 GLYPH :: [2]f32{6, 8}
 SHADOW :: Color{10, 8, 16, 255}

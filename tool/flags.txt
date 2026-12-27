@@ -1,0 +1,1 @@
+-debug -collection:cheetah=frontend/cheetah -ignore-unknown-attributes -resource:frontend/native/utf8.res
