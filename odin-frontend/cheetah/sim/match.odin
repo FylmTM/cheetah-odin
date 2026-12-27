@@ -79,9 +79,8 @@ join_again :: proc(scene: Entity) { only_in_a_match() }
 unload_scene :: proc(scene: Entity) { only_in_a_match() }
 // `@(prepare) make_cave :: proc(cave: Cave, places: ^Places)` makes what a scene has before it's part of the match: it runs
 // once, on a thread of its own, and the match's time waits for it while the window goes on: the place for a level's
-// generation. The scene's Early_Spawned comes after it, and what's to be spawned, sent or started
-// waits for that: here it would be numbered by the thread it's made on, otherwise on each machine. Its first parameter is the scene, as it was loaded, and the others are
-// as a system's.
+// generation. It can spawn and send events too, and the scene's Early_Spawned comes after all of it. Tasks can only be started
+// there. Its first parameter is the scene, as it was loaded, and the others are as a system's.
 
 // Whether that is done: in the match, or on one player's machine too.
 is_prepared :: proc{scene_is_prepared, scene_is_prepared_for}

@@ -125,7 +125,6 @@ compile :: proc(c: ^Compiler, title: string) -> (result: Result, ok: bool) {
 		lower_instance(c, inst)
 	}
 	finish_task_asks(c)
-	check_prepared(c)
 	check_put_back(c)
 	if len(c.errors) > 0 {
 		slice.stable_sort_by(c.errors[:], proc(a, b: Diagnostic) -> bool {

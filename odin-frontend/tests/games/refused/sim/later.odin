@@ -86,9 +86,6 @@ Named_Line :: struct { line: string }
 Line :: struct { line, x: i32 }
 Mixed :: union { i32, f32 }
 Named_Or_Not :: union { string, i32 }
-@(command) says_any :: proc(said: [1]Named_Or_Not, _: sim.Sender) {} //! Cheetah loses those on a command's way
-@(command) says_grid :: proc(said: [1][1]string, _: sim.Sender) {} //! Cheetah loses those on a command's way
-@(command) says_lists :: proc(said: [1][dynamic]i32, _: sim.Sender) {} //! Cheetah loses those on a command's way
 @(command) says_few :: proc(said: [2]string, more: Maybe([2]string), each: [2][2]i32, _: sim.Sender) {}
 Aimed :: struct { x: i32 }
 @(singleton) Aims :: struct { who: Maybe(sim.Entity), five: Maybe([5]i32) }
@@ -128,7 +125,6 @@ Aimed :: struct { x: i32 }
 	assert(n == 0, "text", {}) //! take no source location
 }
 place_of :: proc(n: ^i32) -> i32 { n^ += 1; return n^ }
-@(command) seats_people :: proc(seats: [2]Named_Seat, _: sim.Sender) {} //! Cheetah loses those on a command's way
 Never_Nil :: union #no_nil { i32, f32 } //! can't be #no_nil or #shared_nil
 @(component) Always :: struct { it: Never_Nil }
 Pointing :: union { ^Body, i32 } //! a union of a simulation can't hold a pointer

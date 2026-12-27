@@ -53,8 +53,6 @@ Function :: struct {
 	named:    [dynamic]^Local, // The results' variables, when they have names
 	targets:  [dynamic]^Target,
 	jumps:    int,
-	calls:    [dynamic]^Instance, // Of one that isn't an instance itself
-	makes:    [dynamic]Makes,
 	filled:   ^ast.Comp_Lit, // One whose values go into a singleton's fields, each by itself: Purr can't copy a grid
 	mutated:  map[int]bool, // Declared at these offsets, and changed or pointed at somewhere
 	effects:  bool, // It changes something it was given, or the match
@@ -154,8 +152,17 @@ keep :: proc(c: ^Compiler, op: Operand, mutable := false) -> Operand {
 	return {mode = .Value, type = op.type, text = name, node = op.node, owned = op.owned, origin = op.origin, at = op.at, key = op.key}
 }
 
-// A literal has its type from where it goes in Purr, and here it goes nowhere
-typed :: proc(c: ^Compiler, op: Operand) -> Operand { return keep(c, op) if op.mode == .Value && (strings.has_prefix(op.text, "[") || op.text == "default") else op }
+// A literal has its type from where it goes in Purr, and here it goes nowhere. In a constant there's no place to keep it, and
+// Purr takes `[1, 2][0]`
+typed :: proc(c: ^Compiler, op: Operand) -> Operand { return keep(c, op) if op.mode == .Value && !c.f.constant && (strings.has_prefix(op.text, "[") || op.text == "default") else op }
+
+// `default.x` and `default[1]` are nothing in Purr: a part of zeros is zero
+@(private="file")
+part_of :: proc(c: ^Compiler, whole, part: Operand) -> Operand {
+	part := part
+	if c.f.constant && whole.mode == .Value && whole.text == "default" && part.mode == .Value do part.text = zero_text(c, part.type)
+	return part
+}
 
 // What's worked out and then not used: whatever it changes is changed all the same, and it can still go wrong
 discard :: proc(c: ^Compiler, op: Operand) {
@@ -658,7 +665,8 @@ lower_selector :: proc(c: ^Compiler, x: ^ast.Selector_Expr) -> Operand {
 	case .Nil, .None, .Proc, .Group, .Builtin, .Query: return fail(c, x, "this has no fields")
 	case .Tuple: of = convert(c, of, nil, x.expr)
 	}
-	return member(c, typed(c, deref(of)), name, x)
+	of = typed(c, deref(of))
+	return part_of(c, of, member(c, of, name, x))
 }
 
 is_ident :: proc(e: ^ast.Expr) -> bool { _, ok := e.derived_expr.(^ast.Ident); return ok }
@@ -728,6 +736,13 @@ member :: proc(c: ^Compiler, of: Operand, name: string, node: ^ast.Node) -> Oper
 			result.text = fmt.aprintf("%s(%s)", helper(c, fmt.aprintf("row_of_%s", identifier(t)), fmt.aprintf("%s NAME(%s row)\n{{\n    return row;\n}}", t, t)), of.text)
 		}
 		path, ok := find_field(of.type, name)
+		// Within another row that's the value itself: Cheetah 0.53 reads there only what's of a field declared earlier
+		if given, known := c.given[of.text]; known && ok && c.f.constant && is_record(of.type) {
+			value, set := given[path[0].purr]
+			if !set do value = {mode = .Value, type = path[0].type, text = zero_text(c, path[0].type)}
+			for f in path[1:] do value = part_of(c, value, member(c, value, f.name, node))
+			return value
+		}
 		if field := with_axis(of.type, name); !ok && field != "" {
 			inner := member(c, of, field, node)
 			return member(c, inner, name, node) if inner.mode != .Invalid else inner
@@ -804,7 +819,11 @@ lower_index :: proc(c: ^Compiler, x: ^ast.Index_Expr) -> Operand {
 		keep_before(c, before[:], middle)
 		of = before[0]
 	}
-	result := index_into(c, of, i, x)
+	result := part_of(c, of, index_into(c, of, i, x))
+	if elements, known := c.elements[of.text]; known && c.f.constant && i.mode == .Constant && result.mode == .Value {
+		n := i.value.(i128) - (of.type.low if of.type.kind == .Enum_Array else 0)
+		if n >= 0 && n < i128(len(elements)) do result.text = elements[n]
+	}
 	if key != "" do result.key = key
 	return result
 }
@@ -2091,18 +2110,17 @@ lower_compound :: proc(c: ^Compiler, x: ^ast.Comp_Lit, hint: ^Type) -> Operand {
 			pending[i] = {e, t.elem, false}
 		}
 		ops := lower_list(c, pending)
-		b: strings.Builder
+		elements := make([]string, len(ops))
 		result := Operand{mode = .Value, type = t, owned = true}
-		strings.write_byte(&b, '[')
 		for op, i in ops {
 			one := convert(c, op, t.elem, x.elems[i])
 			if one.mode == .Invalid do return one
 			if !may_copy(c, one, x.elems[i]) do return invalid(c)
-			fmt.sbprintf(&b, "%s%s", ", " if i > 0 else "", one.text)
+			elements[i] = one.text
 			join(&result, one)
 		}
-		strings.write_byte(&b, ']')
-		result.text = strings.to_string(b)
+		result.text = fmt.aprintf("[%s]", strings.join(elements, ", "))
+		if c.f.constant do c.elements[result.text] = elements
 		return result
 	case .Map:
 		result := Operand{mode = .Value, type = t, owned = true}
@@ -2247,11 +2265,13 @@ struct_literal :: proc(c: ^Compiler, x: ^ast.Comp_Lit, t: ^Type) -> Operand {
 	}
 	fmt.sbprintf(&b, "%s {{ ", purr_type(c, t))
 	n := 0
+	given: map[string]Operand // A row's
 	for op, i in ops {
 		one := convert(c, op, fields[i].type, pending[i].expr)
 		if one.mode == .Invalid do return one
 		if !may_copy(c, one, pending[i].expr) do return invalid(c)
 		join(&result, one)
+		if is_record(t) do given[fields[i].purr] = one
 		if one.text == "null" && !starts_set(c, t) do continue // It's none without that, and Cheetah takes no `null` within an initial value
 		fmt.sbprintf(&b, "%s%s = %s", ", " if n > 0 else "", fields[i].purr, one.text)
 		n += 1
@@ -2268,6 +2288,7 @@ struct_literal :: proc(c: ^Compiler, x: ^ast.Comp_Lit, t: ^Type) -> Operand {
 		emit(c, "data %s %s {{ %s }}", type, row, text[len(type) + 3:])
 		c.out = saved
 		result.text = fmt.aprintf("%s.%s", type, row)
+		c.given[result.text] = given
 		result.owned = false
 		result.reads = false
 		return result
@@ -2345,7 +2366,10 @@ array_literal :: proc(c: ^Compiler, x: ^ast.Comp_Lit, t: ^Type) -> Operand {
 	}
 	for &s in slots do if s == "" do s = zero_text(c, t.elem)
 	if is_vector(t) do result.text = fmt.aprintf("%s(%s)", purr_type(c, t), strings.join(slots, ", "))
-	else do result.text = fmt.aprintf("[%s]", strings.join(slots, ", "))
+	else {
+		result.text = fmt.aprintf("[%s]", strings.join(slots, ", "))
+		if c.f.constant do c.elements[result.text] = slots
+	}
 	return result
 }
 

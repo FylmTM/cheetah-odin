@@ -30,12 +30,12 @@ Lines :: enum { Game, Chat }
 @(component) Dug_Up :: struct { n: i32 }
 @(event) Dug_Deep :: struct { n: i32 }
 @(task) dug_later :: proc(n: i32) { sim.wait_ticks(n) }
-digs_up :: proc(n: i32) { sim.spawn(Dug_Up{n = n}) } //! sim.spawn can't run in a @(prepare) procedure, as it does in prepares_attic
+digs_up :: proc(n: i32) { sim.spawn(Dug_Up{n = n}) }
 digs_on :: proc(n: i32) { if n > 0 do digs_up(n - 1) }
 @(prepare) prepares_attic :: proc(attic: Attic, wave: ^Wave) {
 	digs_on(attic.size)
-	sim.send(Dug_Deep{n = 1}) //! sim.send can't run in a @(prepare) procedure
-	sim.start(dug_later, 3) //! sim.start can't run in a @(prepare) procedure
+	sim.send(Dug_Deep{n = 1})
+	sim.start(dug_later, 3)
 }
 @(prepare) prepares_owned :: proc(loft: Loft, _: sim.Owned, wave: ^Wave) { wave.n = 1 } //! only a command knows who sent it
 

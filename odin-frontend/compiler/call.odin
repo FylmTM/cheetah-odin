@@ -24,10 +24,8 @@ Instance :: struct {
 	waits:    bool,
 	calls:    [dynamic]^Instance,
 	reaches:  [dynamic]Reach, // The components it gets from the World
-	makes:    [dynamic]Makes,
 }
 Reach :: struct { type: ^Type, changes: bool }
-Makes :: struct { what: string, pos: Pos } // Something whose identity Cheetah gives by who does it and what for
 
 Param :: struct {
 	name:    string,
@@ -824,7 +822,7 @@ call_instance :: proc(c: ^Compiler, x: ^ast.Node, d: ^Decl, params: []Param, giv
 		for p in places do if p.copied do if _, of := handle_of(c, p.text); of != nil do append(&c.put_back, Put_Back{inst, of, p.node.pos, d.name, false})
 		for r in read do if r.slice != nil do if _, of := handle_of(c, r.text); of != nil do append(&c.put_back, Put_Back{inst, of, r.slice.pos, d.name, true})
 	}
-	append(&c.f.instance.calls if c.f.instance != nil else &c.f.calls, inst)
+	if c.f.instance != nil do append(&c.f.instance.calls, inst)
 	for q in places do if !q.reads { wrote(c, q.text); append(&c.f.whole, q.text) }
 	result.effects |= inst.effects
 	result.reads = true
@@ -1316,9 +1314,6 @@ lower_api_call :: proc(c: ^Compiler, x: ^ast.Call_Expr, d: ^Decl, hint: ^Type) -
 		// Purr copies what's put somewhere. Within an array's or a list's literal, say, it would go on being the same one
 		return op if c.f.copied == x else keep(c, op, true)
 	}
-	switch d.name {
-	case "spawn", "spawn_prefab", "spawn_chosen", "send", "send_to", "create_group": append(&c.f.instance.makes if c.f.instance != nil else &c.f.makes, Makes{d.name, x.pos})
-	}
 	if attribute(d, "waits") && !c.f.waits do return fail(c, x, fmt.aprintf("sim.%s waits, and only a @(task) procedure can", d.name), "a timer in a component does for most things")
 	bound: map[string]^Type
 	params := params_of(c, d, nil)
@@ -1750,7 +1745,6 @@ lower_start :: proc(c: ^Compiler, x: ^ast.Call_Expr) -> Operand {
 	if !ok do return invalid(c)
 	op := call_instance(c, x, callee.decl, params, given, bound)
 	if op.mode == .Invalid do return op
-	append(&c.f.instance.makes if c.f.instance != nil else &c.f.makes, Makes{"start", x.pos})
 	op.mode = .Value
 	op.type = type_of_decl(c, c.sim.scope["Task"])
 	op.effects = true

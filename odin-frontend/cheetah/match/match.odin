@@ -27,7 +27,7 @@ import "core:strings"
 import "core:time"
 import "cheetah:sim"
 
-ABI :: 64
+ABI :: 65
 
 // ------------------------------------------------------------------------------------------ purr/embed.h, laid out in Odin
 
@@ -156,7 +156,7 @@ Api :: struct {
 	problems:             proc "c" (e: Handle) -> cstring,
 	refused:              proc "c" (e: Handle) -> cstring,
 	command:              proc "c" (e: Handle, type: u32, birth, lineage: u64, value: rawptr, size: u32) -> bool,
-	request:              proc "c" (e: Handle, kind: Request, text: cstring, number: u32) -> bool,
+	request:              proc "c" (e: Handle, kind: Request, text: cstring, number: u32) -> u32, // Its number, and 0 for one that did nothing
 	match_field:          proc "c" (e: Handle, type, offset: u32, birth, lineage: u64, value: rawptr, size: u32) -> bool,
 	local_value:          proc "c" (e: Handle, type: u32, birth, lineage: u64, value: rawptr, size: u32) -> bool,
 	travel_of:            proc "c" (e: Handle, out: ^Travel),
@@ -233,7 +233,8 @@ only_this_machine :: proc(whatever := false) {
 }
 
 // `folder` is what `cheetah build` wrote, `.build/match` in the game's folder. `args` are Cheetah's own: --host, --connect
-// <address:port>, --join <room>, --seed <number>, --latency <ms>, --jitter <ms>, --loss <percent>.
+// <address:port>, --join <room>, --seed <number>, --latency <ms>, --jitter <ms>, --loss <percent>. The machine of the player who
+// opens a match runs it, unless they say --hosting consensus, which needs a project of PurrNet's.
 //
 // One match can run in a program at a time: another is refused until this one is stopped.
 start :: proc(m: ^Match, folder: string, args: []string = nil, game := "game", tick_rate := 0) -> (why: string, ok: bool) {
@@ -261,9 +262,10 @@ start :: proc(m: ^Match, folder: string, args: []string = nil, game := "game", t
 	m.entered.allocator = m.allocator
 	m.folder = strings.clone(folder, m.allocator)
 	m.tick_rate = tick_rate
-	m.argv = make([]cstring, len(args) + 1, m.allocator)
-	m.argv[0] = strings.clone_to_cstring(game, m.allocator)
-	for a, i in args do m.argv[i + 1] = strings.clone_to_cstring(a, m.allocator)
+	first := [?]string{game, "--hosting", "player"} // What `args` say of it comes later, and counts
+	m.argv = make([]cstring, len(first) + len(args), m.allocator)
+	for a, i in first do m.argv[i] = strings.clone_to_cstring(a, m.allocator)
+	for a, i in args do m.argv[len(first) + i] = strings.clone_to_cstring(a, m.allocator)
 	desc := Desc{
 		argc        = c.int(len(m.argv)),
 		argv        = raw_data(m.argv),
@@ -509,7 +511,7 @@ text_of :: proc(bytes: []u8) -> string { return strings.truncate_to_byte(string(
 request :: proc(m: ^Match, kind: Request, text := "", number := 0) -> (why: string, ok: bool) {
 	if number < 0 || number > (65535 if kind == .Connect || kind == .Open else int(max(u32))) do return fmt.tprintf("%d can't be a port", number) if kind == .Connect || kind == .Open else fmt.tprintf("%d is no number for this", number), false
 	if strings.contains_rune(text, 0) do return "a text can't have a zero character in it", false
-	if !m.api.request(m.handle, kind, strings.clone_to_cstring(text, context.temp_allocator) if text != "" else nil, u32(number)) do return refused(m), false
+	if m.api.request(m.handle, kind, strings.clone_to_cstring(text, context.temp_allocator) if text != "" else nil, u32(number)) == 0 do return refused(m), false
 	return "", true
 }
 

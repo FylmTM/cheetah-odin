@@ -12,6 +12,10 @@ import "cheetah:sim"
 @(scene) Hall :: struct { size: i32 }
 @(scene) Attic :: struct { size: i32 }
 @(prepare) prepares_with_rows :: proc(hall: Hall, rows: []Body_Row, wave: ^Wave) { for row in rows do wave.n += row.body.health }
+@(scene) Loft :: struct { size: i32 }
+@(task) later :: proc(n: i32) { sim.wait_ticks(n) }
+starts_later :: proc(n: i32) { sim.start(later, n) }
+@(prepare) prepares_by_starting :: proc(loft: Loft, wave: ^Wave) { starts_later(loft.size); wave.n = 1 } //! prepare can't start async tasks
 @(prepare) prepares_by_loading :: proc(attic: Attic, wave: ^Wave) { //! prepare can't load a scene
 	sim.load_scene(Hall{1})
 	wave.n = attic.size

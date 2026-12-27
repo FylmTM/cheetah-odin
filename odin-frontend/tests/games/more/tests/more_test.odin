@@ -7,8 +7,8 @@ import "cheetah:sim"
 import "gen:commands"
 import game "game:sim"
 
-begin :: proc(t: ^testing.T, m: ^match.Match, tick_rate := 0) -> bool {
-	why, ok := match.start(m, match.FOLDER, nil, tick_rate = tick_rate)
+begin :: proc(t: ^testing.T, m: ^match.Match, tick_rate := 0, args: []string = nil) -> bool {
+	why, ok := match.start(m, match.FOLDER, args, tick_rate = tick_rate)
 	testing.expectf(t, ok, "it didn't start: %s", why)
 	if ok do for _ in 0 ..< 60 { match.run_ticks(m, 1); if m.packet.in_match && m.packet.tick > 0 do break }
 	return ok
@@ -331,6 +331,49 @@ replays_as_asked :: proc(t: ^testing.T) {
 		match.run_ticks(&m, 60)
 		testing.expect_value(t, match.travel(&m).shown, match.travel(&m).last)
 		testing.expect_value(t, match.travel(&m).differs, 0)
+	}
+}
+
+// What a scene's preparation spawns, sends, starts and rolls is there with it, and a replay makes the same
+@(test)
+prepares_with_spawns :: proc(t: ^testing.T) {
+	Made :: struct { n, roll: i32, entity: sim.Entity }
+	before: [dynamic]Made
+	defer delete(before)
+	for run in 0 ..< 2 {
+		m: match.Match
+		if !begin(t, &m, args = {"--seed", "7"}) do return
+		defer done(t, &m)
+		if !match.has_console(&m) do return
+		match.keep(&m, 60)
+		match.run_ticks(&m, 12)
+		for size in ([]i32{5, 0, 8}) { testing.expect(t, commands.open_mine(&m, size)); match.run_ticks(&m, 6) }
+		mined := match.singleton(&m, game.Mined)
+		testing.expect_value(t, mined.heard, 3); testing.expect_value(t, mined.sum, 13)
+		testing.expect(t, mined.group != {})
+		warmed: i32
+		for row in match.rows(&m, game.Warmed) do warmed += row.n
+		testing.expect_value(t, warmed, 13)
+		n: int
+		for row in match.rows(&m, game.Ore) {
+			made := Made{row.n, row.roll, row.entity}
+			if run == 0 do append(&before, made)
+			else if n < len(before) do testing.expect_value(t, made, before[n])
+			n += 1
+		}
+		testing.expect_value(t, n, 13 + 3 + 4); testing.expect_value(t, n, len(before))
+		data := match.recording(&m)
+		defer delete(data)
+		why, ok := match.replay(&m, data)
+		testing.expect(t, ok, why)
+		match.frame(&m, 0)
+		testing.expect(t, match.pause(&m, false))
+		for _ in 0 ..< 60 do match.run_ticks(&m, 1)
+		testing.expect_value(t, match.travel(&m).shown, match.travel(&m).last)
+		testing.expect_value(t, match.travel(&m).differs, 0)
+		again: int
+		for row in match.rows(&m, game.Ore) { if again < len(before) do testing.expect_value(t, Made{row.n, row.roll, row.entity}, before[again]); again += 1 }
+		testing.expect_value(t, again, len(before))
 	}
 }
 

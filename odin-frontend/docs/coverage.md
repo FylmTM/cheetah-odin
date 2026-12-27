@@ -1,6 +1,6 @@
 # Coverage
 
-What Cheetah 0.52.0 can do, and how much of it works from Odin.
+What Cheetah 0.53.0 can do, and how much of it works from Odin.
 
 | | Meaning |
 |:-:|---|
@@ -15,13 +15,13 @@ One square is one row further down:
 | [🧩 Language](#-language) | 11 | 1 | 1 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨🟥 |
 | [📦 Collections and data](#-collections-and-data) | 6 | 5 |  | 🟩🟩🟩🟩🟩🟩🟨🟨🟨🟨🟨 |
 | [👾 Entities and systems](#-entities-and-systems) | 10 | 1 |  | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨 |
-| [🏰 Scenes, prefabs and singletons](#-scenes-prefabs-and-singletons) | 6 | 2 | 1 | 🟩🟩🟩🟩🟩🟩🟨🟨🟥 |
+| [🏰 Scenes, prefabs and singletons](#-scenes-prefabs-and-singletons) | 7 | 1 | 1 | 🟩🟩🟩🟩🟩🟩🟩🟨🟥 |
 | [🎮 Input, commands and events](#-input-commands-and-events) | 9 | 3 |  | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨🟨🟨 |
-| [🌐 Multiplayer](#-multiplayer) | 9 | 6 |  | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨🟨🟨🟨🟨🟨 |
+| [🌐 Multiplayer](#-multiplayer) | 9 | 7 |  | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨🟨🟨🟨🟨🟨🟨 |
 | [🧰 Packages and the view](#-packages-and-the-view) | 6 | 5 | 3 | 🟩🟩🟩🟩🟩🟩🟨🟨🟨🟨🟨🟥🟥🟥 |
 | [🔧 Tools](#-tools) | 8 | 3 |  | 🟩🟩🟩🟩🟩🟩🟩🟩🟨🟨🟨 |
 | [🚧 Outside the simulation](#-outside-the-simulation) |  |  | 5 | 🟥🟥🟥🟥🟥 |
-| **All 101** | **65** | **26** | **10** | |
+| **All 102** | **66** | **26** | **10** | |
 
 What doesn't work, and what to do instead: [limits.md](limits.md). How to use what works: [guide.md](guide.md).
 
@@ -85,7 +85,7 @@ What doesn't work, and what to do instead: [limits.md](limits.md). How to use wh
 | ✅ | Load and unload scenes | `@(scene)`, `sim.load_scene`, `unload_scene` | `roles` |
 | ✅ | Switch scenes, keep entities, join again | `sim.switch_scene`, `keep_loaded`, `scene_of`, `join_again` | `packages` |
 | ✅ | Prepare a scene's data on another thread | `@(prepare)`, `sim.is_prepared` | `more` |
-| 🟡 | Spawn, send or start tasks while preparing | **Differently:** do it when the scene is there, in `sim.Early_Spawned` | `refused` |
+| ✅ | Spawn, send and roll while preparing | `sim.spawn`, `sim.send`, `sim.next_int` in `@(prepare)`, the same in a replay | `more` |
 | 🟡 | Copy a singleton with lists, maps or grids | **Partly:** clone lists and maps field by field. One with a grid can't be copied | `kinds` `refused` |
 | ❌ | A prefab value for any prefab | Only for those that share a component | |
 
@@ -124,7 +124,8 @@ What doesn't work, and what to do instead: [limits.md](limits.md). How to use wh
 | 🟡 | Input delay in place of rollback, prediction range | **Untested over a network:** `.Delay`, `prediction_range` | `cli` |
 | 🟡 | A world in regions (shards) | **Partly:** with 1, 2 and 4 regions on one machine, as in Purr. Never over several servers, and without the `Shards` functions | `packages` |
 | 🟡 | Another player takes over when the host leaves | **Untested:** `host_migration = true` reaches Cheetah | `cli` |
-| 🟡 | Rooms of the relay, Consensus | **Untested:** `--join`, `--room`, `--region`, `--hosting consensus` would leave the test machine | |
+| 🟡 | The program is told who joins, leaves and hosts | **Differently:** the rules hear it, in `@(on)` handlers of `sim.Player_Joined` and `sim.Player_Left` | `net` |
+| 🟡 | Rooms of the relay, Consensus | **Untested:** `--join`, `--room`, `--region`, `--hosting consensus` would leave the test machine. A room is on the machine of the player who opens it, unless you say `--hosting consensus` | |
 
 ## 🧰 Packages and the view
 
@@ -136,7 +137,7 @@ What doesn't work, and what to do instead: [limits.md](limits.md). How to use wh
 | ✅ | A view with raylib | `cheetah:app`, `cheetah:raylib` | `raylib` `dev` |
 | ✅ | A view with SDL3 and shaders | `"graphics": "sdl3"`, `cheetah:sdl3` | `sdl3` |
 | ✅ | A match in any Odin program | `cheetah:match` | `kinds` `more` |
-| 🟡 | Cars driven by their pedals, new in 0.52.0 | **Untested:** `box3d.Car` and `vehicles.drive_car` are bound and compile | |
+| 🟡 | Cars driven by their pedals | **Untested:** `box3d.Car` and `vehicles.drive_car` are bound and compile | |
 | 🟡 | The rules call the view | **Differently:** send an event | |
 | 🟡 | Code outside asks the running match | **Differently:** call the rules' own helpers on what the view has read | `language` `raylib` `sdl3` |
 | 🟡 | Workers, with files and web requests | **Differently:** Odin's threads and `core:os` in the view, `@(prepare)` in the match | |

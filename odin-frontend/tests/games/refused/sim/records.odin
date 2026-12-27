@@ -7,7 +7,8 @@ import "cheetah:sim"
 Step :: struct { name: string, at: []i32 }
 Plan :: struct { name: string, steps: []Step }
 Growing :: struct { steps: []Step, list: [dynamic]i32 }
-Perhaps :: struct { steps: []Step, last: Maybe(i32) } //! a record can't hold a Maybe
+One_Or_Other :: union { i32, f32 }
+Perhaps :: struct { steps: []Step, last: One_Or_Other } //! a record can't hold a union
 PLAN :: Plan{name = "a", steps = {{"one", {1, 2}}}}
 GROWING :: Growing{} //! a constant of a simulation can't hold a list or a map
 PERHAPS :: Perhaps{}

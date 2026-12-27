@@ -7,7 +7,7 @@ import "core:path/filepath"
 import "core:slice"
 import "core:strings"
 
-SDK :: "0.52.0" // The Cheetah this was written for and is tested with
+SDK :: "0.53.0" // The Cheetah this was written for and is tested with
 
 // What a game's cheetah.json says. Everything has a default but the name.
 Config :: struct {

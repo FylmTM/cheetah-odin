@@ -166,6 +166,8 @@ Compiler :: struct {
 	lowered_to:  string, // The folder that the Purr file goes to
 	in_slice:    int, // Above 0: a type that's asked for is the elements of a slice
 	rows_made:   int, // Of records
+	given:       map[string]map[string]Operand, // What a record's row was given, by the text that names the row and by the field
+	elements:    map[string][]string, // A constant list's, by its text
 	loaded:      map[string]string, // Files that #load names -> their names in Purr
 	declared:    [dynamic]^Type,   // In Purr, in this order
 	chosen:      map[string]bool, // Constants of a `when` in a generic: which instance has which, the checker's export doesn't say

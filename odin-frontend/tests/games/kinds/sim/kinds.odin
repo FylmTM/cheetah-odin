@@ -516,3 +516,31 @@ try_choices :: proc(o: ^[dynamic]i32, s: ^Mc_Kept) {
 	l: [dynamic]Mb_U; defer delete(l)
 	append(&l, i32(3), Mb_U{}); append(o, i32(len(l))); append(&l, 1, 2, {}); append(o, i32(len(l))); append(&l, {}); append(o, i32(len(l)))
 }
+
+// Text and lists inside what an array holds, as a command brings them
+Seat :: struct { name: string, tags: [dynamic]i32, n: i32, spare: Maybe(string) }
+Name_Or_Number :: union { string, i32, Seat }
+@(singleton) Seated :: struct { grid: [2][2]string, seats: [2]Seat, line: string, count: i32 }
+@(command) seat_people :: proc(grid: [2][2]string, seats: [2]Seat, lists: [3][dynamic]i32, any: [4]Name_Or_Number, few: Maybe([2]Seat), by_suit: #sparse [Suit]Seat, _: sim.Sender, seated: ^Seated) {
+	seated.count += 1
+	seated.grid = grid
+	for seat, i in seats do seated.seats[i] = Seat{name = seat.name, tags = sim.clone(seat.tags), n = seat.n, spare = seat.spare}
+	line := ""
+	for row in grid do for name in row do line = sim.format("%s%s,", line, name)
+	for seat in seats do line = sim.format("%s %s", line, seat_line(seat))
+	for list in lists { line = sim.format("%s [", line); for n in list do line = sim.format("%s%d,", line, n); line = sim.format("%s]", line) }
+	for one in any do switch v in one {
+	case string: line = sim.format("%s text %s", line, v)
+	case i32: line = sim.format("%s number %d", line, v)
+	case Seat: line = sim.format("%s seat %s", line, seat_line(v))
+	case: line = sim.format("%s nothing", line)
+	}
+	if few != nil do for seat in few.? do line = sim.format("%s few %s", line, seat_line(seat))
+	line = sim.format("%s clubs %s", line, seat_line(by_suit[.Clubs]))
+	seated.line = line
+}
+seat_line :: proc(seat: Seat) -> string {
+	line := sim.format("%s/%d/%s", seat.name, seat.n, seat.spare.? or_else "-")
+	for tag in seat.tags do line = sim.format("%s/%d", line, tag)
+	return line
+}

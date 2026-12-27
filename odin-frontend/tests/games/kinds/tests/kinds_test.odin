@@ -677,6 +677,28 @@ console_knows_the_types :: proc(t: ^testing.T) {
 	testing.expect_value(t, odd.small, -128 - 295); testing.expect_value(t, odd.near, [2]game.Hp{-128, 127})
 }
 
+// Text and lists arrive wherever they are in a command
+@(test)
+nested_text_arrives :: proc(t: ^testing.T) {
+	m: match.Match
+	if !begin(t, &m) do return
+	defer done(t, &m)
+	context.allocator = context.temp_allocator
+	NAME :: "a longer name, that no short text's room would hold: 0123456789"
+	ann, bob := game.Seat{NAME, {4, 5, 6}, 1, "spare"}, game.Seat{name = "Bob", n = 2}
+	testing.expect(t, commands.seat_people(&m, {{"a", ""}, {"c", "d"}}, {ann, bob}, {{1, 2}, {}, {3}}, {"x", i32(7), nil, ann}, [2]game.Seat{bob, ann}, #partial {.Clubs = ann}))
+	match.run_ticks(&m, 4)
+	seated, _ := match.singleton(&m, game.Seated)
+	a := NAME + "/1/spare/4/5/6"
+	testing.expect_value(t, seated.line, fmt.tprintf("a,,c,d, %s Bob/2/- [1,2,] [] [3,] text x number 7 nothing seat %s few Bob/2/- few %s clubs %s", a, a, a, a))
+	testing.expect_value(t, seated.grid, [2][2]string{{"a", ""}, {"c", "d"}})
+	testing.expect_value(t, seated.seats[0].tags[2], 6); testing.expect_value(t, seated.seats[1].name, "Bob")
+	testing.expect(t, commands.seat_people(&m, {}, {}, {}, {}, nil, {})) // And without any
+	match.run_ticks(&m, 4)
+	seated, _ = match.singleton(&m, game.Seated)
+	testing.expect_value(t, seated.line, ",,,, /0/- /0/- [] [] [] nothing nothing nothing nothing clubs /0/-"); testing.expect_value(t, seated.count, 2)
+}
+
 // Each kind of value that Cheetah's own console knows otherwise, and a command that goes to an entity
 @(test)
 console_says_what_it_sends :: proc(t: ^testing.T) {

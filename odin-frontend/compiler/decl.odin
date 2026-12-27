@@ -315,7 +315,7 @@ declare_field :: proc(c: ^Compiler, t: ^Type, f: Field, role: string, given: ^as
 	if f.type.kind == .Pointer { error_at(c, f.pos, "a simulation can't keep a pointer", "keep an Entity or an index"); return }
 	if role == "data" {
 		if holds_storage(f.type) { error_at(c, f.pos, "a record can't hold a [dynamic] list or a map", "a struct with slices in it is a constant: []T"); return }
-		if f.type.kind == .Maybe || f.type.kind == .Union { error_at(c, f.pos, fmt.aprintf("a record can't hold a %s", "Maybe" if f.type.kind == .Maybe else "union"), "a bool beside the value says whether it's there"); return }
+		if f.type.kind == .Union { error_at(c, f.pos, "a record can't hold a union", "a bool beside the value says whether it's there"); return }
 	} else if f.type.kind == .Slice { error_at(c, f.pos, "a simulation can't keep a slice", "keep a [dynamic] list"); return }
 	else if has_slices(f.type) { error_at(c, f.pos, fmt.aprintf("a %s has slices in it, and is a constant's alone", f.type.odin), "keep which one it is: an index or an enum of its table"); return }
 	if f.type.kind == .Proc { error_at(c, f.pos, "a simulation can't keep a procedure", "keep an enum, and a switch calls the right one"); return }
@@ -864,9 +864,6 @@ lower_role :: proc(c: ^Compiler, d: ^Decl, role: string) {
 		append(&c.commands, Command{d, global_name(c, d), sent[:], components > 0})
 		emit(c, "%scommand(%s) %s(%s)", dev, strings.join(data[:], ", "), global_name(c, d), strings.join(parts[:], ", "))
 	}
-	if role == "command" do for p in sent do if loses_text(p.type) {
-		error_at(c, d.ident.pos, fmt.aprintf("%s has text or lists inside what an array holds, and Cheetah loses those on a command's way", p.name), "send the texts as an array of their own, `names: [4]string`, or each by itself")
-	}
 	// A whole input, if it turns out to be needed
 	head := len(c.out.lines)
 	asked_for := strings.join(parts[:], ", ")
@@ -902,34 +899,13 @@ lower_role :: proc(c: ^Compiler, d: ^Decl, role: string) {
 		inject_at(&c.out.lines, head + 1, Line{fmt.aprintf("var %s = %s {{ %s }};", scene_name, purr_type(c, scene), strings.to_string(b)), d.ident.pos, 1})
 	}
 	if role == "prepare" {
-		c.prepared[scene] = {d, c.out.lines, c.f.calls, c.f.makes}
+		c.prepared[scene] = {d, c.out.lines}
 		c.out.lines = nil // It goes inside the scene's declaration
 	}
 	c.f = nil
 }
 
-Prepared :: struct { decl: ^Decl, lines: [dynamic]Line, calls: [dynamic]^Instance, makes: [dynamic]Makes }
-
-// What's made while a scene is prepared gets its identity from what the thread did before (Cheetah 0.52 doesn't say the cause
-// of it there), so a replay can have another one
-check_prepared :: proc(c: ^Compiler) {
-	for _, p in c.prepared {
-		all: [dynamic]^Instance
-		append(&all, ..p.calls[:])
-		told :: proc(c: ^Compiler, makes: []Makes, by: ^Decl) {
-			for m in makes do error_at(c, m.pos, fmt.aprintf("sim.%s can't run in a @(prepare) procedure, as it does in %s", m.what, by.name), "each machine, and a replay, would have it with an identity of its own. Put what's to be made in a list, and make it when the scene is there: `@(on) fill :: proc(_: sim.Early_Spawned, cave: Cave, places: Places)`")
-		}
-		told(c, p.makes[:], p.decl)
-		for i := 0; i < len(all); i += 1 {
-			told(c, all[i].makes[:], p.decl)
-			for next in all[i].calls {
-				seen := false
-				for one in all do if one == next do seen = true
-				if !seen do append(&all, next)
-			}
-		}
-	}
-}
+Prepared :: struct { decl: ^Decl, lines: [dynamic]Line }
 
 PREPARES :: "`@(prepare) make_cave :: proc(cave: Cave, places: ^Places)`"
 
@@ -1121,27 +1097,4 @@ range_checks :: proc(t: ^Type, text: string, depth: int, checks: ^[dynamic]strin
 		count := fmt.aprintf("%d", t.count) if t.kind != .Dynamic else fmt.aprintf("%s.count", text)
 		for check in inner do append(checks, fmt.aprintf("for (mut int %s = 0; %s < %s; %s += 1) %s", i, i, count, i, check))
 	}
-}
-
-// Whether text or lists are in a fixed array whose elements are more than a text each: they arrive as zeros
-@(private="file")
-loses_text :: proc(t: ^Type) -> bool {
-	#partial switch t.kind {
-	case .Array, .Enum_Array: return t.elem.kind != .Basic && holds_text(t.elem)
-	case .Maybe, .Dynamic: return loses_text(t.elem)
-	case .Struct: for f in t.fields do if f.type != t && loses_text(f.type) do return true
-	case .Union: for v in t.results do if loses_text(v) do return true
-	}
-	return false
-}
-@(private="file")
-holds_text :: proc(t: ^Type) -> bool {
-	#partial switch t.kind {
-	case .Basic: return is_string(t)
-	case .Dynamic, .Map: return true
-	case .Array, .Enum_Array, .Maybe: return holds_text(t.elem)
-	case .Struct: for f in t.fields do if f.type != t && holds_text(f.type) do return true
-	case .Union: for v in t.results do if holds_text(v) do return true
-	}
-	return false
 }

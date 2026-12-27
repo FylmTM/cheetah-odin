@@ -14,15 +14,15 @@ throw rocks: its rules, its view and its tests.
 
 ## Install
 
-It runs on Windows only so far. You need Odin dev-2026-12 on your `PATH`, and Cheetah's SDK 0.52.0.
+It runs on Windows only so far. You need Odin dev-2026-12 on your `PATH`, and Cheetah's SDK 0.53.0.
 
 These PowerShell lines put the SDK (about 108 MB) where Cheetah's own installer puts it. If you have Cheetah's Unity,
 Godot or web package of that version, it's already there.
 
 ```powershell
 $zip = "$env:TEMP\purr-windows-x64.zip"
-Invoke-WebRequest https://github.com/PurrNet/Cheetah/releases/download/v0.52.0/purr-windows-x64.zip -OutFile $zip
-Expand-Archive $zip "$env:LOCALAPPDATA\PurrNet\Cheetah\purr\0.52.0-bff9bea9d0d1"
+Invoke-WebRequest https://github.com/PurrNet/Cheetah/releases/download/v0.53.0/purr-windows-x64.zip -OutFile $zip
+Expand-Archive $zip "$env:LOCALAPPDATA\PurrNet\Cheetah\purr\0.53.0-f881995466ba"
 ```
 
 To keep it somewhere else, set `CHEETAH_SDK` to the folder that contains `bin\purr.exe`.
@@ -377,7 +377,7 @@ open_cave :: proc(depth: i32, _: sim.Sender) { // Anyone may
 ```
 
 - `@(prepare)` is for slow work, such as generating a level. The match waits for it, but the window stays responsive. It
-  fills singletons, and can't spawn or send anything. Do that in the handler of `sim.Early_Spawned`.
+  can fill singletons, spawn and send events. Start tasks in the scene's handler of `sim.Early_Spawned` instead.
 - `sim.load_scene` gives an entity that stands for the scene. `sim.unload_scene` takes it away, with everything it spawned.
 - `sim.switch_scene` loads a scene in place of the loaded ones. `sim.keep_loaded(entity)` lets an entity outlive its scene.
 - A prefab's fields are the components it's spawned with. Other prefabs in it are its children.

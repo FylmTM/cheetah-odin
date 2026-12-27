@@ -10,7 +10,7 @@ import "cheetah:sim"
 @(row) Room_Row :: struct { room: Room }
 @(singleton) Dug :: struct { times, seed, rooms, at, names, names_there, there: i32, sizes, digs: [dynamic]i32, ready_inside, ready, ready_for_nobody: bool }
 
-// What's spawned while a scene is prepared would be another entity on each machine: the rooms come when it's there
+// Fills a list: the rooms are spawned from it when the scene is there
 dig :: proc(dungeon: Dungeon, dug: ^Dug, places: i32) {
 	for i in 0 ..< dungeon.rooms {
 		append(&dug.digs, dungeon.seed * 10 + i + places)
@@ -53,3 +53,27 @@ go_down :: proc(_: sim.With(Main), time: sim.Time) {
 	append(&names, "a", "b")
 	sim.load_scene(Dungeon{rooms = 3, seed = 4, places = 100, names = sim.clone(names)})
 }
+
+// What a scene is prepared with can be made there too: the same on every machine, and in a replay
+@(scene) Mine :: struct { size: i32 }
+@(component) Ore :: struct { n, roll: i32 }
+@(component) Warmed :: struct { n: i32 }
+@(event) Dug_Out :: struct { n: i32 }
+@(singleton) Mined :: struct { heard, sum, random: i32, group: sim.Visibility_Group }
+@(command) open_mine :: proc(size: i32, _: sim.Sender) { sim.load_scene(Mine{size = clamp(size, 0, 100)}) }
+@(prepare)
+make_mine :: proc(mine: Mine, mined: ^Mined, match: ^Hall_Of_Chance) {
+	for i in 0 ..< mine.size do lay_ore(i, match)
+	mined.random = sim.next_int(&match.random, 1000000)
+	sim.send(Dug_Out{n = mine.size})
+	nobody: sim.Audience
+	mined.group = sim.create_group(nobody)
+}
+lay_ore :: proc(n: i32, chance: ^Hall_Of_Chance) {
+	sim.spawn(Ore{n = n, roll = sim.next_int(&chance.random, 1000000)})
+	if n % 2 == 0 do sim.spawn(Ore{n = 1000 + n}) // One more, from another place in the code
+}
+@(singleton) Hall_Of_Chance :: struct { random: sim.Random }
+@(on) hears_mine :: proc(dug: Dug_Out, mined: ^Mined) { mined.heard += 1; mined.sum += dug.n }
+@(on) mine_there :: proc(_: sim.Early_Spawned, mine: Mine) { sim.start(warm_up, mine.size) } // A task can only start here
+@(task) warm_up :: proc(n: i32) { sim.wait_ticks(2); sim.spawn(Warmed{n = n}) }

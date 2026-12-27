@@ -39,7 +39,7 @@ What doesn't work, or works in a way you may not expect, and what to do instead.
 |---|---|
 | A command's default other than a number, bool, string, enum value, `nil` or `{}` | Write a procedure that fills it in and sends the command |
 | A map, set or grid in a command | Send lists of numbers: the keys and the values, or a grid's size and its cells. With text, send one entry per command |
-| `[2][2]string`, or `[2]Named` where `Named` holds text or lists, in a command | Send `[2]string`, or separate fields. Cheetah loses the nested ones on the way from the view |
+| `[dynamic]string`, or a list whose elements hold text or lists, in a command | Send an array, `[4]string`, or one command per text |
 
 ## Lists, maps and values
 
@@ -55,8 +55,8 @@ What doesn't work, or works in a way you may not expect, and what to do instead.
 | A struct that holds a list of itself | Keep them all in one list, and store indices |
 | Comparing a union or `Maybe` with anything but `nil` | Take the value out first: `v, ok := x.?`, or a type switch |
 | A list or array of `Maybe(T)` | Make it a list of a struct with a `Maybe` field |
-| `Maybe(Maybe(T))`, a `Maybe` in a table whose rows are `@(data)` or hold slices | Store a flag beside the value |
-| Pointers in a union, `#no_nil`, `#shared_nil`, a union in JSON or in such a table | Store an enum and separate fields |
+| `Maybe(Maybe(T))` | Store a flag beside the value |
+| Pointers in a union, `#no_nil`, `#shared_nil`, a union in JSON or in a table whose rows hold slices | Store an enum and separate fields |
 | `bit_set`, `u64`, entities or whole components in JSON | Use a list of enum values, an `i64`, and a struct of plain values |
 | `i8`, `i16`, `u16` or `u32` in what `sim.read_json` reads | Read an `i32` or `i64` and convert it. Writing them works |
 | Passing `&items[i]` or `&maybe_field`, when the call can also reach that component in another way | Copy it into a variable, pass that, and put it back |
@@ -75,7 +75,7 @@ What doesn't work, or works in a way you may not expect, and what to do instead.
 | Refused | Do this instead |
 |---|---|
 | Waiting inside a `sim.edit` | End the edit, wait, and begin a new one |
-| Spawning, sending events, creating groups or starting tasks in `@(prepare)` | Fill a list there, and spawn from it in an `@(on)` handler of `sim.Early_Spawned`. Cheetah would number the entities differently in a replay |
+| Starting tasks in `@(prepare)`, also from the handler of an event sent there | Start them in an `@(on)` handler of the scene's `sim.Early_Spawned` |
 | `&ref.entity` of a `sim.Ref` | Assign it: `ref.entity = id` |
 | A chosen `sim.Prefab(C)` in a constant or JSON, or without a shared component | Store an enum, and choose with `sim.prefab(Wolf, Enemy)` |
 
