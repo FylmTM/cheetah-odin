@@ -49,7 +49,7 @@ add_licenses :: proc(p: Project, packages, to: string) -> bool {
 	put(to, "mingw-w64.txt", text_in(join(p.sdk_dir, "licenses/mingw-w64/COPYING.MinGW-w64-runtime.txt")) or_return) or_return
 	put(to, "odin.txt", text_in(join(root, "LICENSE")) or_return) or_return
 	put(to, fmt.aprintf("%s.txt", p.engine.name), text_in(join(root, "vendor", p.engine.vendor, p.engine.license)) or_return) or_return
-	if p.engine.parts != "" do put(to, fmt.aprintf("%s-parts.txt", p.engine.name), text_in(join(p.home, "engine", p.engine.name, p.engine.parts)) or_return) or_return
+	if p.engine.parts != "" do put(to, fmt.aprintf("%s-parts.txt", p.engine.name), text_in(join(p.engine_dir, p.engine.name, p.engine.parts)) or_return) or_return
 
 	used := make([dynamic]string) // Folders of packages, and of what they use themselves
 	add_package :: proc(p: Project, used: ^[dynamic]string, from, name: string) {

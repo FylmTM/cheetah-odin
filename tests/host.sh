@@ -241,7 +241,7 @@ case_unasked() {
 	expect 0 '"median":[0-9.]*[1-9]' "and times them then" "$C" run game --hidden --mute --bench --frames 200
 	echo "20 shot script.png" > script.txt
 	expect 0 - "two programs do the same" "$C" run game --together 2 --hidden --mute --frames 60 --script script.txt --do "30 shot deed.png" --record r.match
-	is "$(ls script.png script-2.png deed.png deed-2.png r.match r-2.match 2>&1 | tr '\n' ' ')" "deed-2.png deed.png r-2.match r.match script-2.png script.png " "and each has its own files"
+	is "$(LC_ALL=C ls script.png script-2.png deed.png deed-2.png r.match r-2.match 2>&1 | tr '\n' ' ')" "deed-2.png deed.png r-2.match r.match script-2.png script.png " "and each has its own files"
 }
 # Values of a command that are called as what the generated code needs
 case_commands() {

@@ -33,7 +33,7 @@ run_tests :: proc(p: Project, mode: Mode, args: []string) -> int {
 		if !there { complain("%s has no test %s. It has %s", dir, n, strings.join(known[:], ", ")); return 1 }
 	}
 	entries, _ := os.read_all_directory_by_path(dir, context.allocator)
-	for e in entries do if text, err := os.read_entire_file(join(dir, e.name), context.allocator); err == nil do draws |= strings.contains(string(text), fmt.aprintf("\"vendor:%s", p.engine.vendor)) || strings.contains(string(text), fmt.aprintf("\"engine:%s\"", p.engine.name)) || strings.contains(string(text), fmt.aprintf("/%s\"", VIEW)) || strings.contains(string(text), fmt.aprintf(":%s\"", VIEW))
+	for e in entries do if text, err := os.read_entire_file(join(dir, e.name), context.allocator); err == nil do draws |= strings.contains(string(text), fmt.aprintf("\"vendor:%s", p.engine.vendor)) || strings.contains(string(text), fmt.aprintf("\"%s:%s\"", p.engine_name, p.engine.name)) || strings.contains(string(text), fmt.aprintf("/%s\"", VIEW)) || strings.contains(string(text), fmt.aprintf(":%s\"", VIEW))
 	if !ensure_native(p) || (draws || has_view(p)) && !put_library(p, p.build, false) || !build_match(p, mode, tests_match(p)) do return 1
 	unlock_build()
 	start := time.tick_now()

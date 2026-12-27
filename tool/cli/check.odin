@@ -12,7 +12,7 @@ ATTRIBUTES :: "purr,with,data,simulation,waits,component,sparse,singleton,event,
 
 check_flags :: proc(p: Project) -> []string {
 	flags := make([dynamic]string)
-	append(&flags, fmt.aprintf("-collection:cheetah=%s/frontend/cheetah", p.home), fmt.aprintf("-collection:engine=%s/engine", p.home), fmt.aprintf("-collection:game=%s", p.dir), fmt.aprintf("-collection:gen=%s/gen", p.build), fmt.aprintf("-custom-attribute:%s", ATTRIBUTES), "-max-error-count:200", "-integer-division-by-zero:zero") // As a match divides
+	append(&flags, fmt.aprintf("-collection:cheetah=%s/frontend/cheetah", p.home), fmt.aprintf("-collection:%s=%s", p.engine_name, p.engine_dir), fmt.aprintf("-collection:game=%s", p.dir), fmt.aprintf("-collection:gen=%s/gen", p.build), fmt.aprintf("-custom-attribute:%s", ATTRIBUTES), "-max-error-count:200", "-integer-division-by-zero:zero") // As a match divides
 	return flags[:]
 }
 
@@ -46,7 +46,7 @@ written_since :: proc(c: ^compiler.Compiler) -> bool {
 
 @(private="file")
 lower_once :: proc(p: Project) -> (result: compiler.Result, c: ^compiler.Compiler, ok: bool) {
-	dir := join(p.dir, RULES)
+	dir := rules_folder(p)
 	if !os.is_dir(dir) { complain("%s has no simulation: %s isn't there", p.name, dir); return }
 	collections := make(map[string]string)
 	collections["cheetah"] = join(p.home, "frontend/cheetah")

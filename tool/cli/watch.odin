@@ -124,7 +124,7 @@ look_at :: proc(p: Project, allocator := context.allocator) -> []Watched {
 		info, missing := os.stat(path, context.allocator)
 		if missing != nil do continue
 		says, _ := text_of_file(path, info.modification_time._nsec, info.size)
-		append(&files, Watched{join(p.dir, RULES), path, info.modification_time._nsec, info.size, says})
+		append(&files, Watched{rules_folder(p), path, info.modification_time._nsec, info.size, says})
 	}
 	result := make([]Watched, len(files), allocator)
 	for f, i in files { result[i] = f; result[i].folder, result[i].name = strings.clone(f.folder, allocator), strings.clone(f.name, allocator) }
@@ -140,7 +140,7 @@ note_loads :: proc(p: Project) {
 	if json.unmarshal(data, &said) != nil do return
 	b: strings.Builder
 	slice.sort(said.load_files)
-	for f in said.load_files do if !is_library(p.home, f) do fmt.sbprintln(&b, slashes(f))
+	for f in said.load_files do if !is_library(p, f) do fmt.sbprintln(&b, slashes(f))
 	if had, e := os.read_entire_file(join(p.build, "loads.txt"), context.allocator); e == nil && string(had) == strings.to_string(b) do return
 	write_whole(join(p.build, "loads.txt"), strings.to_string(b))
 }
@@ -158,6 +158,6 @@ same_files :: proc(a, b: []Watched) -> bool {
 // package that the view uses too is among them, as they are built together then.
 sources_of :: proc(p: Project, files: []Watched, packages: []string) -> string {
 	h := u64(14695981039346656037)
-	for f in files do if f.folder == join(p.dir, RULES) || slice.contains(packages, f.folder) do h = hash.fnv64a(transmute([]u8)fmt.tprint(f.folder, f.name, f.text), h)
+	for f in files do if f.folder == rules_folder(p) || slice.contains(packages, f.folder) do h = hash.fnv64a(transmute([]u8)fmt.tprint(f.folder, f.name, f.text), h)
 	return fmt.aprintf("%x", h)
 }

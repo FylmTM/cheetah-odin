@@ -16,10 +16,14 @@ Config :: struct {
 	title:    string, // The name
 	graphics: string, // What the view draws with, one of ENGINES. raylib
 	window:   [2]int, // Its size at first. 1280 by 720
+
+	simulation_folder: string, // The one with the rules: sim
+	engine_folder:     string, // The engine that it uses instead of the one here, from the game's folder: `../engine`
+	engine_name:       string, // What that is imported as: engine
 }
 
 // The folders that a game can have, beside its cheetah.json
-RULES :: "sim"
+RULES :: "sim" // Or simulation_folder
 VIEW :: "view"
 TESTS :: "tests"
 ASSETS :: "assets"
@@ -29,6 +33,7 @@ Project :: struct {
 	engine:       ^Engine,
 	dir:          string, // Absolute, with '/'
 	build:        string, // Everything made goes here
+	engine_dir:   string, // The packages that are imported as `engine:`, or by engine_name
 	home:         string, // Where this repository is, with frontend/, engine/ and tool/
 	sdk_dir:      string,
 	purr:         string,
@@ -48,10 +53,12 @@ home_folder :: proc() -> string {
 }
 
 // Whether a file is of the packages that every game can import, `cheetah:` and `engine:`
-is_library :: proc(home, path: string) -> bool {
+is_library :: proc(p: Project, path: string) -> bool {
 	at := slashes(path)
-	return strings.has_prefix(at, fmt.tprintf("%s/frontend/cheetah/", home)) || strings.has_prefix(at, fmt.tprintf("%s/engine/", home))
+	return strings.has_prefix(at, fmt.tprintf("%s/frontend/cheetah/", p.home)) || strings.has_prefix(at, fmt.tprintf("%s/", p.engine_dir))
 }
+
+rules_folder :: proc(p: Project) -> string { return join(p.dir, p.simulation_folder) }
 
 // The folder with a cheetah.json: this one, or the nearest above it
 find_project :: proc(from: string) -> (p: Project, ok: bool) {
@@ -79,9 +86,16 @@ find_project :: proc(from: string) -> (p: Project, ok: bool) {
 	or_default(&p.graphics, ENGINES[0].name)
 	p.engine = find_engine(p.graphics)
 	if p.engine == nil { complain("%s: \"graphics\" is %s, and not %q", path, engine_names(), p.graphics); return }
+	or_default(&p.simulation_folder, RULES)
+	if f := p.simulation_folder; clean_name(f) != f || f == VIEW || f == TESTS || f == ASSETS { complain("%s: \"simulation_folder\" is the name of a folder beside this file that has nothing else in it, and not %q", path, f); return }
+	or_default(&p.engine_name, "engine")
+	taken := []string{"cheetah", "game", "gen", "core", "base", "vendor", "shared", "system"}
+	if n := p.engine_name; clean_name(n) != n || strings.contains(n, "-") || slice.contains(taken, n) { complain("%s: \"engine_name\" is what the engine is imported by: letters, digits and '_', and not %q", path, n); return }
 	p.build = join(dir, ".build")
 	p.home = home_folder()
 	if p.home == "" { complain("this program isn't in the folder of cheetah-odin, whose packages games import: set CHEETAH_ODIN to it"); return }
+	p.engine_dir = join(p.home, "engine") if p.engine_folder == "" else absolute(p.engine_folder if filepath.is_abs(p.engine_folder) else join(dir, p.engine_folder))
+	if !os.is_dir(join(p.engine_dir, "app")) { complain("%s: \"engine_folder\" has no engine: %s/app isn't there", path, p.engine_dir); return }
 	p.sdk_dir = find_sdk(SDK)
 	if p.sdk_dir == "" { complain("Cheetah %s isn't installed here: set CHEETAH_SDK to its folder", SDK); return }
 	p.purr = join(p.sdk_dir, "bin/purr.exe" when ODIN_OS == .Windows else "bin/purr")

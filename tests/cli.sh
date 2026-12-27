@@ -28,6 +28,15 @@ CHEETAH_SDK= LOCALAPPDATA=$(cygpath -w "$sdks") refused "a version of Cheetah in
 "$cheetah" new painted > /dev/null; sed -i 's/"raylib"/"opengl"/' painted/cheetah.json
 refused "...nor for a new game" '--graphics is "raylib" or "sdl3"' new other --graphics opengl
 "$cheetah" new carded "With SDL3" --graphics sdl3 > /dev/null && grep -q '"title": "With SDL3", "graphics": "sdl3"' carded/cheetah.json && "$cheetah" check carded > carded.txt 2>&1 && fine "a new game with SDL3" || { cat carded.txt; wrong "a new game with SDL3"; }
+# Its rules in a folder of another name, and an engine of its own under another name
+"$cheetah" new own/game "Own" > /dev/null; mv own/game/sim own/game/simulation; cp -r ../../engine own/engine
+grep -rl --include=*.odin '"engine:' own | xargs sed -i 's/"engine:/"mine:/'; grep -rl --include=*.odin '"game:sim"' own/game | xargs sed -i 's/"game:sim"/"game:simulation"/'
+sed -i 's/^{/{"simulation_folder": "simulation", "engine_folder": "..\/engine", "engine_name": "mine", /' own/game/cheetah.json
+{ "$cheetah" check own/game && "$cheetah" test own/game && "$cheetah" run own/game --hidden --steady --frames 30; } > own.txt 2>&1 && fine "folders of other names, and an engine of its own" || { cat own.txt; wrong "folders of other names, and an engine of its own"; }
+sed 's/"mine"/"core"/' own/game/cheetah.json > own/taken.json; mkdir own/taken own/without; mv own/taken.json own/taken/cheetah.json; echo '{"engine_folder": "../game"}' > own/without/cheetah.json; echo '{"simulation_folder": "view"}' > own/cheetah.json
+refused "an engine with a name that's taken" '"engine_name" is what' check own/taken
+refused "an engine that isn't there" '"engine_folder" has no engine' check own/without
+refused "rules in the view's folder" '"simulation_folder" is the name' check own
 refused "a graphics library that there isn't" '"graphics" is "raylib" or "sdl3", and not "opengl"' check painted
 
 (

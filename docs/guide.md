@@ -88,6 +88,9 @@ import the rules as `game:sim`: they share the types, and can call helpers that 
 | `title` | What the window says | The `name` |
 | `graphics` | What the view draws with: `"raylib"` or `"sdl3"` | `"raylib"` |
 | `window` | The window's size at first | `[1280, 720]` |
+| `simulation_folder` | The folder with the rules, imported as `game:<folder>` | `"sim"` |
+| `engine_folder` | An engine of your own instead of the one here, from the game's folder: `"../engine"`. It has the packages `app` and that of `graphics` | This repository's `engine/` |
+| `engine_name` | What the engine is imported as: with `"mine"` it's `mine:app` | `"engine"` |
 
 ## Build the rock game
 

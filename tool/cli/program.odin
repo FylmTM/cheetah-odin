@@ -90,7 +90,7 @@ stage_program :: proc(p: Project, mode: Mode, all: ^Publication) -> bool {
 	stamp := made_of_file(target)
 	if os.exists(target) && !is_program(target) { complain("%s is there already, and `cheetah` didn't make it: move it away, or give the game another \"name\" in cheetah.json", target); return false }
 	if data, err := os.read_entire_file(symbols_of(target), context.allocator); err == nil && !strings.has_prefix(string(data), "Microsoft C/C++ MSF") { complain("%s is there already, and `cheetah` didn't make it: move it away", symbols_of(target)); return false }
-	made_of := fmt.aprintf("%s\n%v\n%v\n%s\n%s\n%s", text, newest(join(p.home, "frontend/cheetah")), newest(join(p.home, "engine")), odin_version(p), p.home, p.sdk_dir)
+	made_of := fmt.aprintf("%s\n%v\n%v\n%s\n%s\n%s", text, newest(join(p.home, "frontend/cheetah")), newest(p.engine_dir), odin_version(p), p.home, p.sdk_dir)
 	if !mode.release && os.exists(target) do if old, err := os.read_entire_file(stamp, context.allocator); err == nil && string(old) == made_of do return true
 	if !make_program(p, mode, text) do return false
 	if !put_library(p, filepath.dir(target), mode.release) do return false
@@ -118,7 +118,7 @@ is_program :: proc(path: string) -> bool {
 
 @(private)
 program_text :: proc(p: Project, release: bool, library: string) -> string { // `library`: the folder of the match that a release goes with
-	return fmt.aprintf("%spackage main\n\nimport \"core:os\"\nimport \"engine:app\"\nimport engine \"engine:%s\"\n%s\nmain :: proc() {{ os.exit(app.run({{window = engine.WINDOW, name = %q, title = %q, size = {{%d, %d}}, assets = %q, view = %s, library = %d}})) }}\n", GENERATED, p.engine.name,
+	return fmt.aprintf("%spackage main\n\nimport \"core:os\"\nimport \"%s:app\"\nimport engine \"%s:%s\"\n%s\nmain :: proc() {{ os.exit(app.run({{window = engine.WINDOW, name = %q, title = %q, size = {{%d, %d}}, assets = %q, view = %s, library = %d}})) }}\n", GENERATED, p.engine_name, p.engine_name, p.engine.name,
 		fmt.aprintf("import view \"game:%s\"\n", VIEW) if release else "", p.name, p.title, p.window.x, p.window.y, ASSETS, "view.cheetah_view()" if release else "{}", match.library_mark(library) if release else 0)
 }
 
@@ -142,7 +142,7 @@ made_program :: proc(p: Project, release: bool) -> string { return fmt.aprintf("
 calls_view :: proc(p: Project) -> []string {
 	folder := join(p.build, "gen/view_check")
 	os.make_directory_all(folder)
-	text := fmt.aprintf("%spackage main\n\nimport \"engine:app\"\nimport view \"game:%s\"\n\nmain :: proc() {{ called: proc() -> app.View = view.cheetah_view; _ = called }}\n", GENERATED, VIEW)
+	text := fmt.aprintf("%spackage main\n\nimport \"%s:app\"\nimport view \"game:%s\"\n\nmain :: proc() {{ called: proc() -> app.View = view.cheetah_view; _ = called }}\n", GENERATED, p.engine_name, VIEW)
 	path := join(folder, "main.odin")
 	if old, err := os.read_entire_file(path, context.allocator); err != nil || string(old) != text do if !write_whole(path, text) do return nil
 	return odin_line(p, "check", folder, {})

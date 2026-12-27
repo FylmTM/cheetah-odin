@@ -26,17 +26,17 @@ check_native :: proc(p: Project, line: []string, result: compiler.Result) -> boo
 		if err != nil do return
 		for e in entries {
 			path := join(folder, e.name)
-			if strings.has_prefix(e.name, ".") || folder != join(p.dir, RULES) && path == join(p.dir, RULES) || path == join(p.dir, ASSETS) do continue
+			if strings.has_prefix(e.name, ".") || folder != rules_folder(p) && path == rules_folder(p) || path == join(p.dir, ASSETS) do continue
 			if e.type == .Directory { find(p, path, files, reads); continue }
 			if !strings.has_suffix(e.name, ".odin") do continue
 			append(files, path)
-			if text, e2 := os.read_entire_file(path, context.allocator); e2 == nil do reads^ |= strings.contains(string(text), "\"cheetah:") || strings.contains(string(text), "\"engine:") || strings.contains(string(text), "\"game:")
+			if text, e2 := os.read_entire_file(path, context.allocator); e2 == nil do reads^ |= strings.contains(string(text), "\"cheetah:") || strings.contains(string(text), fmt.tprintf("\"%s:", p.engine_name)) || strings.contains(string(text), "\"game:")
 		}
 	}
 	find(p, p.dir, &files, &reads)
 	if !reads do return odin(line)
-	find(p, join(p.dir, RULES), &files, &reads)
-	l := Looked{result = result, home = p.home}
+	find(p, rules_folder(p), &files, &reads)
+	l := Looked{result = result, project = p}
 	l.export = semantics(line, files[:], join(p.build, "native-semantics.json")) or_return
 	for x in l.export.exported { // Those that aren't in it are of no program
 		f := new(Source)
@@ -46,7 +46,7 @@ check_native :: proc(p: Project, line: []string, result: compiler.Result) -> boo
 	}
 	rules := make(map[string]bool) // The folders of the simulation's packages
 	for folder in result.packages do rules[strings.to_lower(slashes(folder))] = true
-	rules[strings.to_lower(slashes(join(p.dir, RULES)))] = true
+	rules[strings.to_lower(slashes(rules_folder(p)))] = true
 	ours := make([dynamic]^Source)
 	for x in l.export.exported do if f, there := l.sources[x.file]; there {
 		folder := slashes(f.path)[:max(strings.last_index_byte(slashes(f.path), '/'), 0)]
@@ -61,7 +61,7 @@ check_native :: proc(p: Project, line: []string, result: compiler.Result) -> boo
 Source :: struct { api: bool, path: string, tree: ast.File, uses: map[int]int, inactive: []int }
 
 @(private="file")
-Looked :: struct { at: ^Source, sources: map[int]^Source, export: compiler.Export, result: compiler.Result, wrong: int, needs: map[[2]int]string, home: string, looked: map[string]bool }
+Looked :: struct { at: ^Source, sources: map[int]^Source, export: compiler.Export, result: compiler.Result, wrong: int, needs: map[[2]int]string, project: Project, looked: map[string]bool }
 
 @(private="file")
 parse :: proc(f: ^Source) -> bool {
@@ -206,7 +206,7 @@ role_in :: proc(l: ^Looked, e: compiler.Export_Entity) -> (role: string, known: 
 @(private="file")
 declared :: proc(l: ^Looked, e: compiler.Export_Entity) -> (type, value: ^ast.Expr, file: ^Source) {
 	file = l.sources[e.file] or_else nil
-	if file == nil && e.file >= 0 && e.file < len(l.export.files) && is_library(l.home, l.export.files[e.file]) { // Only the game's own are there
+	if file == nil && e.file >= 0 && e.file < len(l.export.files) && is_library(l.project, l.export.files[e.file]) { // Only the game's own are there
 		file = new(Source)
 		file.api, file.path = true, l.export.files[e.file]
 		parse(file)
