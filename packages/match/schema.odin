@@ -1,5 +1,5 @@
 // What the match has: its types, fields, enums, commands and prefabs. The library says that itself, as JSON, and
-// `cheetah build` puts names.json beside it with what Odin calls them.
+// `cheetah build` puts names-*.json beside it with what Odin calls them.
 package match
 
 import "core:encoding/json"
@@ -103,7 +103,7 @@ Named :: struct {
 // What the running build of the match has, as its compiler says it (schema.json), and how Odin's types stand to it
 Schema :: struct {
 	hash:                   u64,
-	names_file:             string, // Which names.json is of this build
+	names_file:             string, // Which names-*.json is of this build
 	tick_rate:              int,
 	types:                  []Type,
 	shapes:                 []Shape,
@@ -117,7 +117,7 @@ Schema :: struct {
 	arena:                  mem.Dynamic_Arena,
 }
 
-// What the translator called things (names.json): Odin's name of a type, and the fields that go by another name in the
+// What the translator called things (names-*.json): Odin's name of a type, and the fields that go by another name in the
 // match
 @(private)
 Names :: struct {

@@ -55,9 +55,8 @@ fine :: proc(t: ^testing.T, r: ^build.Rules, ok: bool, loc := #caller_location) 
 
 // What a match without a window prints, in lines
 play :: proc(t: ^testing.T, r: ^build.Rules, args: ..string, loc := #caller_location) -> []string {
-	code, out, said := build.run_rules(r, args)
+	code, out, said := run_rules(r, args)
 	if code != 0 {
-		for m in r.messages do said = fmt.aprintf("%s\n%s", build.message_text(m), said)
 		testing.fail_now(t, fmt.aprintf("%s %v ended with %d\n%s", r.folder, args, code, said), loc)
 	}
 	return lines_of(fmt.aprintf("%s%s", out, said))

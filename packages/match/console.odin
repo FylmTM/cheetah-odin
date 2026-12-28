@@ -176,7 +176,7 @@ command_for_console :: proc(m: ^Match, command, line: string, words: []Word) -> 
 	return strings.to_string(b), ""
 }
 
-// A value as Cheetah's console takes it, "" for one that's right as it was typed. `type` is the field's in names.json.
+// A value as Cheetah's console takes it, "" for one that's right as it was typed. `type` is the field's in names-*.json.
 @(private)
 value_for_console :: proc(s: ^Schema, f: ^Field, own, type, typed: string) -> (value, why: string) {
 	type := type

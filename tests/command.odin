@@ -65,12 +65,18 @@ command :: proc(t: ^testing.T) {
 	}
 	says(t, folder, "is fine: 1 systems", "check", "sim")
 	says(t, folder, "1 systems", "build", "sim", "--release")
-	says(t, folder, "2: bat hp 97 bag 3 at 12.00 total 882000000000 true", "run", "sim", "--frames", "60")
-	says(t, folder, "60 ticks, ", "profile", "sim", "--frames", "120") // The first 60 frames are left out
-	says(t, folder, "1140 ticks, ", "profile", "sim")
-	says(t, folder, "tick", "schedule", "sim")
-	says(t, folder, "", "server", "sim", "-O0") // Compiled in less time
-	testing.expect(t, os.is_dir(GAMES + "/small/.out/server"))
+	says(t, folder, "/.out/purr: 1 systems", "translate", "sim")
+	// Cheetah's own command line gets what's given, and nothing else
+	os.remove(folder + "/.out/profile.json")
+	RUN :: "run .out/purr --frames 60 --data-dir .out/saved --profile .out/profile.json"
+	runs := make([dynamic]string)
+	append(&runs, "purr")
+	append(&runs, ..strings.split(RUN, " "))
+	said := cheetah(t, ..runs[:], dir = folder)
+	testing.expect(t, strings.contains(said, " " + RUN + "\n"), said)
+	testing.expect(t, strings.contains(said, "2: bat hp 97 bag 3 at 12.00 total 882000000000 true"), said)
+	testing.expect(t, strings.contains(read(t, folder + "/.out/profile.json"), "systems"))
+	testing.expect(t, strings.contains(read(t, folder + "/.out/schedule.txt"), "tick"))
 	says(t, folder, "usage: cheetah", "help")
 	says(t, folder, "has no command nonsense", "nonsense", fails = true)
 	says(t, folder, "needs the folder with the rules", "check", fails = true)
@@ -86,13 +92,20 @@ command :: proc(t: ^testing.T) {
 		"--distribution",
 		fails = true,
 	)
-	says(t, folder, "bogus", "run", "sim", "--bogus", fails = true)
+	says(t, folder, "doesn't take --bogus", "translate", "sim", "--bogus", fails = true)
+	// Names of an earlier translation go, and nothing else does
+	NOTES, OLD :: folder + "/.out/purr/names-notes.json", folder + "/.out/purr/names-0123456789abcdef.json"
+	write(t, NOTES, "mine")
+	write(t, OLD, "[]")
+	cheetah(t, "translate", "sim", dir = folder)
+	testing.expect(t, os.exists(NOTES) && !os.exists(OLD))
+	os.remove(NOTES)
+	says(t, folder, "run doesn't take '--bogus'", "purr", "run", "--bogus", fails = true)
 	// Without a folder it takes the one called rules
 	NAMED :: folder + "/.out/named"
 	write(t, NAMED + "/rules/game.odin", read(t, folder + "/sim/game.odin"))
 	says(t, NAMED, "1 systems", "check")
-	says(t, NAMED, "2: bat hp 97 bag 3", "run", "--frames", "60")
-	// What's after `--` is the program's, whatever it's called. It's called by its folder, and stays there
+	// What's after `--` is the program's, whatever it's called. It's called by its folder
 	write(
 		t,
 		folder + "/.out/says/main.odin",
@@ -105,9 +118,11 @@ command :: proc(t: ^testing.T) {
 	append(&line, ..after)
 	says(t, folder, SAID, ..line[:])
 	program := folder + "/.out/bin/.out-says" + EXE
-	testing.expect(t, os.exists(program), "the program isn't kept in .out/bin")
+	testing.expect(t, !os.exists(program), "Odin's own `run` leaves no program")
+	cheetah(t, "odin", "build", ".out/says", dir = folder)
+	testing.expect(t, os.exists(program), "the program isn't in .out/bin")
 	clear(&line)
-	append(&line, "odin", "run", ".out/says", "-into:.out/elsewhere", "-out:.out/says-here" + EXE)
+	append(&line, "odin", "run", ".out/says", "-into:.out/elsewhere", "-out:.out/says-here" + EXE, "-keep-executable")
 	append(&line, ..after)
 	says(t, folder, SAID + " .out/elsewhere/match", ..line[:])
 	testing.expect(t, os.exists(folder + "/.out/says-here" + EXE))
@@ -139,34 +154,54 @@ import game "game:sim"
 }
 `
 
-// The scripts build the command where there's none, and it builds itself again when its sources have changed
+// The scripts take the command as its sources are now, from any folder and several at once, and give on what they get
 @(test)
-updated :: proc(t: ^testing.T) {
+launcher :: proc(t: ^testing.T) {
 	context.allocator = kept()
-	HOME :: #directory + "../.out/updated home"
+	HOME :: #directory + "../.out/another home"
 	for folder in ([]string{"command", "build", "compiler", "packages/match", "packages/sim", "packages/native"}) {
 		os.remove_all(fmt.aprintf("%s/%s", HOME, folder)) // Of an earlier run
 		copy_files(t, fmt.aprintf("%s/%s", ROOT, folder), fmt.aprintf("%s/%s", HOME, folder))
 	}
-	os.remove(HOME + "/.out/cheetah" + EXE)
-	for name in ([]string{"cheetah", "cheetah.cmd"}) do write(t, fmt.aprintf("%s/%s", HOME, name), read(t, fmt.aprintf("%s/%s", ROOT, name)))
-	help :: proc(t: ^testing.T) -> string {
-		when ODIN_OS == .Windows {
-			return run(t, "cmd", "/c", `.\cheetah.cmd`, "help", "2>&1", dir = HOME)
-		} else {
-			return run(t, "sh", "-c", "sh ./cheetah help 2>&1", dir = HOME)
-		}
+	for name in ([]string{"cheetah", "cheetah.cmd"}) {
+		write(t, fmt.aprintf("%s/%s", HOME, name), read(t, fmt.aprintf("%s/%s", ROOT, name)))
 	}
-	AGAIN :: "built again"
-	said := help(t)
-	testing.expect(t, strings.contains(said, "usage: cheetah") && !strings.contains(said, AGAIN), said)
+	os.make_directory_all(HOME + "/else where")
+	begin :: proc(t: ^testing.T, args: ..string) -> os.Process {
+		line := make([dynamic]string)
+		when ODIN_OS == .Windows {
+			append(&line, "cmd", "/c", `..\cheetah.cmd`)
+		} else {
+			append(&line, "sh", "../cheetah")
+		}
+		append(&line, ..args)
+		p, e := os.process_start({command = line[:], working_dir = HOME + "/else where"})
+		if e != nil do testing.fail_now(t, fmt.aprint(e))
+		return p
+	}
+	first, _ := os.process_wait(begin(t, "seven words", "a  b"))
+	testing.expect_value(t, first.exit_code, 2)
+	// From here on there's such a command
 	main := HOME + "/command/main.odin"
-	changed, _ := strings.replace(read(t, main), "usage: cheetah", "new usage: cheetah", 1)
+	changed, _ := strings.replace(
+		read(t, main),
+		`case "bind":`,
+		"case \"seven words\":\n\t\treturn 7 if rest[0] == \"a  b\" else 8\n\tcase \"bind\":",
+		1,
+	)
 	write(t, main, changed)
-	said = help(t)
-	testing.expect(t, strings.contains(said, "new usage: cheetah") && strings.contains(said, AGAIN), said)
-	said = help(t)
-	testing.expect(t, strings.contains(said, "new usage: cheetah") && !strings.contains(said, AGAIN), said)
+	all := []os.Process {
+		begin(t, "help"),
+		begin(t, "seven words", "a  b"),
+		begin(t, "nonsense"),
+		begin(t, "seven words", "a b"),
+	}
+	for wanted, i in ([]int{0, 7, 2, 8}) {
+		state, _ := os.process_wait(all[i])
+		testing.expect_value(t, state.exit_code, wanted)
+	}
+	left, _ := os.read_all_directory_by_path(HOME + "/.out/run", context.allocator)
+	testing.expect_value(t, len(left), 0)
 }
 
 // Each setting gets to Cheetah, and what it has against one is said at the setting

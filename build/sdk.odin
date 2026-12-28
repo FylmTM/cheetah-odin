@@ -63,7 +63,7 @@ download_sdk :: proc(r: ^Rules, folder: string) -> bool {
 	// Windows 10, macOS and most Linuxes come with curl. On Windows it's named by its path, as Git has another one
 	curl := "curl"
 	when ODIN_OS == .Windows do curl = join(slashes(os.get_env("SystemRoot", context.allocator)), "System32/curl.exe")
-	ran := run({curl, "--fail", "--location", "--silent", "--show-error", "--retry", "3", "--output", file, url})
+	ran := run(r, {curl, "--fail", "--location", "--silent", "--show-error", "--retry", "3", "--output", file, url})
 	if ran.code != 0 {
 		complain(r, "%s can't be downloaded", url)
 		note(r, "%s", strings.trim_space(ran.err))

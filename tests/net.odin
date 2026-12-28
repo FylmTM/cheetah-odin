@@ -236,17 +236,13 @@ dedicated :: proc(t: ^testing.T) {
 	copy_files(t, GAMES + "/net/sim", fmt.aprintf("%s/sim", folder))
 	copy_files(t, GAMES + "/net/player", fmt.aprintf("%s/player", folder))
 	r, _ := rules_of(t, "net", folder)
-	fine(t, &r, build.server(&r, nil))
+	build_server(t, &r)
 	build_player(t, &r)
 
 	at := port()
 	output := fmt.aprintf("%s/server.txt", r.out)
 	file, _ := os.open(output, {.Write, .Create, .Trunc, .Inheritable})
 	defer os.close(file)
-	environment, _ := os.environ(context.allocator)
-	hidden := make([dynamic]string)
-	append(&hidden, ..environment)
-	append(&hidden, "PURR_HIDDEN=1") // For this machine alone. It ends by itself then
 	server, e := os.process_start({
 		command = {
 			fmt.aprintf("%s/server/server%s", r.out, EXE),
@@ -257,7 +253,7 @@ dedicated :: proc(t: ^testing.T) {
 			"--frames",
 			"100000",
 		},
-		env     = hidden[:],
+		env     = hidden(), // It ends by itself then
 		stdout  = file,
 		stderr  = file,
 	})

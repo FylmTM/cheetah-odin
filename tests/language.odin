@@ -73,7 +73,7 @@ loops :: proc(t: ^testing.T) {
 		n += 1
 		script := fmt.aprintf("%s/case.txt", r.out)
 		write(t, script, fmt.aprintf("5 mouse %d 0\n", n))
-		code, out, said := build.run_rules(&r, {"--frames", "20", "--script", script})
+		code, out, said := run_rules(&r, {"--frames", "20", "--script", script})
 		all := fmt.aprintf("%s%s", out, said)
 		if i > 0 && lines[i - 1] == "// stops" {
 			loop := i

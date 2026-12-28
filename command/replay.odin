@@ -64,7 +64,7 @@ plays_the_same :: proc(r: ^build.Rules, path: string, data: []u8) -> bool {
 		fmt.eprintfln("%s: %s", path, why)
 	case t.other_build == 2:
 		fmt.eprintfln("%s is of a build with other data. Cheetah's runner has other data too:", path)
-		fmt.eprintln("what it recorded it also plays, with `cheetah run <rules> --replay-match <file>`")
+		fmt.eprintln("what it recorded it also plays, with `cheetah purr run .out/purr --replay-match <file>`")
 	case t.unreadable != 0:
 		fmt.eprintfln("%s: tick %d can't be read", path, t.unreadable)
 	case t.differs != 0:

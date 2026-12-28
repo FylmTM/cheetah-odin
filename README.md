@@ -132,10 +132,10 @@ The running match picks up the new speed.
 | ✅ | [Visibility and hidden state](docs/FEATURES.md#visibility-and-hidden-state) | `sim.Visibility`, `sim.create_group`, `sim.restrict` |
 | ✅ | [Result and end of a match](docs/FEATURES.md#result-and-end-of-a-match) | `purr:"result"`, `sim.finish_match` |
 | ✅ | [Sessions by address](docs/FEATURES.md#sessions-by-address) | `--host`, `--connect`, `match.request` |
-| ✅ | [Dedicated server](docs/FEATURES.md#dedicated-server) | `cheetah server` |
+| ✅ | [Dedicated server](docs/FEATURES.md#dedicated-server) | `cheetah purr build --server` |
 | ✅ | [Network simulation and desync checks](docs/FEATURES.md#network-simulation-and-desync-checks) | `--latency`, `--jitter`, `--loss`, `match.check_desync` |
 | ✅ | [Settings](docs/FEATURES.md#settings) | `@(settings)` |
-| 🟡 | [Saved data](docs/FEATURES.md#saved-data) | `sim.save`, `sim.load` in `cheetah run`, not in your program's match |
+| 🟡 | [Saved data](docs/FEATURES.md#saved-data) | `sim.save`, `sim.load` in `cheetah purr run`, not in your program's match |
 | 🟡 | [Smooth corrections and teleports](docs/FEATURES.md#smooth-corrections-and-teleports) | `purr:"position"`, `sim.snap`. How it looks is untested |
 | 🟡 | [Predict locally owned entities](docs/FEATURES.md#predict-locally-owned-entities) | `prediction = .Owned`, tested with one player |
 | 🟡 | [A world in regions](docs/FEATURES.md#a-world-in-regions) | `shards = true`, tested on one machine |
@@ -166,8 +166,8 @@ The running match picks up the new speed.
 | ✅ | [Time travel](docs/FEATURES.md#time-travel) | `match.keep`, `match.pause`, `match.step`, `match.show` |
 | ✅ | [Recordings and replays](docs/FEATURES.md#recordings-and-replays) | `match.save_recording`, `cheetah replay` |
 | ✅ | [Checkpoints](docs/FEATURES.md#checkpoints) | `match.save_checkpoint`, `match.load_checkpoint` |
-| ✅ | [Profile and schedule](docs/FEATURES.md#profile-and-schedule) | `cheetah profile`, `cheetah schedule` |
-| ✅ | [Running without a window](docs/FEATURES.md#running-without-a-window) | `cheetah run` |
+| ✅ | [Profile and schedule](docs/FEATURES.md#profile-and-schedule) | `cheetah purr run --profile`, `cheetah purr schedule` |
+| ✅ | [Running without a window](docs/FEATURES.md#running-without-a-window) | `cheetah purr run` |
 | 🟡 | [Values to tune in tweak files](docs/FEATURES.md#values-to-tune-in-tweak-files) | Edit the constant and rebuild, or use `match.poke` |
 | ❌ | [Cross-package extensions](docs/FEATURES.md#cross-package-extensions) | Not implemented yet |
 | ❌ | [Cheetah player camera input](docs/FEATURES.md#cheetah-player-camera-input) | Send your camera's values in an `@(input)` |

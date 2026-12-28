@@ -1,8 +1,8 @@
 #!/bin/sh
 # The `cheetah` command for macOS, Linux and Git Bash. cheetah.cmd beside it is the same for PowerShell and cmd.exe.
 #
-# It runs .out/cheetah, and builds that from its sources the first time. From then on the program itself notices when
-# its sources have changed, and builds itself again (command/update.odin).
+# Odin builds it from command/ each time, so it's never older than its sources, and removes it when it has run. Each run has
+# a file of its own, as several can run at once.
 
 # The folder of this file, so that it can be called from anywhere, also by a link to it
 file=$0
@@ -14,43 +14,17 @@ while [ -L "$file" ]; do
 	esac
 done
 root=$(cd "$(dirname "$file")" && pwd -P) || exit 1
-needed=dev-2026-12
+resource=
 case $(uname -s) in
 MINGW* | MSYS* | CYGWIN*)
-	program=$root/.out/cheetah.exe
-	resource=-resource:packages/native/utf8.rc
-	;;
-*)
-	program=$root/.out/cheetah
-	resource=
+	# Git Bash turns arguments that look like Unix paths into Windows ones. In -collection:name=folder and -out:folder/file
+	# it would break them, so it's told not to, and the paths here are Windows ones from the start
+	export MSYS2_ARG_CONV_EXCL='-'
+	root=$(cygpath -m "$root")
+	resource=-resource:$root/packages/native/utf8.rc
 	;;
 esac
 
-if [ ! -f "$program" ]; then
-	# Another Odin would stop with pages of errors. `odin version` prints: odin version dev-2026-12:0cb00f8
-	found=$(odin version 2> /dev/null)
-	found=${found##* }
-	if [ -z "$found" ]; then
-		echo "cheetah: Odin isn't on the PATH. It needs $needed or newer." >&2
-		exit 1
-	fi
-	# These compare as text in the order of their dates
-	if expr "$found" '<' "$needed" > /dev/null; then
-		echo "cheetah: Odin $found is on the PATH. It needs $needed or newer." >&2
-		exit 1
-	fi
-
-	mkdir -p "$root/.out"
-	(
-		cd "$root" && odin build command \
-			-out:".out/${program##*/}" \
-			-o:none \
-			-collection:cheetah=packages \
-			-ignore-unknown-attributes \
-			$resource
-	) || exit
-fi
-
-# Git Bash turns arguments that look like Unix paths into Windows ones. In -collection:name=folder and -out:folder/file
-# it would break them, so it's told not to
-MSYS2_ARG_CONV_EXCL='-' exec "$program" "$@"
+mkdir -p "$root/.out/run" || exit 1
+exec odin run "$root/command" "-out:$root/.out/run/cheetah-$$.exe" -o:none "-collection:cheetah=$root/packages" \
+	-ignore-unknown-attributes ${resource:+"$resource"} -- "$@"

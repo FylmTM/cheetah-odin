@@ -74,8 +74,6 @@ docs :: proc(t: ^testing.T) {
 		t,
 		strings.contains(read(t, ROOT + "/README.md"), "Odin " + build.ODIN + " and Cheetah " + build.SDK) &&
 		strings.contains(read(t, ROOT + "/NOTICE.md"), "tree/v" + build.SDK) &&
-		strings.contains(read(t, ROOT + "/cheetah.cmd"), "needed=" + build.ODIN) &&
-		strings.contains(read(t, ROOT + "/cheetah"), "needed=" + build.ODIN) &&
 		strings.contains(read(t, ROOT + "/.github/workflows/tests.yml"), "ODIN_RELEASE: " + build.ODIN),
 		"a file is of other versions",
 	)

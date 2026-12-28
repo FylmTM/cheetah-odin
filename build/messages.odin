@@ -138,7 +138,7 @@ STYLE := []string {
 // Takes what Cheetah's compiler printed apart. The map beside the source has given its messages their Odin lines
 // already. Not ok when it failed
 @(private)
-take_purr :: proc(r: ^Rules, ran: Ran, ran_in := "") -> bool {
+take_purr :: proc(r: ^Rules, ran: Ran) -> bool {
 	began, errors := len(r.messages), 0
 	skipping := false
 	said := make(map[string]bool, context.temp_allocator) // It says one more than once, for each procedure that has it
@@ -163,10 +163,7 @@ take_purr :: proc(r: ^Rules, ran: Ran, ran_in := "") -> bool {
 			line, _ := strconv.parse_int(place[:comma] if comma > 0 else place, 10)
 			column, _ := strconv.parse_int(place[comma + 1:], 10)
 			file := slashes(l[:open])
-			if !strings.contains(file, ":") && !strings.has_prefix(file, "/") {
-				file = absolute(join(ran_in if ran_in != "" else r.out, file))
-			}
-			error_in(r, file, line, column, "Cheetah: %s", message)
+			error_in(r, absolute(file), line, column, "Cheetah: %s", message)
 			if is_error > 0 {
 				errors += 1
 			} else {

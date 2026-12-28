@@ -64,7 +64,7 @@ compile :: proc(r: ^Rules, settings: Settings, to := "") -> bool {
 	if flag := FLAGS[settings.optimization]; flag != "" do append(&line, flag)
 	if settings.dev do append(&line, "--dev")
 	lend_engine(r, source, line[:], .Library)
-	take_purr(r, run(line[:], r.out)) or_return
+	take_purr(r, run(r, line[:])) or_return
 	keep_engine(r, source, line[:], .Library)
 	if ODIN_OS == .Darwin {
 		if settings.optimization == .Distribution do name_without_folder(r, work) or_return
@@ -81,9 +81,9 @@ name_without_folder :: proc(r: ^Rules, work: string) -> bool {
 	for name in ([]string{match.EMBED, fmt.aprintf("game-%d%s", newest_number(work, "game-", LIBRARY), LIBRARY)}) {
 		library := join(work, name)
 		// "<library>:", and its own name on the next line
-		said := run({"otool", "-D", library})
+		said := run(r, {"otool", "-D", library})
 		if said.code == 0 && !strings.contains(said.out[strings.index_byte(said.out, '\n') + 1:], "/") do continue
-		if ran := run({"install_name_tool", "-id", name, library}); ran.code != 0 {
+		if ran := run(r, {"install_name_tool", "-id", name, library}); ran.code != 0 {
 			complain(r, "the folder in %s can't be taken out", library)
 			note(r, "%s", ran.err)
 			return false

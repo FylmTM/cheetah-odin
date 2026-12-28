@@ -1,6 +1,6 @@
 // Grids, loops over all of their cells at once, and files that the match's machine keeps.
 //
-// Cheetah 0.55.0 keeps them when its own runner plays the rules (`cheetah run`). In a match that a program starts
+// Cheetah 0.55.0 keeps them when its own runner plays the rules (`cheetah purr run`). In a match that a program starts
 // nothing is written, and what waits for an answer never goes on: docs/LIMITS.md.
 package rules
 
@@ -67,7 +67,7 @@ dry :: proc(paint: ^Paint) {
 	}
 }
 
-// Only Cheetah's own runner keeps files so far, which `cheetah run` starts. In a program with a match in it, as this
+// Only Cheetah's own runner keeps files so far, which `cheetah purr run` starts. In a program with a match in it, as this
 // example's, nothing is saved and nothing answers: https://github.com/PurrNet/Cheetah/issues/93
 PICTURE :: "paint/picture"
 

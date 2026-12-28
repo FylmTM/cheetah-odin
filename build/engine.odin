@@ -12,7 +12,6 @@ import "core:os"
 import "core:strings"
 
 // What a build is for. The engine is compiled in another way for each, and only on Linux into another folder
-@(private)
 Made_For :: enum {
 	Running,
 	Library,
@@ -57,7 +56,6 @@ engine_folders :: proc(
 }
 
 // Before a build of what's in `source` with these options
-@(private)
 lend_engine :: proc(r: ^Rules, source: string, options: []string, made_for: Made_For) {
 	game, kept, ok := engine_folders(r, source, options, made_for)
 	if !ok do return
@@ -67,7 +65,6 @@ lend_engine :: proc(r: ^Rules, source: string, options: []string, made_for: Made
 }
 
 // After one that went well
-@(private)
 keep_engine :: proc(r: ^Rules, source: string, options: []string, made_for: Made_For) {
 	game, kept, ok := engine_folders(r, source, options, made_for)
 	if !ok do return

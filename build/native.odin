@@ -30,7 +30,7 @@ native_objects :: proc(r: ^Rules) -> bool {
 	system: []string
 	if ODIN_OS == .Darwin {
 		if os.get_env("SDKROOT", context.allocator) == "" {
-			found := run({"xcrun", "--sdk", "macosx", "--show-sdk-path"})
+			found := run(r, {"xcrun", "--sdk", "macosx", "--show-sdk-path"})
 			if found.code != 0 {
 				complain(r, "macOS's headers aren't there: `xcode-select --install` gets them")
 				note(r, "%s", found.err)
@@ -46,7 +46,7 @@ native_objects :: proc(r: ^Rules) -> bool {
 		append(&line, ..system)
 		append(&line, "-I", join(r.sdk, "include"), "-I", join(r.sdk, "src/engine"))
 		append(&line, join(r.home, "packages/native", o[0]), "-o", new)
-		ran := run(line[:])
+		ran := run(r, line[:])
 		if ran.code != 0 {
 			complain(r, "%s doesn't compile", o[0])
 			note(r, "%s", ran.err)

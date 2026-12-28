@@ -98,10 +98,7 @@ as_the_original :: proc(
 	if clips := fmt.aprintf("%s/clips", r.folder); os.is_dir(clips) {
 		copy_files(t, clips, fmt.aprintf("%s/clips", original))
 	}
-	code, out, said := build.run_source(r, original, args)
-	if code != 0 {
-		for m in r.messages do said = fmt.aprintf("%s\n%s", build.message_text(m), said)
-	}
+	code, out, said := run_source(r, original, args)
 	theirs := make([dynamic]string)
 	for l in lines_of(fmt.aprintf("%s%s", out, said)) {
 		if l[0] >= '0' && l[0] <= '9' do append(&theirs, l)

@@ -105,14 +105,28 @@ move_file :: proc(from, to: string) -> (e: os.Error) {
 	return
 }
 
+// A command to read, or to run again: what has a space or a sign in it is in quotes, and nothing is escaped for one
+// terminal or another
+command_line :: proc(command: []string) -> string {
+	b: strings.Builder
+	for word, i in command {
+		if i > 0 do strings.write_byte(&b, ' ')
+		plain := word != "" && !strings.contains_any(word, " \t\"'`$&|;<>()*?!#%^~{}[]")
+		strings.write_string(&b, word if plain else strings.concatenate({"\"", word, "\""}))
+	}
+	return strings.to_string(b)
+}
+
 Ran :: struct {
 	code:     int,
 	out, err: string,
 }
 
+// Runs another program to its end. All of them are started here, so that `show` gets each
 @(private)
-run :: proc(command: []string, dir := "") -> Ran {
-	state, out, err, e := os.process_exec({command = command, working_dir = dir}, context.allocator)
+run :: proc(r: ^Rules, command: []string) -> Ran {
+	if r.show != nil do r.show(command_line(command))
+	state, out, err, e := os.process_exec({command = command}, context.allocator)
 	if e != nil do return {code = 1, err = strings.concatenate({command[0], " didn't start: ", os.error_string(e)})}
 	return {state.exit_code, string(out), string(err)}
 }

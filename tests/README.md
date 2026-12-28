@@ -40,8 +40,8 @@ Most tests build small games under `games/`. Look in each game's `.out` folder f
 | `dedicated` | Creates a match on a dedicated server and joins a second player by match number |
 | `command` | Exercises the command line and checks error messages |
 | `settings` | Checks the Purr generated for each setting |
-| `updated` | Builds the command with the launcher of the system and lets it rebuild itself after a source change |
-| `options` | Checks what the build options mean, and that a build without any takes the engine that comes with the SDK |
+| `launcher` | Starts the command several times at once from another folder, by the system's launcher and with changed sources |
+| `options` | Checks what the build options mean, and that a build without any adds none to Cheetah's and takes the engine that comes with the SDK |
 | `engine_kept` | Checks that Cheetah's engine is compiled once and not for each game, and again when it doesn't go with the SDK |
 | `places` | Checks how a build installs its files: the library comes last, and unchanged files stay as they are |
 | `number_that_runs` | Checks that a match has the number of the build that runs, also when a newer one gets there at that moment |

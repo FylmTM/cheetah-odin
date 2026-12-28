@@ -2600,11 +2600,11 @@ Call these session helpers from local presentation code, such as a menu button, 
 
 ### Dedicated server
 
-✅ `cheetah server` builds a match host with no local player. Connect to `127.0.0.1:7777/0` to create a match, then use the assigned match number to join it.
+✅ `purr build --server` builds a match host with no local player. Connect to `127.0.0.1:7777/0` to create a match, then use the assigned match number to join it.
 
-**Odin:** Run `cheetah server rules`; output goes to `.out/server`. `--linux` requests a Linux server build.
+**Odin:** Run `cheetah translate rules`, then `cheetah purr build .out/purr --server --embedded-clients --distribution -o .out/server/server`. `--linux` requests a Linux server build.
 
-**Purr:** The `purr server` command builds the dedicated host.
+**Purr:** The same `purr build --server`, on your game's folder.
 
 **Unity C#:** Cheetah can build the simulation's dedicated server without running Unity.
 
@@ -3039,7 +3039,7 @@ consensus :: proc(m: ^match.Match) -> bool {
 
 **Unity C#:** Unity's host editor and player build targets are a separate choice from this frontend's three desktop targets.
 
-**Tested by:** `command` `updated` `example`
+**Tested by:** `command` `launcher` `example`
 
 ### Box2D
 
@@ -3581,13 +3581,14 @@ A null C# save result means saving failed. Keep the bytes in your program or wri
 
 ### Profile and schedule
 
-✅ `cheetah profile` runs optimized rules and reports where tick time goes. `cheetah schedule` shows which systems can run together and why others wait.
+✅ `purr run --profile` measures where tick time goes. `purr schedule` shows which systems can run together and why others wait, in the names and lines of your Odin rules.
 
-**Odin:** Both commands accept a rules folder, defaulting to `rules`.
+**Odin:** Translate the rules, and give the result to `purr`. `cheetah check` writes the schedule too, to `.out/schedule.txt`.
 
 ```sh
-cheetah schedule tests/games/features/tools/sim -into:tests/games/features/tools/.out
-cheetah profile tests/games/features/tools/sim -into:tests/games/features/tools/.out --frames 180
+cheetah translate tests/games/features/tools/sim -into:tests/games/features/tools/.out
+cheetah purr schedule tests/games/features/tools/.out/purr
+cheetah purr run tests/games/features/tools/.out/purr --release --frames 180 --profile .out/profile.json --profile-warmup 60
 ```
 
 **Purr:** `purr run --profile <file.json>` and `purr schedule`, from the SDK.
@@ -3598,12 +3599,13 @@ cheetah profile tests/games/features/tools/sim -into:tests/games/features/tools/
 
 ### Running without a window
 
-✅ `cheetah run` executes rules in the standalone runner for tests and tools. A frame limit makes the run finite; `--players` can exercise a simulated network.
+✅ `purr run` executes rules in the standalone runner for tests and tools. A frame limit makes the run finite; `--players` can exercise a simulated network.
 
-**Odin:** Run the rules directly.
+**Odin:** Translate the rules, and run the result.
 
 ```sh
-cheetah run tests/games/features/tools/sim -into:tests/games/features/tools/.out --frames 60
+cheetah translate tests/games/features/tools/sim -into:tests/games/features/tools/.out
+cheetah purr run tests/games/features/tools/.out/purr --frames 60
 ```
 
 **Purr:** `purr run` runs a Purr game without an engine window.

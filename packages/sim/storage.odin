@@ -2,7 +2,7 @@
 package sim
 
 // Bytes under a key on the server's disk, or the host's: a player's progress, a world. The answer to a load comes in a
-// later tick as sim.Loaded, to `to` or to the match. `cheetah server` says where the files are.
+// later tick as sim.Loaded, to `to` or to the match.
 @(purr = "Storage.Save({0}, {1})", simulation)
 save :: proc(key: string, bytes: [dynamic]u8) {only_in_a_match()}
 @(purr = "Storage.Delete({0})", simulation)

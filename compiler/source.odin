@@ -21,7 +21,7 @@
 //	effects, places, evaluation, platforms
 //	                    what keeps a match from differing from Odin: order, aliases, copies, the platform
 //	emit                the lines of Purr, and where each comes from
-//	bindings            what native code needs: names.json and the package `commands`
+//	bindings            what native code needs: names-*.json and the package `commands`
 package compiler
 
 import "core:fmt"

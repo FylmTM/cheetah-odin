@@ -34,13 +34,13 @@ Cheetah runs on Windows x64, macOS on Apple silicon and Linux x64.
    export PATH="$PWD:$PATH"       # macOS, Linux and Git Bash
    ```
 
-The first `cheetah` command builds itself and downloads Cheetah's SDK, about 100 MB,
-into `.out/sdk` in this repository. It checks the download against a known SHA-256. The command builds itself again when
-its sources change, for example after a `git pull`, and downloads another SDK when this repository asks for another version.
+Odin compiles the `cheetah` command each time that you use it, so it's always as new as its sources.
+The first one downloads Cheetah's SDK, about 100 MB, into `.out/sdk` in this repository, and checks it against a known SHA-256.
+After a `git pull` that asks for another version, the next one downloads that.
 
-- `cheetah build` uses the engine that comes compiled with the SDK. The first `cheetah run`, `profile` or `server`, and the
-  first build with `--release` or `--distribution`, compile Cheetah's engine, which takes some seconds. It's kept in
-  `.out/sdk` too, for all of your projects.
+- `cheetah build` uses the engine that comes compiled with the SDK. With `--release`, `--distribution` or a level such as
+  `-O0`, Cheetah's compiler compiles it first, which takes some seconds. It's kept in `.out/sdk` too, for all of your projects.
+  What you start with `cheetah purr` compiles its own, once for each game and each set of such options.
 - To remove everything that was downloaded or built, delete the `.out` folder.
 - To use an SDK that you have already, set `CHEETAH_SDK` to its folder, the one with `bin` and `include` in it.
 - The download needs `curl`, which Windows, macOS and most Linux distributions include.
@@ -240,12 +240,13 @@ cheetah odin run .
 ```
 
 `cheetah build` takes the folder `rules` if you don't name another. `cheetah odin` is Odin itself, with the flags that a
-program with a match in it needs. The program goes to `.out/bin`, under the name of its folder, here `coins`. Rebuild the rules after
-editing them. Rebuild the program too if the types it reads have changed.
+program with a match in it needs. Rebuild the rules after editing them. Rebuild the program too if the types it reads have changed.
 
-For two players on this computer, close the game and start the built program in two terminals.
+For two players on this computer, build the program and start it in two terminals. It goes to `.out/bin`, under the name of its
+folder, here `coins`.
 
 ```sh
+cheetah odin build .
 .out/bin/coins --host 7777
 .out/bin/coins --connect 127.0.0.1:7777
 ```
@@ -327,7 +328,7 @@ walk :: proc(player: ^Player, body: ^box2d.Body, controls: Controls, look: Look)
 
 **Order and timing.** Use `after = walk` or `before = {walk, use}` to specify dependencies.
 Use an enum to group systems into ordered stages, as in `stage = Stage.Last`.
-Run `cheetah schedule rules` to inspect the result. A system marked `@(system, fixed)` follows scaled game time.
+`cheetah check rules` writes the result to `.out/schedule.txt`. A system marked `@(system, fixed)` follows scaled game time.
 At half speed it runs half as often. See [clock.odin](../example/rules/clock.odin).
 
 **Large queries.** Use `sim.indexed(rows)` when the loop starts by rejecting distant rows.
@@ -605,15 +606,20 @@ Try `help` for available commands and `entities` to list entities. Use `match.as
 to inspect it. `match.continue_from_here` discards later ticks. Use `match.save_recording` and `match.replay`
 to save and play a recording. See [tools.odin](../example/tools.odin).
 
-**Headless runner.** These commands simulate a poor connection, replay the host's recording to check each tick,
-then profile the rules. Runner recordings and [embedded recordings](LIMITS.md#replaying-with-the-wrong-format-or-changed-rules)
-use different replay commands.
+**Headless runner.** Cheetah's own runner plays the rules without your program. These commands simulate a poor connection,
+replay the host's recording to check each tick, then measure the rules. Runner recordings and
+[embedded recordings](LIMITS.md#replaying-with-the-wrong-format-or-changed-rules) use different replay commands.
 
 ```sh
-cheetah run example/rules --players 2 --latency 100 --loss 5 --frames 3600 --record-match .out/two.rec
-cheetah run example/rules --replay-match .out/two-1.rec
-cheetah profile example/rules
+cheetah translate example/rules
+cheetah purr run .out/purr --players 2 --latency 100 --loss 5 --frames 3600 --record-match .out/two.rec
+cheetah purr run .out/purr --replay-match .out/two-1.rec
+cheetah purr run .out/purr --release --frames 1200 --profile .out/profile.json --profile-warmup 60
 ```
+
+`cheetah purr help run` lists its options. With `--host` or `--join`, others on the network can take part, and your system may ask
+for firewall access. Set the environment variable `PURR_HIDDEN` to `1` to keep it to this computer. Add `--data-dir <folder>` if your rules save files. Without it they go to a folder in your
+user profile, which all games share.
 
 ## Multiplayer
 
@@ -636,10 +642,11 @@ omit that call on the host or set the environment variable `PURR_HIDDEN` to `0` 
 firewall access.
 
 **Dedicated server.** A server can run multiple matches without a local player. The following commands build
-and start a server that accepts anonymous players.
+and start a server that accepts anonymous players. Add `--linux` to the second to build it for Linux.
 
 ```sh
-cheetah server example/rules
+cheetah translate example/rules
+cheetah purr build .out/purr --server --embedded-clients --distribution -o .out/server/server
 .out/server/server --anonymous --udp-only --port 7777
 ```
 
@@ -667,7 +674,7 @@ Include the applicable licenses for Cheetah, Odin and your other dependencies. S
 ## Your own build tool
 
 Import [build/](../build/rules.odin) to run the same steps as the command line. The package collects diagnostics in
-`r.messages`. The [settings](../build/compile.odin) passed to `compile` choose development code and optimization. Adjust the import below to point from `tool/` to this repository's `build/` directory.
+`r.messages`. Set `r.show` to get each command that it starts. The [settings](../build/compile.odin) passed to `compile` choose development code and optimization. Adjust the import below to point from `tool/` to this repository's `build/` directory.
 
 ```odin tool/main.odin
 package tool
@@ -692,7 +699,7 @@ main :: proc() {
 
 | Step | Purpose |
 |---|---|
-| `open` | Finds Odin and this repository, and downloads Cheetah's SDK if it isn't there. Call it first |
+| `open` | Finds this repository, and downloads Cheetah's SDK if it isn't there. Call it first |
 | `translate` | Generate Purr and `gen:commands`. Watch `r.packages` and `r.loads` for source and asset changes |
 | `check` | Check the generated Purr without compiling a library |
 | `check_native` | Check native code for unsupported match access |
@@ -700,7 +707,8 @@ main :: proc() {
 | `files_to_place`, `place` | List and install files after calling `compile` without a destination. The list comes with the number that the library gets |
 | `library_number`, `names_of` | Get the latest library number in a folder and the name mapping for a library. `m.library_number` is the one that a match runs |
 | `native_objects`, `odin_flags`, `program_flags` | What Odin needs to build a program that runs a match |
-| `run_rules`, `server`, `bind` | Run rules, build a server or generate package bindings |
+| `source_folder` | Where `translate` writes the rules in Purr, for your own calls of `purr` (`r.purr`) |
+| `bind` | Generate package bindings |
 
 Run `cheetah odin run tool -debug` from the project root. See [build limits](LIMITS.md#building-and-shipping)
 for compiler flags.
@@ -711,15 +719,32 @@ for compiler flags.
 
 | Command | What it does |
 |---|---|
-| `build [<rules>]` | Builds a match library. `--no-dev` removes development code, `--release` also optimizes, and `--distribution` also strips local paths |
+| `translate [<rules>]` | Writes the rules as a Purr game to `.out/purr` |
+| `build [<rules>]` | Translates them and builds a match library. `--no-dev` removes development code, `--release` also optimizes, and `--distribution` also strips local paths |
+| `check [<rules>] [<package>...]` | Checks rules and optionally their use in native packages. `.out/schedule.txt` then says what runs together, and why other systems wait |
 | `odin run\|build\|test <package>` | Runs Odin with the flags that a program with a match needs |
-| `check [<rules>] [<package>...]` | Checks rules and optionally their use in native packages |
-| `run [<rules>]` | Runs the rules alone, with simulated players and connections |
-| `profile [<rules>]` | Measures the time each system takes |
-| `schedule [<rules>]` | Shows what runs together, and why other systems wait |
-| `server [<rules>]` | Builds a dedicated server |
+| `purr <command>` | Runs the command line of Cheetah's SDK, with nothing added |
 | `replay <file>...` | Verifies embedded recordings tick by tick and compares multiple recordings |
 | `bind <package> [<folder>]` | Generates Odin bindings. The output folder is required for custom packages |
+
+**What happens.** The script `cheetah` is one call: `odin run command`, in this repository. The command then prints each program that it starts,
+after a `>`, with all that it gives to it. You can run the same yourself. PowerShell wants a `&` before a program in quotes.
+Between the calls of `odin` and `purr` it does three things that neither of them can:
+
+1. It translates. `odin check` writes down what each name in the rules stands for, and from that `cheetah` writes `.out/purr`: the
+   rules in Purr, a map back to your Odin lines, and `names-<number>.json` with what Odin calls each type. `.out/gen` gets the
+   package that sends commands.
+2. It makes `.out/native`, Cheetah's own math for your program, with the compiler in the SDK (`purr cc`).
+3. It puts the library in `.out/match` after `purr unity` has built it, together with its names, and keeps the last 20. `purr` alone deletes the
+   one before, and a match that stood still for two builds, as in a debugger, would never find the newest.
+
+So this makes a match that your program can start, too. What Cheetah's compiler keeps for the next build is beside it then:
+
+```sh
+cheetah translate rules
+cheetah purr unity .out/purr -o .out/match --dev
+cp .out/purr/names-*.json .out/match/
+```
 
 **`cheetah odin`** passes everything on to Odin, and fills in what you leave out:
 
@@ -729,13 +754,11 @@ for compiler flags.
 | `-define:CHEETAH_MATCH=<folder>` | The program loads its match from the folder that `cheetah build` writes with the same `-into` |
 | `-define:ODIN_TEST_THREADS=<n>` | `test` runs one test after another. `0` uses every core |
 
-Unlike plain `odin run`, `cheetah odin run` keeps the program, so you can start it again.
-
 **`cheetah build`** without an option builds the rules in little time and takes Cheetah's engine as it comes with the SDK,
 optimized. With `-O0` neither is optimized: a match runs about four times slower in the example, and a build after a change
 to a component's fields takes half the time.
 
-**Everywhere:** `-collection:name=folder` adds an import collection. `-into:folder` puts everything that's made in another
+**For all but `purr`:** `-collection:name=folder` adds an import collection. `-into:folder` puts everything that's made in another
 folder than `.out`. Use the same `-into` for the rules and the program.
 
 ## Editor setup

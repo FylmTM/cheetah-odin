@@ -12,9 +12,10 @@ cheetah odin run example
 Move with **WASD**. Press **Z** for an overview and **F1** for controls. Follow the signs at each station.
 Try **F2** to pause, **F3** and **F4** to step through ticks, then **F5** to resume from the displayed tick.
 
-For two players on this computer, run one command per terminal from the repository root.
+For two players on this computer, build the program, and start it in two terminals from the repository root.
 
 ```sh
+cheetah odin build example
 .out/bin/example --host 7777 --name Ada
 .out/bin/example --connect 127.0.0.1:7777 --name Grace
 ```
@@ -32,7 +33,7 @@ The program refuses a number it can't read.
 | [lights.odin](rules/lights.odin) | Tasks that wait for time to pass or for another task to finish |
 | [cave.odin](rules/cave.odin) | Loading scenes and preparing them on a worker thread |
 | [carts.odin](rules/carts.odin) | Prefabs, parents and children, choosing a prefab at run time |
-| [paint.odin](rules/paint.odin) | Grids, parallel loops and [save requests](../docs/LIMITS.md#saving-files-from-embedded-rules). They work in `cheetah run` alone, so in this program **R** stays at "asked for it" |
+| [paint.odin](rules/paint.odin) | Grids, parallel loops and [save requests](../docs/LIMITS.md#saving-files-from-embedded-rules). They work in `cheetah purr run` alone, so in this program **R** stays at "asked for it" |
 | [board.odin](rules/board.odin) | Text, lists, maps, sets, JSON, command channels |
 | [cards.odin](rules/cards.odin) | Visibility groups and secret commands |
 | [clock.odin](rules/clock.odin) | Slow motion, fixed steps and values at the start of a tick |

@@ -1,4 +1,4 @@
-// Types as text, the way names.json has them. The tool writes the text of each field's type when it builds the game, and a
+// Types as text, the way names-*.json has them. The tool writes the text of each field's type when it builds the game, and a
 // program that shows the match writes it of its own types: where the two differ, they are of different sources.
 package match
 
@@ -6,7 +6,7 @@ import "core:fmt"
 import "core:reflect"
 import "core:strings"
 
-// A type as the translator writes it in names.json. What's in a struct isn't in it: that has its own entry there.
+// A type as the translator writes it in names-*.json. What's in a struct isn't in it: that has its own entry there.
 @(private)
 signature :: proc(type: ^reflect.Type_Info) -> string {
 	list :: proc(types: []^reflect.Type_Info, between: string) -> string {

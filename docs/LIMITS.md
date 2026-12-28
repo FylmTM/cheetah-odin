@@ -687,7 +687,7 @@ contents must survive changes.
 
 **Not refused.** Rule-level storage is unavailable in embedded matches in Cheetah 0.55.0: `sim.save` has no effect, and
 `sim.load` and `sim.list_saved` receive no reply ([#93](https://github.com/PurrNet/Cheetah/issues/93)). A task waiting for
-a reply stays suspended. These calls work in `cheetah run`; in your own program, save bytes from a verified event and
+a reply stays suspended. These calls work in Cheetah's own runner (`cheetah purr run`); in your own program, save bytes from a verified event and
 send them back in a command. Checkpoints and recordings are separate and work in embedded matches.
 
 ### Running more than one match
@@ -747,7 +747,7 @@ Record on the host when you need a recording of the complete match.
 ### Replaying with the wrong format or changed rules
 
 **Not refused when recording.** There are two recording formats: use `cheetah replay <file>` for `match.save_recording`
-files, and `cheetah run <rules> --replay-match <file>` for `--record-match` files. Both verify replayed ticks.
+files, and `cheetah purr run .out/purr --replay-match <file>` for `--record-match` files. Both verify replayed ticks.
 Keep the matching rules build: even renaming a procedure that spawns entities can change their order and break a replay.
 
 ## Building and shipping
@@ -767,7 +767,7 @@ when ODIN_OS == .Windows do n += 1 // refused
 ### Choosing a build platform and output folder
 
 **Not refused.** Windows x64, Linux x64 and macOS on Apple silicon are supported.
-The build folder is `.out`, and `cheetah odin run` keeps the built program in `.out/bin`; account for that location when
+The build folder is `.out`, and `cheetah odin` builds programs in `.out/bin`; account for that location when
 finding files beside your executable. With Odin dev-2026-12, tools importing [build/](../build/) need `-debug`, `-o:none`
 or `-o:speed`.
 
@@ -784,6 +784,6 @@ matches before either. Rebuilding the rules with the same options works, because
 
 ### Choosing paths for tools and packages
 
-**Not refused in every case.** On Windows, `cheetah run` needs a folder name representable in the system code page;
+**Not refused in every case.** On Windows, `cheetah purr run` needs a folder name representable in the system code page;
 `cheetah odin` builds native programs with a UTF-8 manifest. Use a representable path for the runner, and avoid spaces
-and `#` in custom Purr package paths.
+and `#` in custom Purr package paths. `cheetah.cmd` is a batch file, so Windows changes `&` and `%` in arguments before it sees them.

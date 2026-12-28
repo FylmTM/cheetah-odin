@@ -41,7 +41,7 @@ translate :: proc(r: ^Rules) -> bool {
 	// What `match.names_file` finds
 	r.purr_source = fmt.aprintf("%s\nstruct %s {{ bool none; }}\n", r.purr_source, compiler.names_mark(names))
 	write_source(r, folder) or_return
-	if !compiler.write_if_new(join(folder, "names.json"), names) {
+	if !write_names(folder, compiler.names_file(names), names) {
 		complain(r, "%s can't be written", folder)
 		return false
 	}
@@ -56,7 +56,19 @@ translate :: proc(r: ^Rules) -> bool {
 	return true
 }
 
-@(private)
+// Of the names there's only the file that goes with the rules beside it
+@(private = "file")
+write_names :: proc(folder, name, text: string) -> bool {
+	entries, _ := os.read_all_directory_by_path(folder, context.allocator)
+	for e in entries {
+		number, end := strings.trim_prefix(e.name, "names-"), ".json"
+		if e.name == name || len(number) != 16 + len(end) || number == e.name || number[16:] != end do continue
+		if strings.trim_left(number[:16], "0123456789abcdef") == "" do os.remove(join(folder, e.name))
+	}
+	return compiler.write_if_new(join(folder, name), text)
+}
+
+// The folder with the rules in Purr. Cheetah's own compiler takes it as any other game's
 source_folder :: proc(r: Rules) -> string {return join(r.out, "purr")}
 
 // Purr's source as Cheetah's compiler takes it. `anonymous`: it says nothing of this machine's folders, for a library
@@ -115,7 +127,7 @@ write_source :: proc(r: ^Rules, folder: string, anonymous := false) -> bool {
 // Whether Cheetah's compiler takes the rules too, without building them. It says which systems run at the same time:
 // <out>/schedule.txt
 check :: proc(r: ^Rules) -> bool {
-	ran := run({r.purr, "schedule", source_folder(r^), "--write", join(r.out, "schedule.txt")}, r.out)
+	ran := run(r, {r.purr, "schedule", source_folder(r^), "--write", join(r.out, "schedule.txt")})
 	return take_purr(r, ran)
 }
 
@@ -142,7 +154,7 @@ semantics :: proc(r: ^Rules, command, files: []string) -> (all: compiler.Export,
 			append(&line, a)
 			next += 1
 		}
-		ran := run(line[:])
+		ran := run(r, line[:])
 		// It says the same each time
 		if from == 0 || ran.code != 0 {
 			take_messages(r, ran.out)

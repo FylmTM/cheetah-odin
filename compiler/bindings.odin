@@ -1,4 +1,4 @@
-// What native code gets of the simulation: names.json, which says what Odin calls things that go by another name in the
+// What native code gets of the simulation: names-*.json, which says what Odin calls things that go by another name in the
 // match, and the package `commands`, which sends the commands.
 package compiler
 
@@ -10,7 +10,7 @@ import "core:slice"
 import "core:strings"
 import "core:unicode/utf8"
 
-// What native code needs to know of the match: what each type and field is called there (names.json), and the commands
+// What native code needs to know of the match: what each type and field is called there (names-*.json), and the commands
 // as Odin procedures (the generated `commands` package).
 
 Command :: struct {
@@ -175,7 +175,13 @@ names_mark :: proc(names: string) -> string {
 	return fmt.aprintf("%s%016x", NAMES_MARK, hash.fnv64a(transmute([]u8)names))
 }
 
+@(private)
 NAMES_MARK :: "OdinNames_"
+
+// The file with the names, which is found by the mark in the library
+names_file :: proc(names: string) -> string {
+	return fmt.aprintf("names-%s.json", names_mark(names)[len(NAMES_MARK):])
+}
 
 // What a program compares its own type with, so that one of other sources is never read as if it were the match's. The
 // same text as cheetah:match's `signature` makes of a type it runs with. What's in a struct isn't in it: it has its own

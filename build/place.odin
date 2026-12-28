@@ -18,11 +18,10 @@ files_to_place :: proc(r: ^Rules, work, to: string) -> (files: []File, number: i
 	all := make([dynamic]File)
 	made := newest_number(work, "game-", LIBRARY)
 	library := fmt.aprintf("%s/game-%d%s", work, made, LIBRARY)
-	names, source := names_of(library), join(source_folder(r^), "names.json")
+	names := names_of(library)
+	source := join(source_folder(r^), names)
 	text, err := os.read_entire_file(source, context.allocator)
-	if err != nil ||
-	   names !=
-		   fmt.aprintf("names-%s.json", strings.trim_prefix(compiler.names_mark(string(text)), compiler.NAMES_MARK)) {
+	if names == "" || err != nil || compiler.names_file(string(text)) != names {
 		complain(r, "%s isn't of the rules that were translated last", library if made > 0 else work)
 		return
 	}

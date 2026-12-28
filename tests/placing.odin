@@ -60,9 +60,15 @@ places :: proc(t: ^testing.T) {
 	testing.expect(t, strings.has_prefix(names, "names-") && os.exists(fmt.aprintf("%s/%s", to, names)), names)
 	testing.expect(t, match.library_mark(to) != 0 && match.library_mark(folder) == 0)
 	// A build of other rules than the ones that were translated last isn't taken for theirs
-	write(t, fmt.aprintf("%s/purr/names.json", r.out), "[]")
-	_, _, ok = build.files_to_place(&r, work, to)
-	testing.expect(t, !ok && strings.contains(r.messages[len(r.messages) - 1].text, "isn't of the rules"))
+	// Nor is one whose names aren't as they were written
+	translated := fmt.aprintf("%s/%s", build.source_folder(r), names)
+	for there in ([]bool{true, false}) {
+		if there do write(t, translated, "[]")
+		else do os.remove(translated)
+		clear(&r.messages)
+		_, _, ok = build.files_to_place(&r, work, to)
+		testing.expect(t, !ok && len(r.messages) == 1 && strings.contains(r.messages[0].text, "isn't of the rules"))
+	}
 }
 
 // The number is of the build that runs, also when a newer one gets there while Cheetah is taking this one
@@ -123,7 +129,7 @@ number_that_runs :: proc(t: ^testing.T) {
 	}
 }
 
-// What's marked `dev` is in a build unless its options say otherwise
+// What's marked `dev` is in a build unless its options say otherwise, and no option gets to Cheetah that nobody gave
 @(test)
 options :: proc(t: ^testing.T) {
 	context.allocator = kept()
@@ -152,7 +158,12 @@ options :: proc(t: ^testing.T) {
 		line := make([dynamic]string)
 		append(&line, "build", "sim", "-collection:game=.", into)
 		if !dev do append(&line, "--no-dev")
-		cheetah(t, ..line[:], dir = GAMES + "/more")
+		said := cheetah(t, ..line[:], dir = GAMES + "/more")
+		// It says what it starts, and adds nothing to it that nobody asked for
+		started := ""
+		for l in lines_of(said) do if strings.has_prefix(l, "> ") && strings.contains(l, " unity ") do started = l
+		testing.expect(t, started != "" && strings.has_suffix(started, " --dev") == dev, said)
+		testing.expect(t, !strings.contains(started, " -O") && !strings.contains(started, " --release"), started)
 		// Cheetah's compiler writes this only when it takes the engine that comes with the SDK, and compiles none
 		taken := fmt.aprintf("%s/more/%s/purr/.purr/native-debug/editor-engine.check", GAMES, into[len("-into:"):])
 		if os.get_env("CHEETAH_SDK", context.allocator) == "" do testing.expect(t, os.exists(taken), taken)

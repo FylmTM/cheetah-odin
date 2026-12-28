@@ -1,5 +1,6 @@
-// cheetah: checks, builds and runs the rules of a Cheetah match that are written in Odin. What it does is in ../build,
-// which a game's own build tool can use in its place.
+// cheetah: translates, checks and builds the rules of a Cheetah match that are written in Odin, and starts Odin and purr
+// with what they need for that. It prints each command that it starts. What it does is in ../build, which a game's own
+// build tool can use in its place.
 package command
 
 import "../build"
@@ -12,35 +13,31 @@ USAGE :: `usage: cheetah <command> [<rules>] [options]
 
 <rules> is the folder of the Odin package with the rules: the folder rules here, if none is given.
 
-  build [<rules>]                Build the rules as a library, for match.start: .out/match
+  translate [<rules>]            Write the rules as a Purr game, for purr: .out/purr
+  build [<rules>]                Translate them and build the rules as a library, for match.start: .out/match
       --release                  Optimized. -O0 to -O3 say how far, for the rules and Cheetah's engine. Without any, the rules
                                  aren't and the engine is
       --distribution             For others: optimized, with no paths of this machine in it
       --no-dev                   Without what's marked @(…, dev). So are --release and --distribution
+  check [<rules>] [<package>...] Check the rules, and native packages that use them: a view, tests, tools.
+                                 .out/schedule.txt says which systems run at the same time, and why the others wait
   odin <run|build|test> <package> [options]
                                  Run Odin for a package that uses the rules or cheetah:match, with the flags it needs.
                                  The program goes to .out/bin, and tests run one after another. What's given counts:
                                  -out:<file>, -define:ODIN_TEST_THREADS=<n>, and any other option of Odin's
-  check [<rules>] [<package>...] Check the rules, and native packages that use them: a view, tests, tools
-  run [<rules>]                  Run the rules without a window, in Cheetah's own runner: --frames <n>, --seed <n>, --script <file>,
-                                 --players <n> on a simulated network, --record-match <file>, --replay-match <file>.
-                                 What they save goes to .out/saved, or to --data-dir <folder>.
-                                 --lan: others can join
-  profile [<rules>]              Run them optimized and show where a tick's time goes. --frames <n>, 1200 without it
-  schedule [<rules>]             Show which systems run at the same time, and why the others wait
-  server [<rules>]               Build a dedicated server: .out/server. --linux: for Linux
+  purr <command> [options]       Run Cheetah's own command line, with nothing added: cheetah purr run .out/purr plays what
+                                 translate wrote, and cheetah purr help lists the rest
   replay <recording>...          Play what match.save_recording kept with the library in .out/match, and check that each tick
                                  comes out the same. With more of them, check that all are of one match
   bind <package> [<folder>]      Write a Purr package's types and functions as Odin: Cheetah's own by name (box2d), or a folder
 
-For all of them:
+Each command that these start is printed first. For all but purr:
   -collection:<name>=<folder>    A collection that the rules or the native packages import from
   -into:<folder>                 Where everything that's made goes, .out without it`
 
 RULES :: "rules" // The folder with the rules, where none is given
 
 main :: proc() {
-	if code, done := update(); done do os.exit(code)
 	os.exit(command(os.args[1:]))
 }
 
@@ -50,7 +47,14 @@ command :: proc(args: []string) -> int {
 		return 0 if len(args) > 0 else 2
 	}
 	r := build.Rules {
-		tools = {say = proc(text: string) {fmt.eprintfln("cheetah: %s", text)}},
+		tools = {
+			say = proc(text: string) {fmt.eprintfln("cheetah: %s", text)},
+			show = proc(command: string) {fmt.eprintfln("> %s", command)},
+		},
+	}
+	if args[0] == "purr" {
+		if !build.find_tools(&r) do return finish(&r, false)
+		return pass_on(&r, {r.purr}, args[1:])
 	}
 	rest := make([dynamic]string)
 	for a, i in args[1:] {
@@ -80,7 +84,7 @@ command :: proc(args: []string) -> int {
 		if ok = build.open(&r); ok do said, ok = build.bind(&r, rest[0], rest[1] if len(rest) > 1 else "")
 		if ok do fmt.println(said)
 		return finish(&r, ok)
-	case "check", "build", "run", "profile", "server", "schedule":
+	case "translate", "check", "build":
 	case:
 		fmt.eprintfln("cheetah has no command %s\n\n%s", args[0], USAGE)
 		return 2
@@ -93,9 +97,21 @@ command :: proc(args: []string) -> int {
 		inject_at(&rest, 0, RULES)
 	}
 	r.folder = rest[0]
+	if args[0] == "translate" && len(rest) > 1 {
+		fmt.eprintfln("cheetah translate doesn't take %s", rest[1])
+		return 2
+	}
 	if !build.open(&r) || !build.translate(&r) do return finish(&r, false)
 	options := rest[1:]
 	switch args[0] {
+	case "translate":
+		ok = true
+		fmt.printfln(
+			"%s: %d systems, %d variables checked against Odin's types",
+			build.source_folder(r),
+			r.systems,
+			r.checked,
+		)
 	case "check":
 		ok = build.check(&r)
 		if ok {
@@ -118,14 +134,6 @@ command :: proc(args: []string) -> int {
 		to := fmt.aprintf("%s/match", r.out)
 		ok = build.native_objects(&r) && build.compile(&r, settings, to)
 		if ok do fmt.printfln("%s: %d systems, %d variables checked against Odin's types", to, r.systems, r.checked)
-	case "run":
-		return finish(&r, true, run(&r, options))
-	case "profile":
-		return finish(&r, true, profile(&r, options))
-	case "server":
-		ok = build.server(&r, options)
-	case "schedule":
-		return finish(&r, true, pass_on({r.purr, "schedule", fmt.aprintf("%s/purr", r.out)}, options))
 	}
 	return finish(&r, ok)
 }
@@ -169,10 +177,11 @@ finish :: proc(r: ^build.Rules, ok: bool, code := 0) -> int {
 }
 
 // Runs another program in this console
-pass_on :: proc(command: []string, more: []string = nil) -> int {
+pass_on :: proc(r: ^build.Rules, command: []string, more: []string = nil) -> int {
 	line := make([dynamic]string)
 	append(&line, ..command)
 	append(&line, ..more)
+	r.show(build.command_line(line[:]))
 	p, e := os.process_start({command = line[:], stdout = os.stdout, stderr = os.stderr, stdin = os.stdin})
 	if e != nil {
 		fmt.eprintfln("%s didn't start: %v", command[0], e)
@@ -210,8 +219,6 @@ odin :: proc(r: ^build.Rules, args: []string) -> int {
 			os.make_directory_all(bin)
 			append(&line, fmt.aprintf("-out:%s/%s%s", bin, program_name(given[1]), build.EXE))
 		}
-		// Odin removes it after a run otherwise, and it's often started once more: by a second player, or in a debugger
-		if args[0] == "run" && !has_option(given, "-keep-executable") do append(&line, "-keep-executable")
 		if into != "" && !has_option(given, "-define:CHEETAH_MATCH=") {
 			append(&line, fmt.aprintf("-define:CHEETAH_MATCH=%s/match", into))
 		}
@@ -221,7 +228,7 @@ odin :: proc(r: ^build.Rules, args: []string) -> int {
 		}
 	}
 	append(&line, ..args[after:])
-	return pass_on(line[:])
+	return pass_on(r, line[:])
 }
 
 has_option :: proc(args: []string, option: string) -> bool {
