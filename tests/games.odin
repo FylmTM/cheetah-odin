@@ -98,23 +98,22 @@ as_the_original :: proc(
 	if clips := fmt.aprintf("%s/clips", r.folder); os.is_dir(clips) {
 		copy_files(t, clips, fmt.aprintf("%s/clips", original))
 	}
-	line := make([dynamic]string)
-	append(&line, r.purr, "run", original)
-	append(&line, ..args)
+	code, out, said := build.run_source(r, original, args)
+	if code != 0 {
+		for m in r.messages do said = fmt.aprintf("%s\n%s", build.message_text(m), said)
+	}
 	theirs := make([dynamic]string)
-	build.can_run_again(original)
-	state, out, err, _ := os.process_exec({command = line[:]}, context.allocator)
-	for l in lines_of(fmt.aprintf("%s%s", string(out), string(err))) {
+	for l in lines_of(fmt.aprintf("%s%s", out, said)) {
 		if l[0] >= '0' && l[0] <= '9' do append(&theirs, l)
 	}
 	testing.expectf(
 		t,
-		state.exit_code == 0 && len(theirs) >= fewest,
+		code == 0 && len(theirs) >= fewest,
 		"%s in Purr ended with %d after %d lines\n%s",
 		original,
-		state.exit_code,
+		code,
 		len(theirs),
-		string(err),
+		said,
 		loc = loc,
 	)
 	ours := sorted(play(t, r, ..args, loc = loc))

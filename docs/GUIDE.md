@@ -38,6 +38,8 @@ The first `cheetah` command builds itself and downloads Cheetah's SDK, about 100
 into `.out/sdk` in this repository. It checks the download against a known SHA-256. The command builds itself again when
 its sources change, for example after a `git pull`, and downloads another SDK when this repository asks for another version.
 
+- The first build or run with a new optimization level compiles Cheetah's engine, which takes a few seconds. It's kept in
+  `.out/sdk` too, for all of your projects.
 - To remove everything that was downloaded or built, delete the `.out` folder.
 - To use an SDK that you have already, set `CHEETAH_SDK` to its folder, the one with `bin` and `include` in it.
 - The download needs `curl`, which Windows, macOS and most Linux distributions include.

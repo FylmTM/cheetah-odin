@@ -118,11 +118,26 @@ command :: proc(t: ^testing.T) {
 		"package rules\nimport \"cheetah:sim\"\nPlain :: struct {n: i32}\n@(initial)\nPLAIN :: Plain{n = 1}\n@(system) idle :: proc() {_ = sim.Time{}}\n",
 	)
 	says(t, folder, "initial values are of a component", "check", ".out/unused", fails = true)
-	// A native package that uses the rules, by `cheetah odin`
-	more := []string{"-into:.out/command", "-collection:game=."} // Another folder than the test `more` builds in
-	cheetah(t, "build", "sim", more[0], more[1], dir = GAMES + "/more")
-	says(t, GAMES + "/more", "All tests were successful", "odin", "test", "tests", more[0], more[1])
+	// A native package that uses the rules, by `cheetah odin`: it finds the match that was built into the same folder
+	write(t, folder + "/.out/uses/uses_test.odin", USES)
+	more := []string{"-into:.out/command", "-collection:game=."}
+	cheetah(t, "build", "sim", more[0], more[1], dir = folder)
+	says(t, folder, "The test was successful", "odin", "test", ".out/uses", more[0], more[1])
 }
+
+USES :: `package uses
+import "cheetah:match"
+import "core:testing"
+import game "game:sim"
+@(test) starts :: proc(t: ^testing.T) {
+	m: match.Match
+	why, ok := match.start(&m, match.FOLDER)
+	if !testing.expect(t, ok, why) do return
+	defer match.stop(&m)
+	match.run_ticks(&m, 3)
+	testing.expect_value(t, len(match.rows(&m, game.Player)), 3)
+}
+`
 
 // The scripts build the command where there's none, and it builds itself again when its sources have changed
 @(test)

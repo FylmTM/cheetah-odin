@@ -58,7 +58,9 @@ compile :: proc(r: ^Rules, settings: Settings, to := "") -> bool {
 	line := make([dynamic]string)
 	append(&line, r.purr, "unity", source, "-o", work, FLAGS[settings.optimization])
 	if settings.dev do append(&line, "--dev")
+	lend_engine(r, source, line[:], .Library)
 	take_purr(r, run(line[:], r.out)) or_return
+	keep_engine(r, source, line[:], .Library)
 	if ODIN_OS == .Darwin {
 		if settings.optimization == .Distribution do name_without_folder(r, work) or_return
 	}

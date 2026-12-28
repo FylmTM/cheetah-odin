@@ -25,11 +25,15 @@ when ODIN_OS == .Windows && ODIN_ARCH == .amd64 {
 	DOWNLOAD :: Download{} // Cheetah has none for this machine
 }
 
+// Where it's downloaded to
+@(private)
+own_sdk :: proc(home: string) -> string {return join(home, OUT, "sdk", SDK)}
+
 // CHEETAH_SDK, or <home>/.out/sdk/<version>, which is downloaded if it isn't there
 @(private)
 find_sdk :: proc(r: ^Rules) -> (folder: string, ok: bool) {
 	if own := os.get_env("CHEETAH_SDK", context.allocator); own != "" do return absolute(own), true
-	folder = join(r.home, OUT, "sdk", SDK)
+	folder = own_sdk(r.home)
 	if os.exists(join(folder, "VERSION")) do return folder, true
 	if DOWNLOAD.file == "" {
 		complain(

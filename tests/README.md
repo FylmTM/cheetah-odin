@@ -6,7 +6,7 @@
 cheetah odin test tests -debug -define:ODIN_TEST_THREADS=0
 ```
 
-`0` uses every core. To run some of the tests, name them:
+`0` uses every core. The first run takes longer, as it downloads the SDK and compiles Cheetah's engine. To run some of the tests, name them:
 
 ```sh
 cheetah odin test tests -debug "-define:ODIN_TEST_NAMES=tests.docs,tests.features"
@@ -41,6 +41,7 @@ Most tests build small games under `games/`. Look in each game's `.out` folder f
 | `settings` | Checks the Purr generated for each setting |
 | `updated` | Builds the command with the launcher of the system and lets it rebuild itself after a source change |
 | `options` | Checks which build options keep `dev` declarations |
+| `engine_kept` | Checks that Cheetah's engine is compiled once and not for each game, and again when it doesn't go with the SDK |
 | `places` | Checks how a build installs its files: the library comes last, and unchanged files stay as they are |
 | `letters` | Tests Unicode paths and reloading after several builds |
 | `many_files` | Builds a package with more filenames than fit on one command line |

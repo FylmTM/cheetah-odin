@@ -60,7 +60,7 @@ only what a test or a run has shown.
 
 ## Verification
 
-While working, run only what can show the problem. The whole suite takes a few minutes, so run it once before you hand something over.
+While working, run only what can show the problem. The whole suite takes about a minute, so run it once before you hand something over.
 
 ```sh
 ./cheetah odin test tests -debug "-define:ODIN_TEST_NAMES=tests.refused,tests.language"   # Some

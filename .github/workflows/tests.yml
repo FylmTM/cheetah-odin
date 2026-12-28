@@ -60,15 +60,17 @@ jobs:
       - name: Cheetah's SDK from the last run
         uses: actions/cache@v4
         with:
-          path: .out/sdk
+          # Not the compiled engine beside it: Cheetah's compiler wouldn't take it, as the SDK's files are new to it
+          path: .out/sdk/[0-9]*
           key: sdk-${{ matrix.odin }}-${{ hashFiles('build/sdk.odin', 'build/tools.odin') }}
 
       - name: Tests
         # Only Linux gets a window: the other machines have no OpenGL
         env:
           CHEETAH_NO_WINDOW: ${{ runner.os != 'Linux' && 'yes' || '' }}
+        # Several of the tests wait for a match that runs in real time, so there are more at once than processors
         run: |
           odin version
           screen=
           if [ "$RUNNER_OS" = Linux ]; then screen="xvfb-run -a"; fi
-          $screen ./cheetah odin test tests -debug -define:ODIN_TEST_THREADS=0
+          $screen ./cheetah odin test tests -debug -define:ODIN_TEST_THREADS=8

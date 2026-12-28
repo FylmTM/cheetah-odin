@@ -9,8 +9,13 @@ import "core:strings"
 // printed, and `said` what the runner did from when the match began. Nobody on other machines can join, and no relay is
 // asked, without --lan.
 run_rules :: proc(r: ^Rules, args: []string) -> (code: int, out, said: string) {
+	return run_source(r, source_folder(r^), args)
+}
+
+// The same for a folder with Purr's source
+run_source :: proc(r: ^Rules, source: string, args: []string) -> (code: int, out, said: string) {
 	line := make([dynamic]string)
-	append(&line, r.purr, "run", source_folder(r^))
+	append(&line, r.purr, "run", source)
 	leveled, lan, saves := false, false, false
 	for a in args {
 		switch a {
@@ -27,7 +32,8 @@ run_rules :: proc(r: ^Rules, args: []string) -> (code: int, out, said: string) {
 	if !leveled do append(&line, "-O0")
 	// What the rules save. Without this it's in a folder of the user's that all games have in common
 	if !saves do append(&line, "--data-dir", join(r.out, "saved"))
-	can_run_again(source_folder(r^))
+	can_run_again(source)
+	lend_engine(r, source, line[:], .Running)
 	environment, _ := os.environ(context.allocator)
 	all := make([dynamic]string)
 	for e in environment {
@@ -45,6 +51,7 @@ run_rules :: proc(r: ^Rules, args: []string) -> (code: int, out, said: string) {
 		building = building[:at]
 		if end := strings.index_byte(said, '\n'); end >= 0 do said = said[end + 1:]
 		take_purr(r, {code = 0, err = building}, ".")
+		keep_engine(r, source, line[:], .Running)
 	} else {
 		take_purr(r, {code = state.exit_code, err = building}, ".")
 	}
@@ -54,6 +61,7 @@ run_rules :: proc(r: ^Rules, args: []string) -> (code: int, out, said: string) {
 // macOS kills a program that was opened for writing since it last ran, as if somebody had changed it. `purr run` does open
 // the one that it kept from the last run of a folder, to see whether it's still running, and runs it then. A copy in
 // its place is a new program to macOS.
+@(private = "file")
 can_run_again :: proc(folder: string) {
 	if ODIN_OS == .Darwin {
 		name := folder[strings.last_index_byte(folder, '/') + 1:]
@@ -86,5 +94,8 @@ server :: proc(r: ^Rules, args: []string) -> bool {
 		join(r.out, "server/server"),
 	)
 	append(&line, ..args)
-	return take_purr(r, run(line[:], r.out))
+	lend_engine(r, source_folder(r^), line[:], .Server)
+	take_purr(r, run(line[:], r.out)) or_return
+	keep_engine(r, source_folder(r^), line[:], .Server)
+	return true
 }

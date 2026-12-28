@@ -40,7 +40,7 @@ join :: proc(t: ^testing.T, r: ^build.Rules, name: string, args: ..string) -> (p
 }
 
 ended :: proc(t: ^testing.T, p: ^Player) {
-	state, e := os.process_wait(p.process, 90 * time.Second)
+	state, e := os.process_wait(p.process, 4 * time.Minute) // One that hangs. A busy machine takes a minute
 	if e != nil {
 		_ = os.process_kill(p.process)
 		testing.fail_now(t, fmt.aprintf("%s goes on for ever:\n%s", p.name, read(t, p.output)))

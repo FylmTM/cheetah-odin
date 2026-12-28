@@ -3,6 +3,7 @@
 package tests
 
 import "../build"
+import command_ "../command"
 import "cheetah:match"
 import "core:fmt"
 import "core:os"
@@ -63,26 +64,69 @@ places :: proc(t: ^testing.T) {
 options :: proc(t: ^testing.T) {
 	context.allocator = kept()
 	cases := []struct {
-		option: string,
-		dev:    bool,
-	}{{"", true}, {"-O0", true}, {"-O2", true}, {"--no-dev", false}, {"--release", false}, {"--distribution", false}}
-	for one in cases {
-		into := fmt.aprintf(".out/options/%s", strings.trim_left(one.option, "-") if one.option != "" else "none")
+		option:       string,
+		optimization: build.Optimization,
+		dev:          bool,
+	} {
+		{"-O0", .O0, true},
+		{"-O1", .O1, true},
+		{"-O2", .O2, true},
+		{"-O3", .O3, true},
+		{"--no-dev", .O0, false},
+		{"--release", .Release, false},
+		{"--distribution", .Distribution, false},
+	}
+	for c in cases {
+		settings, wrong := command_.build_settings({c.option})
+		testing.expect_value(t, wrong, "")
+		testing.expect_value(t, settings, build.Settings{optimization = c.optimization, dev = c.dev})
+	}
+	for dev in ([]bool{true, false}) {
+		into := "-into:.out/options/with" if dev else "-into:.out/options/without"
 		line := make([dynamic]string)
-		append(&line, "build", "sim", "-collection:game=.", fmt.aprintf("-into:%s", into))
-		if one.option != "" do append(&line, one.option)
+		append(&line, "build", "sim", "-collection:game=.", into)
+		if !dev do append(&line, "--no-dev")
 		cheetah(t, ..line[:], dir = GAMES + "/more")
 		sync.guard(&one_match)
 		m: match.Match
-		if why, ok := match.start(&m, fmt.aprintf("%s/more/%s/match", GAMES, into)); !ok do testing.fail_now(t, why)
-		testing.expectf(
-			t,
-			match.has_command(&m, "cheat") == one.dev && match.has_console(&m) == one.dev,
-			"cheetah build %s: dev is %v",
-			one.option,
-			!one.dev,
-		)
+		folder := fmt.aprintf("%s/more/%s/match", GAMES, into[len("-into:"):])
+		if why, ok := match.start(&m, folder); !ok do testing.fail_now(t, why)
+		testing.expect_value(t, match.has_command(&m, "cheat"), dev)
+		testing.expect_value(t, match.has_console(&m), dev)
 		testing.expect(t, match.has_command(&m, "say"))
 		match.stop(&m)
 	}
+}
+
+// Cheetah's engine is compiled for the first game, and the next one gets it without a compiler. What doesn't go with the
+// SDK is made anew. No other test builds at -O1, as this one spoils what's kept for it
+@(test)
+engine_kept :: proc(t: ^testing.T) {
+	context.allocator = kept()
+	if os.get_env("CHEETAH_SDK", context.allocator) != "" do return // Of that one nothing is kept
+	MADE :: "/purr/.purr/native-debug-O1/engine"
+	MARK :: "after the end of an object, where no linker looks"
+	run_in :: proc(t: ^testing.T, name: string) -> (engine: string) {
+		r, _ := rules_of(t, "", GAMES + "/small")
+		r.out = fmt.aprintf("%s/small/.out/engine/%s", GAMES, name)
+		os.remove_all(r.out)
+		fine(t, &r, build.open(&r) && build.translate(&r))
+		play(t, &r, "--frames", "2", "-O1")
+		return fmt.aprintf("%s%s", r.out, MADE)
+	}
+	is_marked :: proc(t: ^testing.T, engine: string) -> bool {
+		return strings.has_suffix(read(t, fmt.aprintf("%s/log.c.o", engine)), MARK)
+	}
+	shared := slashes(fmt.aprintf("%s/.out/sdk/engine-%s/native-debug-O1/engine", ROOT, build.SDK))
+	os.remove_all(shared)
+	first := run_in(t, "first")
+	stamp := read(t, fmt.aprintf("%s/stamp", first))
+	testing.expect_value(t, read(t, fmt.aprintf("%s/stamp", shared)), stamp)
+	write(t, fmt.aprintf("%s/log.c.o", shared), fmt.aprintf("%s%s", read(t, fmt.aprintf("%s/log.c.o", shared)), MARK))
+	testing.expect(t, is_marked(t, run_in(t, "second")), "the second game compiled an engine of its own")
+	// Of another SDK
+	write(t, fmt.aprintf("%s/stamp", shared), "of something else")
+	testing.expect(t, !is_marked(t, run_in(t, "third")), "the third game took an engine that doesn't fit")
+	testing.expect_value(t, read(t, fmt.aprintf("%s/stamp", shared)), stamp)
+	testing.expect(t, !is_marked(t, shared), "what doesn't fit is still kept")
 }
