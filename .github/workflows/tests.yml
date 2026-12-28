@@ -1,5 +1,5 @@
 # The whole suite on Windows and Linux. Not on macOS: GitHub often has no machine of those for a free account, and a push would
-# wait for one. Whoever pushes runs it there (AGENTS.md).
+# wait for one.
 name: tests
 
 on:
