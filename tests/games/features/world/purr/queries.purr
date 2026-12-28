@@ -1,0 +1,5 @@
+// Queries and filters.
+system CountAwake(query (Body body, without Sleeping) rows, mut Totals totals)
+{
+    foreach (var row in rows) totals.n += row.body.hp;
+}

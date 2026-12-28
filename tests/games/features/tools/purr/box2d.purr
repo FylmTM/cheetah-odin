@@ -1,0 +1,6 @@
+// box2d in Purr.
+event(EarlySpawned) DropBall(with Main)
+{
+    var body = Box2D.Body { position = float2(0, 5) };
+    Spawn(body, Box2D.Circle {});
+}

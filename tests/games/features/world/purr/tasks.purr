@@ -1,0 +1,17 @@
+// Tasks that wait.
+async void Arm()
+{
+    await Wait.Seconds(0.5);
+}
+
+async void ArmThenFire(mut Totals totals)
+{
+    var pending = Arm();
+    await pending;
+    totals.n += 1;
+}
+
+event(Spawned) StartFuse(with Main, mut Totals totals)
+{
+    ArmThenFire(totals);
+}

@@ -32,7 +32,7 @@ BOUND := []string {
 @(test)
 bound :: proc(t: ^testing.T) {
 	context.allocator = kept()
-	folder := fmt.aprintf("%s/packages/.build/bound", GAMES)
+	folder := fmt.aprintf("%s/packages/.out/bound", GAMES)
 	for name in BOUND {
 		r: build.Rules
 		written := fmt.aprintf("%s/%s", folder, name)
@@ -194,7 +194,7 @@ of_package :: proc(type, name: string, own: []string) -> string {
 own_package :: proc(t: ^testing.T) {
 	context.allocator = kept()
 	// Cheetah takes no space in a package's path, but one from where the rules are
-	folder := fmt.aprintf("%s/small/.build/tiny user", GAMES)
+	folder := fmt.aprintf("%s/small/.out/tiny user", GAMES)
 	os.remove_all(folder)
 	write(t, fmt.aprintf("%s/tiny/purr.packages", folder), "package Tiny\n")
 	write(

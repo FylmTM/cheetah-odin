@@ -1,0 +1,10 @@
+// Input sampling for the feature examples.
+input Steering
+{
+    float move;
+
+    Sample(Devices devices)
+    {
+        move = devices.gamepad.leftStick.x;
+    }
+}

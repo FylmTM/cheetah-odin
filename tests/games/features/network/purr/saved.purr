@@ -1,0 +1,6 @@
+// Rule-level storage in the runner.
+command() SaveScore(PlayerID sender)
+{
+    Storage.Save("score", "42".ToBytes());
+    Storage.Load("score");
+}

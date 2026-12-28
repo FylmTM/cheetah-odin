@@ -1,0 +1,9 @@
+// cornerculling in Purr.
+event(EarlySpawned) CheckWall(with Main)
+{
+    mut var world = CornerCulling.CullingWorld {};
+    var wall = CornerCulling.Occluder { bounds = CornerCulling.Bounds { center = float3(5, 0, 0), extents = float3(0.5, 5, 5) } };
+    world.Rebuild([wall]);
+    var query = CornerCulling.CullingQuery { target = CornerCulling.Bounds { center = float3(10, 0, 0) } };
+    var result = world.Query(query);
+}

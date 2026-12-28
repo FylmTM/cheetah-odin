@@ -1,0 +1,5 @@
+// Tick-start values.
+system CountBefore(query (previous Body was) rows, mut Totals totals)
+{
+    foreach (var row in rows) totals.n += row.was.hp;
+}

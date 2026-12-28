@@ -1,0 +1,6 @@
+// Populate a chunk for the players who can see it.
+component Terrain { string key; }
+event(Chunks.Loading) FillChunk(Chunks.Chunk chunk)
+{
+    Spawn(Terrain { key = Chunks.Key(chunk.at, chunk.dimension) }, Visibility { group = chunk.group });
+}

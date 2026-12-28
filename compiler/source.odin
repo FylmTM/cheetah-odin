@@ -273,10 +273,14 @@ load_package :: proc(c: ^Compiler, dir: string) -> ^Package {
 
 index_package :: proc(c: ^Compiler, pkg: ^Package) {
 	for file in pkg.files {
+		left_out := strings.has_suffix(file.path, "_test.odin") // On every system alike
 		if !pkg.api {
 			for t in file.tree.tags {
-				if words := strings.fields(strings.trim_prefix(t.text, "#"));
-				   len(words) > 1 && words[0] == "+build" && words[1] != "ignore" {
+				words := strings.fields(strings.trim_prefix(t.text, "#"))
+				if len(words) < 2 || words[0] != "+build" do continue
+				if words[1] == "ignore" {
+					left_out = true
+				} else {
 					error_at(
 						c,
 						t.pos,
@@ -286,8 +290,8 @@ index_package :: proc(c: ^Compiler, pkg: ^Package) {
 				}
 			}
 		}
-		if !file.seen && !pkg.api do continue
-		if system := system_in_name(file.path); system != "" && !pkg.api {
+		// Odin sees it on one system alone, so that it has to be refused on the others as well
+		if system := system_in_name(file.path); system != "" && !pkg.api && (file.seen || !left_out) {
 			error_at(
 				c,
 				{file = file.path, line = 1, column = 1},
@@ -298,6 +302,7 @@ index_package :: proc(c: ^Compiler, pkg: ^Package) {
 				BY_THE_BUILD,
 			)
 		}
+		if !file.seen && !pkg.api do continue
 		for d in file.tree.decls do index_decl(c, file, d)
 	}
 }

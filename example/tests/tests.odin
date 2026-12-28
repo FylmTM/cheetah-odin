@@ -387,7 +387,7 @@ checkpoint :: proc(t: ^testing.T) {
 	finish(t, &m)
 }
 
-CHECKPOINTS :: ".build/checkpoints"
+CHECKPOINTS :: ".out/checkpoints"
 
 @(test)
 from_the_console :: proc(t: ^testing.T) {

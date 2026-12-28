@@ -1,0 +1,17 @@
+// Systems, order and stages.
+enum Order
+{
+    Normal
+}
+
+[Stage(Order.Normal)]
+system Heal(mut Body body)
+{
+    body.hp += 1;
+}
+
+[After(Heal)]
+system Count(Body body, mut Totals totals)
+{
+    totals.n += body.hp;
+}

@@ -186,7 +186,7 @@ With :: struct($C: typeid) {}
 // Only entities without it.
 @(purr = "without")
 Without :: struct($C: typeid) {}
-// Only what a loaded scene of this type has, or what none has. The scene a match starts with isn't a loaded one.
+// Only what belongs to a scene of this type, or what doesn't. Main is one, too.
 @(purr = "scene")
 In :: struct($Scene: typeid) {}
 @(purr = "no scene")

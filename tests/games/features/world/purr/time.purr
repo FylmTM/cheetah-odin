@@ -1,0 +1,11 @@
+// Slow motion and fixed steps.
+system Slow(mut Time.Scale scale)
+{
+    Time.SetScale(scale, 0.5, "Slow");
+}
+
+[FixedStep]
+system FixedStep(mut Totals totals)
+{
+    totals.steps += 1;
+}

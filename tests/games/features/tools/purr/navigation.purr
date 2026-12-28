@@ -1,0 +1,7 @@
+// navigation in Purr.
+component Navigator { Navigation.NavMesh mesh; }
+system FindRoute(Navigator nav)
+{
+    mut List<float3> corners = [];
+    var status = nav.mesh.FindPath(float3(0), float3(8, 0, 8), -1, corners);
+}

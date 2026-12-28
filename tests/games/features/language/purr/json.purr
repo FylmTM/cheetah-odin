@@ -1,0 +1,21 @@
+// JSON.
+struct SaveData
+{
+    [Json("gold")] int coins;
+}
+
+int ReadCoins(string text)
+{
+    var loaded = Json.Read<SaveData>(text);
+    return (loaded ?? SaveData { }).coins;
+}
+
+string SaveCoins(int coins)
+{
+    return Json.Write(SaveData { coins = coins });
+}
+
+system Check_json()
+{
+    ReadCoins(SaveCoins(7));
+}

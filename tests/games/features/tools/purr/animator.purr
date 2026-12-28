@@ -1,0 +1,5 @@
+// animator in Purr.
+system WalkAnimation(mut Animator.Animated animated)
+{
+    Animator.SetValue(animated, 0, 1);
+}

@@ -1,0 +1,6 @@
+// Development-only commands.
+singleton CheatCoins { int value; }
+dev command() GiveCoins(mut CheatCoins coins, PlayerID sender)
+{
+    coins.value += 100;
+}

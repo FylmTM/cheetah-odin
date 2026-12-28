@@ -98,7 +98,7 @@ row_of :: proc(c: ^Compiler, t: ^Type) -> ^Row {
 			continue
 		}
 		if filter, component, ok := filter_of(f.type); ok {
-			// Cheetah 0.54.0 takes it in a query, and finds nothing for In and everything for Not_In
+			// Cheetah 0.55.0 takes it in a query, and finds nothing for In and everything for Not_In
 			if filter == .In || filter == .Not_In {
 				error_at(
 					c,

@@ -1,7 +1,7 @@
 # Guide
 
 Start with the [example](example/README.md), then build **Coins**, a small multiplayer game with a headless test.
-The rest of the guide uses excerpts from the example. See [Limits](README.md#limits) for unsupported Odin
+The rest of the guide uses excerpts from the example. See [Limits](LIMITS.md) for unsupported Odin
 features and differences between native code and a match.
 
 - **Start** [Install](#install) · [The example](#the-example) · [How it fits together](#how-it-fits-together) ·
@@ -17,42 +17,41 @@ features and differences between native code and a match.
 
 ## Install
 
-Use Windows x64 with Odin dev-2026-12 or newer on your `PATH` and Cheetah's SDK 0.54.0.
-Run `odin version` to check which compiler PowerShell finds.
+Cheetah runs on Windows x64, macOS on Apple silicon and Linux x64.
 
-If you already have this SDK, skip the download. Otherwise, run these commands in PowerShell.
+1. Install [Odin](https://odin-lang.org/docs/install/) dev-2026-12 or newer, and put it on your `PATH`.
+   Run `odin version` to check which one your terminal finds. We test with dev-2026-12a, and recommend it over the
+   first dev-2026-12, which gets some constants wrong that are computed from the fields of others.
+2. Clone this repository and open a terminal in its root folder.
+3. Put the repository on your `PATH`, so that `cheetah` works from the folder of any project. This is for the current
+   terminal:
 
-```powershell
-$zip = "$env:TEMP\purr-windows-x64.zip"
-Invoke-WebRequest https://github.com/PurrNet/Cheetah/releases/download/v0.54.0/purr-windows-x64.zip -OutFile $zip
-Expand-Archive $zip "$env:LOCALAPPDATA\PurrNet\Cheetah\purr\0.54.0-63979c6d9872"
-```
+   ```powershell
+   $env:Path = "$PWD;$env:Path"   # PowerShell
+   ```
 
-The build tool searches `$env:LOCALAPPDATA\PurrNet\Cheetah\purr` for a folder with the matching `VERSION`
-and `include\purr\embed.h`. For a custom installation, set `$env:CHEETAH_SDK` to the SDK root containing `bin\purr.exe`.
+   ```sh
+   export PATH="$PWD:$PATH"       # macOS, Linux and Git Bash
+   ```
 
-From the root of this repository, add the command to the current session's search path.
+The first `cheetah` command builds itself and downloads Cheetah's SDK, about 100 MB,
+into `.out/sdk` in this repository. It checks the download against a known SHA-256. The command builds itself again when
+its sources change, for example after a `git pull`, and downloads another SDK when this repository asks for another version.
 
-```powershell
-$env:Path = "$PWD;$env:Path"
-```
+- To remove everything that was downloaded or built, delete the `.out` folder.
+- To use an SDK that you have already, set `CHEETAH_SDK` to its folder, the one with `bin` and `include` in it.
+- The download needs `curl`, which Windows, macOS and most Linux distributions include.
+- On Linux, raylib's window needs the X11 and OpenGL development packages. On Ubuntu:
+  `libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl-dev`.
 
-Repeat this step in each terminal, or add the repository to your Windows `PATH`. From the repository root
-you can also use `.\cheetah.cmd` in place of `cheetah`. The script builds `.build\cheetah.exe` on first use.
-The command rebuilds itself when its sources change, for example after you update this repository.
-
-Git Bash works too. There, `cheetah` is a shell script with the same arguments.
-
-```bash
-export PATH="$PWD:$PATH"
-cheetah build example/rules
-```
+Use the PowerShell `PATH` command in PowerShell and the `export` command in bash or zsh.
+On Windows, built executables have an `.exe` suffix.
 
 ## The example
 
-```powershell
+```sh
 cheetah build example/rules
-cheetah odin run example -out:.build/example.exe
+cheetah odin run example
 ```
 
 Move with WASD. Press F1 for controls. In `example/rules/game.odin`, change `SPEED :: 6` and save.
@@ -70,12 +69,12 @@ That's **prediction**. If the server's result differs, Cheetah restores an earli
 again with the correction. That's **rollback**. Keep drawing, sound and other side effects in your program.
 
 `cheetah build` compiles the rules into a match library. Your program and tests import the rules as ordinary Odin
-to share types, constants and helpers. The default output directory is `.build` under the current directory.
+to share types, constants and helpers. Everything that's built goes to `.out` under the current directory.
 See [Design](DESIGN.md) for the compilation and reload process.
 
 ## A game of your own
 
-Create a project folder anywhere. Run the commands below from that folder.
+Create a project folder called `coins` anywhere. Run the commands below from that folder.
 Create `rules/rules.odin` with the following code. Each player moves with WASD and collects nearby coins.
 
 ```odin rules/rules.odin
@@ -231,21 +230,24 @@ coins_are_collected :: proc(t: ^testing.T) {
 
 Build the rules first. Then run the test and launch the game.
 
-```powershell
-cheetah build rules
-cheetah odin test tests -out:.build/tests.exe
-cheetah odin run . -out:.build/coins.exe
+```sh
+cheetah build
+cheetah odin test tests
+cheetah odin run .
 ```
 
-`cheetah odin` adds the compiler and linker flags for Cheetah. With `cheetah odin run`, pass program arguments
-after `--`. Rebuild the rules after editing them. Rebuild the program too if the types it reads have changed.
+`cheetah build` takes the folder `rules` if you don't name another. `cheetah odin` is Odin itself, with the flags that a
+program with a match in it needs. The program goes to `.out/bin`, under the name of its folder, here `coins`. Rebuild the rules after
+editing them. Rebuild the program too if the types it reads have changed.
 
-For two players on this computer, close the first game and run one command per terminal.
+For two players on this computer, close the game and start the built program in two terminals.
 
-```powershell
-.build\coins.exe --host 7777
-.build\coins.exe --connect 127.0.0.1:7777
+```sh
+.out/bin/coins --host 7777
+.out/bin/coins --connect 127.0.0.1:7777
 ```
+
+With `cheetah odin run`, what comes after `--` goes to the program: `cheetah odin run . -- --host 7777`.
 
 ## State and entities
 
@@ -316,7 +318,7 @@ walk :: proc(player: ^Player, body: ^box2d.Body, controls: Controls, look: Look)
 | `time: sim.Time` | `tick` and `tick_rate`, unscaled `dt` and `t`, and scaled `delta` and `now` |
 | `world: sim.World`, `world: ^sim.World` | Any entity's components, to read or to change |
 | `before: sim.Previous(C)` (row field only) | `C` at the start of the tick. For a specific entity use `sim.get_previous(world, entity, C)` |
-| `_: sim.In(Cave)`, `_: sim.Not_In(Cave)` | Only what belongs to a loaded scene `Cave`, or doesn't. `Main` isn't a loaded scene |
+| `_: sim.In(Cave)`, `_: sim.Not_In(Cave)` | Only what belongs to the scene `Cave`, or doesn't. For systems, not for rows |
 | `screen: sim.View_Time` | The time the player saw, for [lag compensation](example/rules/range.odin). Set `max_rewind` in the settings |
 | `speed: ^sim.Time_Scale` | The speed of the match, for `sim.set_time_scale` |
 
@@ -460,7 +462,7 @@ light_show :: proc(lights: ^Lights, rounds: i32) {
 - `sim.start(light_show, lights, 3)` returns a `sim.Task` handle. Use `sim.is_running(task)` to check its status
   or `sim.cancel(&task)` to stop it.
 - `sim.await(task)` suspends the calling task until the other finishes. Read the
-  [cancellation and lifetime rules](README.md#tasks-and-scenes) before waiting.
+  [cancellation and lifetime rules](LIMITS.md#tasks-and-scenes) before waiting.
 - After a wait, components and singletons reflect the current tick. Copy any values you need into locals first.
 
 ## Scenes
@@ -516,7 +518,7 @@ Coal_Cart :: struct {
 - Use `sim.char_count`, `sim.char_at` and `sim.substring` to work in Unicode code points.
   [text.odin](packages/sim/text.odin) also defines `sim.format`, `sim.split` and numeric parsers.
 - `sim.write_json(value)` serializes plain structs, lists, sets and maps. `sim.read_json(text, Type)` returns
-  a `Maybe(Type)`. See [type restrictions](README.md#lists-maps-and-values).
+  a `Maybe(Type)`. See [type restrictions](LIMITS.md#choosing-a-json-shape).
 - Store `random: sim.Random` in a singleton and draw values with `sim.next_float(&game.random, -1, 1)`.
 
 ## Secrets, packages and the end
@@ -529,7 +531,7 @@ Coal_Cart :: struct {
   The command reports how many functions it skipped.
 - **Results.** `sim.finish_match()` ends the match. Your program can still read singleton fields tagged
   `purr:"result"` when `match.status(&m).state` is `.None`.
-- **Saving.** Check the [embedded match limits](README.md#matches-in-your-program) before using `sim.save` or `sim.load`.
+- **Saving.** Check the [embedded match limits](LIMITS.md#saving-files-from-embedded-rules) before using `sim.save` or `sim.load`.
 
 ## Your program
 
@@ -537,7 +539,7 @@ Your program owns the window, rendering and audio. Run one match per process at 
 
 | Call | When to use it |
 |---|---|
-| `match.start(&m, folder, args)` | Load the rules and start a match. `match.FOLDER` defaults to `.build/match` relative to the working directory. Check the returned error message and success flag |
+| `match.start(&m, folder, args)` | Load the rules and start a match. `match.FOLDER` defaults to `.out/match` relative to the working directory. Check the returned error message and success flag |
 | `match.frame(&m, seconds, &input, size)` | Once per frame, pass elapsed seconds, device state and window size. Cheetah advances the simulation |
 | `match.stop(&m)` | Release the match before starting another or exiting |
 
@@ -571,10 +573,11 @@ After each frame, read the match using the types from your rules.
 ## Tests
 
 Test pure helpers directly or run a headless match as in [Coins](#a-game-of-your-own).
-Build the example rules first with `cheetah build example/rules`. Run match tests serially.
+Build the example rules first with `cheetah build example/rules`. A program has one match at a time, so
+`cheetah odin test` runs one test after another. For tests without a match, `-define:ODIN_TEST_THREADS=0` uses every core.
 
-```powershell
-cheetah odin test example/tests -out:.build/example-tests.exe -define:ODIN_TEST_THREADS=1
+```sh
+cheetah odin test example/tests
 ```
 
 - `match.run_ticks(&m, 60, &input)` advances a local match with the same input without pacing it in real time.
@@ -600,12 +603,12 @@ to inspect it. `match.continue_from_here` discards later ticks. Use `match.save_
 to save and play a recording. See [tools.odin](example/tools.odin).
 
 **Headless runner.** These commands simulate a poor connection, replay the host's recording to check each tick,
-then profile the rules. Runner recordings and [embedded recordings](README.md#multiplayer-and-recordings)
+then profile the rules. Runner recordings and [embedded recordings](LIMITS.md#replaying-with-the-wrong-format-or-changed-rules)
 use different replay commands.
 
-```powershell
-cheetah run example/rules --players 2 --latency 100 --loss 5 --frames 3600 --record-match .build/two.rec
-cheetah run example/rules --replay-match .build/two-1.rec
+```sh
+cheetah run example/rules --players 2 --latency 100 --loss 5 --frames 3600 --record-match .out/two.rec
+cheetah run example/rules --replay-match .out/two-1.rec
 cheetah profile example/rules
 ```
 
@@ -626,14 +629,15 @@ Check `match.status(&m)` for connection state.
 
 **Local play.** Both examples call `match.only_this_machine()` before starting when `match.stays_here(args)`
 returns true. That includes `--host`, so by default only local players can join. To host over a network,
-omit that call on the host or set `$env:PURR_HIDDEN = "0"` before launching. Windows may ask for firewall access.
+omit that call on the host or set the environment variable `PURR_HIDDEN` to `0` before launching. Your system may ask for
+firewall access.
 
 **Dedicated server.** A server can run multiple matches without a local player. The following commands build
 and start a server that accepts anonymous players.
 
-```powershell
+```sh
 cheetah server example/rules
-.build\server\server.exe --anonymous --udp-only --port 7777
+.out/server/server --anonymous --udp-only --port 7777
 ```
 
 Use `--connect <address>:7777/0` to create a match. On the first client, assign
@@ -645,9 +649,11 @@ match number for other players.
 From the Coins project root, choose a fresh output folder to avoid shipping older development DLLs.
 
 ```powershell
-cheetah build rules --distribution -into:.build/ship
-cheetah odin build . -into:.build/ship -out:.build/ship/coins.exe -define:CHEETAH_MATCH=match -o:speed -subsystem:windows
+cheetah build --distribution -into:.out/ship
+cheetah odin build . -into:.out/ship -out:.out/ship/coins.exe -define:CHEETAH_MATCH=match -o:speed -subsystem:windows
 ```
+
+On macOS and Linux, leave out `.exe` and `-subsystem:windows`. Build on the system that you ship for.
 
 `--distribution` optimizes the rules, omits `dev` declarations and strips local build paths from the rules.
 Distribute `coins.exe` and the entire `match` subfolder together. The define changes `match.FOLDER` to `match`.
@@ -670,10 +676,10 @@ import "core:os"
 main :: proc() {
 	r := build.Rules {
 		folder = "rules",
-		out    = ".build",
+		out    = ".out",
 	}
 	ok := build.open(&r) && build.translate(&r)
-	if ok do ok = build.check_native(&r, "tests") && build.compile(&r, {dev = true}, ".build/match")
+	if ok do ok = build.check_native(&r, "tests") && build.compile(&r, {dev = true}, ".out/match")
 	if ok do ok = build.native_objects(&r)
 	for m in r.messages do fmt.eprintln(build.message_text(m))
 	if !ok do os.exit(1)
@@ -683,7 +689,7 @@ main :: proc() {
 
 | Step | Purpose |
 |---|---|
-| `open` | Finds Odin, Cheetah's SDK and this repository. Call it first |
+| `open` | Finds Odin and this repository, and downloads Cheetah's SDK if it isn't there. Call it first |
 | `translate` | Generate Purr and `gen:commands`. Watch `r.packages` and `r.loads` for source and asset changes |
 | `check` | Check the generated Purr without compiling a library |
 | `check_native` | Check native code for unsupported match access |
@@ -693,28 +699,37 @@ main :: proc() {
 | `native_objects`, `odin_flags`, `program_flags` | What Odin needs to build a program that runs a match |
 | `run_rules`, `server`, `bind` | Run rules, build a server or generate package bindings |
 
-Run `cheetah odin run tool -debug` from the project root. See [build limits](README.md#building)
+Run `cheetah odin run tool -debug` from the project root. See [build limits](LIMITS.md#building-and-shipping)
 for compiler flags.
 
 ## The `cheetah` command
 
-`cheetah help` lists the options.
+`cheetah help` lists the options. Where a command takes `<rules>`, it uses the folder `rules` if you leave it out.
 
 | Command | What it does |
 |---|---|
-| `check <rules> [<package>...]` | Checks rules and optionally their use in native packages |
-| `build <rules>` | Builds a match library. `--no-dev` removes development code, `--release` also optimizes, and `--distribution` also strips local paths |
-| `odin <arguments>` | Runs Odin with Cheetah's compiler and linker flags |
-| `run <rules>` | Runs the rules alone, with simulated players and connections |
-| `profile <rules>` | Measures the time each system takes |
-| `server <rules>` | Builds a dedicated server |
-| `schedule <rules>` | Shows what runs together, and why other systems wait |
+| `build [<rules>]` | Builds a match library. `--no-dev` removes development code, `--release` also optimizes, and `--distribution` also strips local paths |
+| `odin run\|build\|test <package>` | Runs Odin with the flags that a program with a match needs |
+| `check [<rules>] [<package>...]` | Checks rules and optionally their use in native packages |
+| `run [<rules>]` | Runs the rules alone, with simulated players and connections |
+| `profile [<rules>]` | Measures the time each system takes |
+| `schedule [<rules>]` | Shows what runs together, and why other systems wait |
+| `server [<rules>]` | Builds a dedicated server |
 | `replay <file>...` | Verifies embedded recordings tick by tick and compares multiple recordings |
 | `bind <package> [<folder>]` | Generates Odin bindings. The output folder is required for custom packages |
 
-`-collection:name=folder` adds an import collection. `-into:folder` changes the default build directory.
-Use the same `-into` for the rules and program. Set `-out:` and `-define:CHEETAH_MATCH=` separately
-for the executable and its runtime library path.
+**`cheetah odin`** passes everything on to Odin, and fills in what you leave out:
+
+| Option | Without it |
+|---|---|
+| `-out:<file>` | The program goes to `.out/bin`, under the name of its folder: `example`, or `example-tests` for `example/tests` |
+| `-define:CHEETAH_MATCH=<folder>` | The program loads its match from the folder that `cheetah build` writes with the same `-into` |
+| `-define:ODIN_TEST_THREADS=<n>` | `test` runs one test after another. `0` uses every core |
+
+Unlike plain `odin run`, `cheetah odin run` keeps the program, so you can start it again.
+
+**Everywhere:** `-collection:name=folder` adds an import collection. `-into:folder` puts everything that's made in another
+folder than `.out`. Use the same `-into` for the rules and the program.
 
 ## Editor setup
 
@@ -723,5 +738,5 @@ Run `cheetah build example/rules` to generate `gen:commands`. The repository inc
 [ols.json](ols.json) for the language server and [odinfmt.json](odinfmt.json) for formatting.
 
 For your own project, copy `ols.json` and update both collections. Point `cheetah` at this repository's
-`packages/` folder and `gen` at your project's `.build/gen`. Replace the example and test paths in
+`packages/` folder and `gen` at your project's `.out/gen`. Replace the example and test paths in
 `profiles[].checker_path` with the packages in your project.

@@ -1,0 +1,71 @@
+# The whole suite on each system that a match runs on.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ODIN_RELEASE: dev-2026-12a # Its files are named after it, with a word more: see the step Odin
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, odin: windows-amd64 }
+          - { os: macos-15, odin: macos-arm64 }
+          - { os: ubuntu-24.04, odin: linux-amd64 }
+    name: ${{ matrix.odin }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Odin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/odin" && cd "$RUNNER_TEMP/odin"
+          gh release download "$ODIN_RELEASE" --repo odin-lang/Odin --pattern "odin-${{ matrix.odin }}-$ODIN_RELEASE*"
+          case ${{ matrix.odin }} in
+          windows-*) 7z x ./*.zip > /dev/null ;;
+          *) tar -xf ./*.tar.gz ;;
+          esac
+          folder=$(dirname "$(find . -maxdepth 3 -type f \( -name odin -o -name odin.exe \) | head -n 1)")
+          folder=$(cd "$folder" && pwd)
+          if [ "$RUNNER_OS" = Windows ]; then folder=$(cygpath -w "$folder"); fi
+          echo "$folder" >> "$GITHUB_PATH"
+
+      # What raylib opens a window with, and a screen that isn't there
+      - name: Libraries for a window
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libgl-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev
+
+      - name: Cheetah's SDK from the last run
+        uses: actions/cache@v4
+        with:
+          path: .out/sdk
+          key: sdk-${{ matrix.odin }}-${{ hashFiles('build/sdk.odin', 'build/tools.odin') }}
+
+      - name: Tests
+        run: |
+          odin version
+          screen=
+          if [ "$RUNNER_OS" = Linux ]; then screen="xvfb-run -a"; fi
+          $screen ./cheetah odin test tests -debug -define:ODIN_TEST_THREADS=0

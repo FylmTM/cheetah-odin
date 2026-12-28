@@ -1,0 +1,12 @@
+// Sets.
+bool OpenChest(mut Set<int> opened, int id)
+{
+    if (opened.Has(id)) return false;
+    return opened.Add(id);
+}
+
+system Check_sets()
+{
+    mut Set<int> opened = default;
+    OpenChest(opened, 7);
+}

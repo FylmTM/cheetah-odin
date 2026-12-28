@@ -1,0 +1,13 @@
+// Text.
+string ScoreLabel(string line)
+{
+    var parts = line.Split(":");
+    if (parts.count != 2) return "invalid";
+    int score = int.TryParse(parts[1], out int parsed) ? parsed : 0;
+    return $"{parts[0]}: {score}";
+}
+
+system Check_text()
+{
+    ScoreLabel("Ada:12");
+}

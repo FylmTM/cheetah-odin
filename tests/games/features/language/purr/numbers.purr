@@ -1,0 +1,11 @@
+// Numbers.
+double AmmoScore(byte ammo, long score, float speed)
+{
+    long bonus = long(ammo) * 100;
+    return double(score + bonus) * double(speed);
+}
+
+system Check_numbers()
+{
+    AmmoScore(12, 1000, 2.5);
+}

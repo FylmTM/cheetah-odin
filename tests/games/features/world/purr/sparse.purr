@@ -1,0 +1,10 @@
+// Sparse components.
+[Sparse] component Burning
+{
+    int ticks;
+}
+
+system Burn(mut Body body, Burning burning)
+{
+    if (burning.ticks > 0) body.hp -= 1;
+}

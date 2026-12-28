@@ -1,0 +1,6 @@
+// Hiding a private entity from other players.
+event(PlayerJoined joined) PrivatePawn()
+{
+    var group = Visibility.CreateGroup(Audience.Only(joined.player));
+    Spawn(Pawn {}, Owner { player = joined.player }, Visibility { group = group });
+}

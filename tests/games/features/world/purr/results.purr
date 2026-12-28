@@ -1,0 +1,11 @@
+// Task results.
+async int CountLater()
+{
+    await Wait.Seconds(0.5);
+    return 7;
+}
+
+async event(Spawned) StartCount(with Main, mut Totals totals)
+{
+    totals.result = await CountLater();
+}

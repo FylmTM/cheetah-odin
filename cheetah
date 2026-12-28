@@ -1,13 +1,30 @@
 #!/bin/sh
-# The `cheetah` command for bash and other shells. cheetah.cmd beside it is the same for PowerShell and cmd.exe.
+# The `cheetah` command for macOS, Linux and Git Bash. cheetah.cmd beside it is the same for PowerShell and cmd.exe.
 #
-# It runs .build/cheetah.exe, and builds that from its sources the first time. From then on the program itself notices
-# when its sources have changed, and builds itself again (command/update.odin).
+# It runs .out/cheetah, and builds that from its sources the first time. From then on the program itself notices when
+# its sources have changed, and builds itself again (command/update.odin).
 
-# The folder of this file, so that it can be called from anywhere
-root=$(cd "$(dirname "$0")" && pwd) || exit 1
-program=$root/.build/cheetah.exe
+# The folder of this file, so that it can be called from anywhere, also by a link to it
+file=$0
+while [ -L "$file" ]; do
+	to=$(readlink "$file")
+	case $to in
+	/*) file=$to ;;
+	*) file=$(dirname "$file")/$to ;;
+	esac
+done
+root=$(cd "$(dirname "$file")" && pwd -P) || exit 1
 needed=dev-2026-12
+case $(uname -s) in
+MINGW* | MSYS* | CYGWIN*)
+	program=$root/.out/cheetah.exe
+	resource=-resource:packages/native/utf8.rc
+	;;
+*)
+	program=$root/.out/cheetah
+	resource=
+	;;
+esac
 
 if [ ! -f "$program" ]; then
 	# Another Odin would stop with pages of errors. `odin version` prints: odin version dev-2026-12:0cb00f8
@@ -23,14 +40,14 @@ if [ ! -f "$program" ]; then
 		exit 1
 	fi
 
-	mkdir -p "$root/.build"
+	mkdir -p "$root/.out"
 	(
 		cd "$root" && odin build command \
-			-out:.build/cheetah.exe \
+			-out:".out/${program##*/}" \
 			-o:none \
 			-collection:cheetah=packages \
 			-ignore-unknown-attributes \
-			-resource:packages/native/utf8.rc
+			$resource
 	) || exit
 fi
 

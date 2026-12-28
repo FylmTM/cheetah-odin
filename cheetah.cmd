@@ -1,13 +1,13 @@
 @echo off
 rem The `cheetah` command for PowerShell and cmd.exe. The file `cheetah` beside this one is the same for bash.
 rem
-rem It runs .build\cheetah.exe, and builds that from its sources the first time. From then on the program itself
+rem It runs .out\cheetah.exe, and builds that from its sources the first time. From then on the program itself
 rem notices when its sources have changed, and builds itself again (command\update.odin).
 rem
 rem %~dp0 is the folder of this file, with a backslash at its end. So it can be called from anywhere.
 setlocal
 set "root=%~dp0"
-set "program=%root%.build\cheetah.exe"
+set "program=%root%.out\cheetah.exe"
 set "needed=dev-2026-12"
 
 if exist "%program%" goto run
@@ -26,11 +26,11 @@ if "%found:~0,11%" LSS "%needed%" (
 	exit /b 1
 )
 
-if not exist "%root%.build" mkdir "%root%.build"
+if not exist "%root%.out" mkdir "%root%.out"
 rem Odin takes these paths from the current folder
 pushd "%root%"
 odin build command ^
-	-out:.build/cheetah.exe ^
+	-out:.out/cheetah.exe ^
 	-o:none ^
 	-collection:cheetah=packages ^
 	-ignore-unknown-attributes ^

@@ -1,0 +1,9 @@
+// Indexed queries.
+system Nearby(Body body, query (Body body) rows, mut Totals totals)
+{
+    indexed foreach (var row in rows)
+    {
+        if (Math.Distance(row.body.at, body.at) > 1) continue;
+        totals.n += 1;
+    }
+}

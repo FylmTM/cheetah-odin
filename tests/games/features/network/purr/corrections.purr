@@ -1,0 +1,6 @@
+// Teleporting an entity.
+command() Teleport(mut Pawn pawn, with ownership)
+{
+    pawn.position = float3(10, 0, 0);
+    this.Snap();
+}

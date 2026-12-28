@@ -1,0 +1,11 @@
+// Independent command channels.
+enum Lanes { Game, Chat }
+[Channel(Lanes.Chat)]
+command(string text) Say(mut Racer racer, with ownership)
+{
+    racer.name = text;
+}
+
+[Unordered] command() Wave(mut Racer racer, with ownership) { racer.taken = true; }
+
+[Secret] command(string text) Whisper(mut Racer racer, with ownership) { racer.name = text; }

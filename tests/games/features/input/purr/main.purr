@@ -1,0 +1,7 @@
+// The match that the features' code is in
+scene Main { }
+
+event(EarlySpawned) Begin(with Main)
+{
+    Spawn(Racer { });
+}

@@ -1,0 +1,10 @@
+// Predicting input for the feature examples.
+input FadingSteering
+{
+    float move;
+
+    Extrapolate()
+    {
+        move *= 0.7;
+    }
+}

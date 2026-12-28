@@ -2,12 +2,12 @@
 // and cheetah:match knows nothing of raylib. From the repository's root:
 //
 //	cheetah build example/rules
-//	cheetah odin run example -out:.build/example.exe
+//	cheetah odin run example
 //
 // Build the rules again while it runs, and the match goes on with the new ones. What's after `--` is the match's own:
 // `-- --host 7777` takes other players from this machine, `-- --connect 127.0.0.1:7777` joins, and
 // `-- --latency 100 --loss 5` simulates a bad connection. This program's own are `--name Ada`, `--whole`,
-// `--play .build/example.rec`, `--frames 600`, `--hidden` and `--picture last.png`.
+// `--play .out/example.rec`, `--frames 600`, `--hidden` and `--picture last.png`.
 package example
 
 import "cheetah:box2d"

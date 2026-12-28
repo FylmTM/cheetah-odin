@@ -1,0 +1,10 @@
+// Parallel loops.
+singleton Heat
+{
+    List<int> cells;
+}
+
+system Cool(mut Heat heat)
+{
+    parallel (var i in heat.cells) heat.cells[i] /= 2;
+}

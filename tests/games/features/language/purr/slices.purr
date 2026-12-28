@@ -1,0 +1,17 @@
+// Slices.
+int TotalAmmo(int[3] ammo)
+{
+    mut int total = 0;
+    foreach (var n in ammo) total += n;
+    return total;
+}
+
+int StartingAmmo()
+{
+    return TotalAmmo([4, 8, 12]);
+}
+
+system Check_slices()
+{
+    StartingAmmo();
+}

@@ -1,0 +1,5 @@
+// Match settings used in the documentation.
+settings
+{
+    prediction = Prediction.Delay;
+}

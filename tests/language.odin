@@ -111,7 +111,7 @@ refused :: proc(t: ^testing.T) {
 	for game in ([]string{"refused", "refused_commands", "rejected", "rejected_order"}) {
 		r := build.Rules {
 			folder = fmt.aprintf("%s/%s/sim", GAMES, game),
-			out    = fmt.aprintf("%s/%s/.build", GAMES, game),
+			out    = fmt.aprintf("%s/%s/.out", GAMES, game),
 		}
 		r.collections["game"] = fmt.aprintf("%s/%s", GAMES, game)
 		fine(t, &r, build.open(&r))

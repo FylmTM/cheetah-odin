@@ -1,0 +1,10 @@
+// sRGB and linear light.
+float BlendLight(float a, float b)
+{
+    return Math.ToDisplay((Math.ToLinear(a) + Math.ToLinear(b)) * 0.5);
+}
+
+system Light()
+{
+    _ = BlendLight(0.2, 0.8);
+}

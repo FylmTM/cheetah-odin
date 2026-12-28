@@ -1,0 +1,8 @@
+// Looking up physics at the time the player saw.
+command() Aim(PlayerID sender, ViewTime time, Box2D.Physics physics)
+{
+    if (physics.Rewind(time, out var past))
+    {
+        var hit = past.Raycast(float2(0, 0), float2(10, 0), out var contact);
+    }
+}

@@ -1,0 +1,7 @@
+// Transforms and children.
+event(Spawned) MakeChild(with Main)
+{
+    var parent = Spawn(Transform { });
+    var child = Spawn(Transform { });
+    child.SetParent(parent, false);
+}

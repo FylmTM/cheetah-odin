@@ -1,10 +1,10 @@
 // Builds the rules of a Cheetah match that are written in Odin. The `cheetah` command is one user of this package, and
 // a game's own build tool can be another:
 //
-//	r := build.Rules{folder = "game/simulation", out = ".build"}
+//	r := build.Rules{folder = "game/simulation", out = ".out"}
 //	r.collections["game"] = "game"
 //	ok := build.open(&r) && build.translate(&r)
-//	if ok do ok = build.compile(&r, {dev = true}, ".build/match")
+//	if ok do ok = build.compile(&r, {dev = true}, ".out/match")
 //	for m in r.messages do fmt.eprintln(build.message_text(m))
 //
 // Nothing is printed here, and nothing is kept outside of `Rules`. Steps that run at the same time each take a copy of
@@ -17,7 +17,7 @@ import "core:os"
 
 Rules :: struct {
 	folder:      string, // The package with the rules
-	out:         string, // What's made goes here: .build if it's empty
+	out:         string, // What's made goes here: .out if it's empty
 	collections: map[string]string, // Odin's collections and their folders, beside `cheetah` and `gen`
 
 	using tools: Tools, // What's empty is looked for by `open`
@@ -30,7 +30,7 @@ Rules :: struct {
 // Finds what the other steps need, and makes the paths absolute
 open :: proc(r: ^Rules) -> bool {
 	find_tools(r) or_return
-	r.out = absolute(r.out if r.out != "" else ".build")
+	r.out = absolute(r.out if r.out != "" else OUT)
 	for _, &path in r.collections do path = absolute(path)
 	if r.folder != "" {
 		r.folder = absolute(r.folder)

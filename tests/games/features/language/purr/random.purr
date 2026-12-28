@@ -1,0 +1,11 @@
+// Random numbers.
+int RollLoot(int seed)
+{
+    mut var random = Random(seed);
+    return random.NextInt(1, 7);
+}
+
+system Check_random()
+{
+    RollLoot(17);
+}

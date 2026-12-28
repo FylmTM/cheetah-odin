@@ -1,0 +1,10 @@
+// Session requests from local presentation code.
+void ConnectToHost()
+{
+    Session.Connect("127.0.0.1", 7777);
+}
+
+void JoinRoom(string code)
+{
+    Session.Join(code);
+}

@@ -1,0 +1,8 @@
+// A value exposed to Purr's tweak files.
+tweak float RunSpeed = 5;
+
+component Runner { float distance; }
+system Run(mut Runner runner, Time time)
+{
+    runner.distance += RunSpeed * time.delta;
+}

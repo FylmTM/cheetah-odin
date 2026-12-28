@@ -1,7 +1,10 @@
 // Builds the translated rules with Cheetah's own compiler, as the library that `match.start` loads.
 package build
 
+import "cheetah:match"
+import "core:fmt"
 import "core:os"
+import "core:strings"
 
 Optimization :: enum {
 	O0, // Builds in the least time
@@ -56,7 +59,28 @@ compile :: proc(r: ^Rules, settings: Settings, to := "") -> bool {
 	append(&line, r.purr, "unity", source, "-o", work, FLAGS[settings.optimization])
 	if settings.dev do append(&line, "--dev")
 	take_purr(r, run(line[:], r.out)) or_return
+	if ODIN_OS == .Darwin {
+		if settings.optimization == .Distribution do name_without_folder(r, work) or_return
+	}
 	if to == "" do return true
 	files := files_to_place(r, work, to) or_return
 	return place(r, files)
+}
+
+// On macOS a library has its own path in it, as it was when it was linked. Nothing looks for it by that, and others
+// needn't see this machine's folders
+@(private = "file")
+name_without_folder :: proc(r: ^Rules, work: string) -> bool {
+	for name in ([]string{match.EMBED, fmt.aprintf("game-%d%s", newest_number(work, "game-", LIBRARY), LIBRARY)}) {
+		library := join(work, name)
+		// "<library>:", and its own name on the next line
+		said := run({"otool", "-D", library})
+		if said.code == 0 && !strings.contains(said.out[strings.index_byte(said.out, '\n') + 1:], "/") do continue
+		if ran := run({"install_name_tool", "-id", name, library}); ran.code != 0 {
+			complain(r, "the folder in %s can't be taken out", library)
+			note(r, "%s", ran.err)
+			return false
+		}
+	}
+	return true
 }

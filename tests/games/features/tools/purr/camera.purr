@@ -1,0 +1,6 @@
+// Cheetah's built-in camera stream.
+singleton CameraView { float3 position; }
+system ReadCamera(mut CameraView camera)
+{
+    camera.position = PurrPlayerCamera.Of(PlayerID(0)).position;
+}

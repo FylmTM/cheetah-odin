@@ -1,0 +1,10 @@
+// Noise.
+float TerrainHeight(float2 at, int seed)
+{
+    return Math.Perlin(at * 0.1, seed) * 20;
+}
+
+system Check_noise()
+{
+    TerrainHeight(float2(2, 3), 17);
+}

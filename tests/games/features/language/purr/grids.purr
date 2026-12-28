@@ -1,0 +1,12 @@
+// Grids.
+Grid2<int> MakeTiles()
+{
+    mut Grid2<int> tiles = Grid2(8, 8);
+    tiles[int2(2, 3)] = 7;
+    return tiles;
+}
+
+system Check_grids()
+{
+    MakeTiles();
+}

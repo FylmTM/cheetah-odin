@@ -1,0 +1,16 @@
+// Commands, as FEATURES.md shows them
+component Racer { string name; bool taken; }
+
+// Only the player who owns this racer may rename it
+command(string name) Rename(mut Racer racer, with ownership)
+{
+    if (name.length >= 1 && name.length <= 16) racer.name = name;
+}
+
+// Any player may take a racer that nobody has
+command() Claim(mut Racer racer, PlayerID sender)
+{
+    if (racer.taken) return;
+    racer.taken = true;
+    this.Add(Owner { player = sender });
+}

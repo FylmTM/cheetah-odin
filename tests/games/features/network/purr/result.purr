@@ -1,0 +1,8 @@
+// Publishing the result before ending the match.
+struct RaceResult { PlayerID winner; }
+singleton Race { [MatchResult] RaceResult result; }
+command() Finish(mut Race race, PlayerID sender)
+{
+    race.result.winner = sender;
+    Scene.Finish();
+}

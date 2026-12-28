@@ -1,0 +1,8 @@
+// Any entity’s components and handles.
+system HealTarget(mut World world, Totals totals)
+{
+    world.Edit<Body>(totals.target, body)
+    {
+        body.hp += 1;
+    }
+}

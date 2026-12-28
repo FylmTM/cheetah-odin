@@ -1,0 +1,12 @@
+// Bounds on incoming command data.
+struct Purchase { [Min(0), Max(10)] int count; }
+
+command(Purchase order) Buy(mut Racer racer, with ownership)
+{
+    racer.name = $"Bought {order.count}";
+}
+
+command([Clamp(0, 10)] int count) BuyCount(mut Racer racer, with ownership)
+{
+    racer.name = $"Bought {count}";
+}

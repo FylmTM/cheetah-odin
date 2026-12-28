@@ -5,6 +5,7 @@ import "cheetah:match"
 import "cheetah:sim"
 import "core:slice"
 import "core:testing"
+import "core:time"
 import game "game:sim"
 import "gen:commands"
 
@@ -333,7 +334,13 @@ one_input_while_preparing :: proc(t: ^testing.T) {
 		}
 		from := m.packet.tick
 		match.set_input(&m, game.Feet{left = true, speed = 1})
+		began := time.tick_now()
 		match.run_ticks(&m, 1)
+		// What `match.wait_for_tick` gives at most: the tick itself, one for each of 4 changes that it sees, and one after
+		// each of its waits, which a slow or busy machine has more of
+		waited := time.tick_since(began)
+		most: i32 = 1 + 4
+		for wait := 250 * time.Millisecond; wait < waited; wait *= 4 do most += 1
 		testing.expect_value(t, m.packet.tick, from + 1)
 		if stepping do testing.expect(t, match.pause(&m, false))
 		for _ in 0 ..< 90 {
@@ -341,7 +348,7 @@ one_input_while_preparing :: proc(t: ^testing.T) {
 			match.run_ticks(&m, 1)
 		}
 		steps := match.rows(&m, game.Climber)[0].steps
-		testing.expectf(t, steps >= 1 && steps <= 4, "%d steps, stepping: %v", steps, stepping)
+		testing.expectf(t, steps >= 1 && steps <= most, "%d steps in %v, stepping: %v", steps, waited, stepping)
 	}
 }
 

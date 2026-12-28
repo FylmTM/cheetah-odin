@@ -1,0 +1,11 @@
+// Prefabs.
+prefab Guard
+{
+    Body { hp = 20 };
+}
+
+event(Spawned) SpawnGuard(with Main)
+{
+    Prefab<Body> chosen = Guard;
+    Spawn(chosen);
+}

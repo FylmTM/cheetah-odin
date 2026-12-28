@@ -13,6 +13,10 @@ import "core:slice"
 import "core:strconv"
 import "core:strings"
 
+// What this system calls a library, and the one of Cheetah's that runs a match
+LIBRARY :: "." + dynlib.LIBRARY_FILE_EXTENSION
+EMBED :: ("purr_embed" when ODIN_OS == .Windows else "libpurr_embed") + LIBRARY
+
 // For this program and what it starts, before a match does: whoever hosts one takes players from this machine alone,
 // and no relay is asked for a room but one that PURR_RELAY names. What tests want, and programs that meet here anyway.
 // PURR_HIDDEN=0 in the environment is the other way, unless `whatever`.
@@ -45,7 +49,7 @@ stays_here :: proc(args: []string) -> bool {
 	return true
 }
 
-// `folder` is what `cheetah build` wrote, `.build/match` in the game's folder. `args` are Cheetah's own: --host,
+// `folder` is what `cheetah build` wrote, `.out/match` in the game's folder. `args` are Cheetah's own: --host,
 // --connect <address:port>, --join <room>, --seed <number>, --latency <ms>, --jitter <ms>, --loss <percent>. The
 // machine of the player who opens a match runs it, unless they say --hosting consensus, which needs a project of
 // PurrNet's.
@@ -96,7 +100,7 @@ start :: proc(
 // Cheetah's library, with every function this program calls
 @(private)
 load :: proc(m: ^Match, folder: string) -> (why: string, ok: bool) {
-	path := fmt.tprintf("%s/purr_embed.dll" when ODIN_OS == .Windows else "%s/libpurr_embed.so", folder)
+	path := fmt.tprintf("%s/%s", folder, EMBED)
 	loaded: bool
 	m.library, loaded = dynlib.load_library(path)
 	if !loaded {
@@ -194,11 +198,10 @@ NOT_STARTED :: "the match isn't started"
 // Cheetah takes the one with the highest number
 @(private)
 newest_library :: proc(folder: string) -> (most: int) {
-	SUFFIX :: ".dll" when ODIN_OS == .Windows else ".so"
 	entries, _ := os.read_all_directory_by_path(folder, context.temp_allocator)
 	for e in entries {
-		if strings.has_prefix(e.name, "game-") && strings.has_suffix(e.name, SUFFIX) {
-			if n, is := strconv.parse_int(e.name[len("game-"):len(e.name) - len(SUFFIX)], 10); is do most = max(most, n)
+		if strings.has_prefix(e.name, "game-") && strings.has_suffix(e.name, LIBRARY) {
+			if n, is := strconv.parse_int(e.name[len("game-"):len(e.name) - len(LIBRARY)], 10); is do most = max(most, n)
 		}
 	}
 	return
@@ -206,7 +209,7 @@ newest_library :: proc(folder: string) -> (most: int) {
 
 // A number for what's in the library that a match in this folder runs with, or 0
 library_mark :: proc(folder: string) -> u64 {
-	path := fmt.tprintf("%s/game-%d%s", folder, newest_library(folder), ".dll" when ODIN_OS == .Windows else ".so")
+	path := fmt.tprintf("%s/game-%d%s", folder, newest_library(folder), LIBRARY)
 	data, err := os.read_entire_file(path, context.allocator)
 	defer delete(data)
 	return hash.fnv64a(data) if err == nil else 0

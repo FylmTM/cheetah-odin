@@ -1,0 +1,9 @@
+// Preparing a scene on another thread.
+scene Cave
+{
+    int rooms;
+    prepare(mut Totals totals)
+    {
+        for (int i = 0; i < rooms; i++) totals.n += 1;
+    }
+}

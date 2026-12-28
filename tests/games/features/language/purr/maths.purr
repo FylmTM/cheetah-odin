@@ -1,0 +1,10 @@
+// Maths.
+float BrakingSpeed(float distance, float deceleration)
+{
+    return Math.Sqrt(2 * deceleration * Math.Max(distance, 0));
+}
+
+system Check_maths()
+{
+    BrakingSpeed(9, 2);
+}

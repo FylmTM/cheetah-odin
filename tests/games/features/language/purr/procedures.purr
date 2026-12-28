@@ -1,0 +1,20 @@
+// Procedures as arguments.
+int AddOne(int value)
+{
+    return value + 1;
+}
+// Specialize the helper for this procedure, as the Odin frontend does.
+int ApplyBonus(int value)
+{
+    return AddOne(value);
+}
+
+int BonusDamage()
+{
+    return ApplyBonus(4);
+}
+
+system Check_procedures()
+{
+    BonusDamage();
+}

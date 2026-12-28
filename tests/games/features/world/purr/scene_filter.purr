@@ -1,0 +1,5 @@
+// Filter by scene.
+system ArenaHeal(mut Body body, with scene Arena)
+{
+    body.hp += 1;
+}

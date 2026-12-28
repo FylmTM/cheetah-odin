@@ -18,8 +18,8 @@ Tools :: struct {
 	problems: int, // Those of the match that were said already
 }
 
-RECORDING :: ".build/example.rec"
-CHECKPOINTS :: ".build/checkpoints"
+RECORDING :: ".out/example.rec"
+CHECKPOINTS :: ".out/checkpoints"
 
 use_tools :: proc(t: ^Tools, m: ^match.Match, i: ^match.Input) {
 	// A release has none

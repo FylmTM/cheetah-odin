@@ -1,0 +1,6 @@
+// box3d in Purr.
+event(EarlySpawned) DropMarble(with Main)
+{
+    var body = Box3D.Body { position = float3(0, 5, 0) };
+    Spawn(body, Box3D.Sphere {});
+}

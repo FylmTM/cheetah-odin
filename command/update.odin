@@ -21,7 +21,8 @@ update :: proc() -> (code: int, done: bool) {
 	own, e := os.get_executable_path(context.allocator)
 	own, _ = strings.replace_all(own, "\\", "/")
 	// Only the one that cheetah.cmd and the script `cheetah` built
-	if e != nil || !strings.equal_fold(own, fmt.aprintf("%s/.build/cheetah.exe", home)) do return
+	program := fmt.aprintf("%s/%s/cheetah%s", home, build.OUT, build.EXE)
+	if e != nil || !strings.equal_fold(own, program) do return
 	if os.get_env(UPDATED, context.allocator) != "" {
 		os.unset_env(UPDATED) // What it starts can be another cheetah
 		return
@@ -35,8 +36,8 @@ update :: proc() -> (code: int, done: bool) {
 
 	fmt.eprintln("cheetah: its sources have changed, so it's built again")
 	r: build.Rules
-	if !build.find_tools(&r) do return finish(&r, false), true
-	new := fmt.aprintf("%s/.build/cheetah-%d.exe", home, os.get_pid())
+	if !build.find_odin(&r) do return finish(&r, false), true
+	new := fmt.aprintf("%s/%s/cheetah-%d%s", home, build.OUT, os.get_pid(), build.EXE)
 	line := []string {
 		r.odin,
 		"build",
@@ -45,12 +46,11 @@ update :: proc() -> (code: int, done: bool) {
 		"-o:none",
 		fmt.aprintf("-collection:cheetah=%s/packages", home),
 		"-ignore-unknown-attributes",
-		fmt.aprintf("-resource:%s/packages/native/utf8.rc", home),
 	}
-	if code = pass_on(line); code != 0 do return code, true
+	if code = pass_on(line, build.program_flags(r)); code != 0 do return code, true
 
 	// Windows lets a program that runs be renamed, but not removed: the next update does that
-	old := fmt.aprintf("%s/.build/cheetah-old.exe", home)
+	old := fmt.aprintf("%s/%s/cheetah-old%s", home, build.OUT, build.EXE)
 	os.remove(old)
 	os.rename(own, old)
 	if os.rename(new, own) != nil {

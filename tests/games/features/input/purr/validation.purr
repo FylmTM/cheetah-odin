@@ -1,0 +1,10 @@
+// Validating input for the feature examples.
+input LimitedSteering
+{
+    float move;
+
+    Sanitize()
+    {
+        move = Math.Clamp(move, -1, 1);
+    }
+}

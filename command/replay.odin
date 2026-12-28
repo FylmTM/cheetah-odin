@@ -6,7 +6,7 @@ import "cheetah:match"
 import "core:fmt"
 import "core:os"
 
-// Plays the first with the library in .build/match, and compares the others with it
+// Plays the first with the library in .out/match, and compares the others with it
 replay :: proc(r: ^build.Rules, paths: []string) -> int {
 	if len(paths) == 0 {
 		fmt.eprintln("cheetah replay <recording>...: match.save_recording makes one")
@@ -53,7 +53,7 @@ replay :: proc(r: ^build.Rules, paths: []string) -> int {
 plays_the_same :: proc(r: ^build.Rules, path: string, data: []u8) -> bool {
 	match.only_this_machine()
 	m: match.Match
-	if why, ok := match.start(&m, fmt.aprintf("%s/match", r.out if r.out != "" else ".build")); !ok {
+	if why, ok := match.start(&m, fmt.aprintf("%s/match", r.out if r.out != "" else build.OUT)); !ok {
 		fmt.eprintln(why)
 		return false
 	}

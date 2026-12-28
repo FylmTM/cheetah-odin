@@ -1,7 +1,7 @@
 # Parts from Cheetah
 
 This project uses the [MIT license](LICENSE). It includes material from
-[Cheetah 0.54.0](https://github.com/PurrNet/Cheetah/tree/v0.54.0).
+[Cheetah 0.55.0](https://github.com/PurrNet/Cheetah/tree/v0.55.0).
 [Cheetah's MIT license](#cheetahs-license) appears below.
 
 ## Copied or adapted files
@@ -15,6 +15,7 @@ This project uses the [MIT license](LICENSE). It includes material from
 | The JSON text in `tests/games/more/sim/words.odin` and `tests/games/more/tests/more_test.odin` | `compiler/tests/e2e/json.purr` |
 | The declarations at the end of `packages/native/native.c` | `engine/include/purr/page.h`, `heap.h`, `list.h`, `time.h` |
 | `packages/native/utf8.manifest` | `compiler/cli/purr.manifest` |
+| Examples in `tests/games/features/*/purr` and `unity`, which FEATURES.md shows | `docs/pages/`, `compiler/tests/e2e/`, `packages/*/` |
 
 ## Odin ports and bindings
 

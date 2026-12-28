@@ -1,0 +1,18 @@
+// Unions and optional values.
+struct Reward
+{
+    int? coins;
+    string? label;
+}
+
+int RewardCoins(Reward reward, int? fallback)
+{
+    if (reward.coins is int coins) return coins;
+    if (reward.label is string label) return int.TryParse(label, out int coins) ? coins : 0;
+    return fallback ?? 0;
+}
+
+system Check_optional()
+{
+    RewardCoins(Reward { coins = 7 }, null);
+}

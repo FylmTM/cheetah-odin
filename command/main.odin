@@ -5,32 +5,38 @@ package command
 import "../build"
 import "core:fmt"
 import "core:os"
+import "core:path/filepath"
 import "core:strings"
 
-USAGE :: `usage: cheetah <command> <rules> [options]
+USAGE :: `usage: cheetah <command> [<rules>] [options]
 
-<rules> is the folder of the Odin package with the rules.
+<rules> is the folder of the Odin package with the rules: the folder rules here, if none is given.
 
-  check <rules> [<package>...]   Check the rules, and native packages that use them: a view, tests, tools
-  build <rules>                  Build the rules as a library, for match.start: .build/match
+  build [<rules>]                Build the rules as a library, for match.start: .out/match
       --release                  Optimized. -O0 to -O3 say how far. Without any it's -O0
       --distribution             For others: optimized, with no paths of this machine in it
       --no-dev                   Without what's marked @(…, dev). So are --release and --distribution
-  odin <arguments>               Run Odin with the flags that a package needs which uses the rules or cheetah:match:
-                                 cheetah odin run . -debug, cheetah odin test tests
-  run <rules>                    Run the rules without a window, in Cheetah's own runner: --frames <n>, --seed <n>, --script <file>,
+  odin <run|build|test> <package> [options]
+                                 Run Odin for a package that uses the rules or cheetah:match, with the flags it needs.
+                                 The program goes to .out/bin, and tests run one after another. What's given counts:
+                                 -out:<file>, -define:ODIN_TEST_THREADS=<n>, and any other option of Odin's
+  check [<rules>] [<package>...] Check the rules, and native packages that use them: a view, tests, tools
+  run [<rules>]                  Run the rules without a window, in Cheetah's own runner: --frames <n>, --seed <n>, --script <file>,
                                  --players <n> on a simulated network, --record-match <file>, --replay-match <file>.
+                                 What they save goes to .out/saved, or to --data-dir <folder>.
                                  --lan: others can join
-  profile <rules>                Run them optimized and show where a tick's time goes. --frames <n>, 1200 without it
-  server <rules>                 Build a dedicated server: .build/server. --linux: for Linux
-  schedule <rules>               Show which systems run at the same time, and why the others wait
-  replay <recording>...          Play what match.save_recording kept with the library in .build/match, and check that each tick
+  profile [<rules>]              Run them optimized and show where a tick's time goes. --frames <n>, 1200 without it
+  schedule [<rules>]             Show which systems run at the same time, and why the others wait
+  server [<rules>]               Build a dedicated server: .out/server. --linux: for Linux
+  replay <recording>...          Play what match.save_recording kept with the library in .out/match, and check that each tick
                                  comes out the same. With more of them, check that all are of one match
   bind <package> [<folder>]      Write a Purr package's types and functions as Odin: Cheetah's own by name (box2d), or a folder
 
 For all of them:
   -collection:<name>=<folder>    A collection that the rules or the native packages import from
-  -into:<folder>                 Where everything that's made goes, .build without it`
+  -into:<folder>                 Where everything that's made goes, .out without it`
+
+RULES :: "rules" // The folder with the rules, where none is given
 
 main :: proc() {
 	if code, done := update(); done do os.exit(code)
@@ -42,7 +48,9 @@ command :: proc(args: []string) -> int {
 		fmt.println(USAGE)
 		return 0 if len(args) > 0 else 2
 	}
-	r: build.Rules
+	r := build.Rules {
+		tools = {say = proc(text: string) {fmt.eprintfln("cheetah: %s", text)}},
+	}
 	rest := make([dynamic]string)
 	for a, i in args[1:] {
 		if a == "--" {
@@ -77,8 +85,11 @@ command :: proc(args: []string) -> int {
 		return 2
 	}
 	if len(rest) == 0 || strings.has_prefix(rest[0], "-") {
-		fmt.eprintfln("cheetah %s needs the folder with the rules", args[0])
-		return 2
+		if !os.is_dir(RULES) {
+			fmt.eprintfln("cheetah %s needs the folder with the rules, as there's none here called %s", args[0], RULES)
+			return 2
+		}
+		inject_at(&rest, 0, RULES)
 	}
 	r.folder = rest[0]
 	if !build.open(&r) || !build.translate(&r) do return finish(&r, false)
@@ -170,11 +181,13 @@ pass_on :: proc(command: []string, more: []string = nil) -> int {
 	return state.exit_code
 }
 
+// Odin itself, with the flags that the package needs, and defaults for what isn't given
 odin :: proc(r: ^build.Rules, args: []string) -> int {
 	if len(args) == 0 {
 		fmt.eprintln("cheetah odin <build, run, test or check> <package> [options]")
 		return 2
 	}
+	into := r.out // As it was given: a program finds its match from the folder it's started in
 	if !build.open(r) || !build.native_objects(r) do return finish(r, false)
 	line := make([dynamic]string)
 	append(&line, r.odin)
@@ -185,9 +198,47 @@ odin :: proc(r: ^build.Rules, args: []string) -> int {
 			break
 		}
 	}
-	append(&line, ..args[:after])
+	given := args[:after]
+	append(&line, ..given)
 	append(&line, ..build.odin_flags(r^))
-	if args[0] == "build" || args[0] == "run" || args[0] == "test" do append(&line, ..build.program_flags(r^))
+	if args[0] == "build" || args[0] == "run" || args[0] == "test" {
+		append(&line, ..build.program_flags(r^))
+		names_package := len(given) > 1 && !strings.has_prefix(given[1], "-")
+		if names_package && !has_option(given, "-out:") && !has_option(given, "-build-mode:") {
+			bin := fmt.aprintf("%s/bin", r.out)
+			os.make_directory_all(bin)
+			append(&line, fmt.aprintf("-out:%s/%s%s", bin, program_name(given[1]), build.EXE))
+		}
+		// Odin removes it after a run otherwise, and it's often started once more: by a second player, or in a debugger
+		if args[0] == "run" && !has_option(given, "-keep-executable") do append(&line, "-keep-executable")
+		if into != "" && !has_option(given, "-define:CHEETAH_MATCH=") {
+			append(&line, fmt.aprintf("-define:CHEETAH_MATCH=%s/match", into))
+		}
+		// A program has one match at a time, and tests share theirs
+		if args[0] == "test" && !has_option(given, "-define:ODIN_TEST_THREADS=") {
+			append(&line, "-define:ODIN_TEST_THREADS=1")
+		}
+	}
 	append(&line, ..args[after:])
 	return pass_on(line[:])
+}
+
+has_option :: proc(args: []string, option: string) -> bool {
+	for a in args {
+		if strings.has_prefix(a, option) do return true
+	}
+	return false
+}
+
+// What a package's program is called: example/tests is example-tests, and `.` has the name of the folder it's in
+program_name :: proc(package_: string) -> string {
+	path, _ := filepath.clean(package_, context.allocator)
+	path, _ = strings.replace_all(path, "\\", "/")
+	if filepath.is_abs(path) || strings.has_prefix(path, "..") || path == "." {
+		whole, _ := filepath.abs(path, context.allocator)
+		path = filepath.base(whole)
+	}
+	path = strings.trim_suffix(path, ".odin") // With -file it's one
+	path, _ = strings.replace_all(path, "/", "-")
+	return path
 }

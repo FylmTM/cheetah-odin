@@ -1,0 +1,6 @@
+// Reading confirmed state in a local view.
+local singleton ConfirmedMarker { float3 position; }
+view Confirmed(verified Pawn pawn, mut ConfirmedMarker marker)
+{
+    marker.position = pawn.position;
+}

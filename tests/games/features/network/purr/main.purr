@@ -1,0 +1,10 @@
+// Multiplayer settings and scene.
+scene Main { }
+settings
+{
+    maxPlayers = 4;
+    maxRewind = 0.5;
+    predictionRange = 30;
+}
+
+component Pawn { [Position] float3 position; }

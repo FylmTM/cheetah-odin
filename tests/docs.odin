@@ -8,13 +8,22 @@ import "core:strings"
 import "core:testing"
 import "core:unicode"
 
-DOCS := []string{"README.md", "GUIDE.md", "DESIGN.md", "NOTICE.md", "example/README.md", "tests/README.md"}
+DOCS := []string {
+	"README.md",
+	"FEATURES.md",
+	"LIMITS.md",
+	"GUIDE.md",
+	"DESIGN.md",
+	"NOTICE.md",
+	"example/README.md",
+	"tests/README.md",
+}
 
 // The guide's code is that of the example, or a game that builds and passes its test, and links lead somewhere
 @(test)
 docs :: proc(t: ^testing.T) {
 	context.allocator = kept()
-	GUIDE :: GAMES + "/small/.build/guide"
+	GUIDE :: GAMES + "/small/.out/guide"
 	folder := GUIDE
 	shown := strings.concatenate({sources(t, ROOT + "/example"), sources(t, ROOT + "/example/rules")})
 	files := 0
@@ -53,26 +62,33 @@ docs :: proc(t: ^testing.T) {
 	}
 	testing.expect_value(t, files, 4)
 	// As the guide says it, and its build tool instead of the command
-	cheetah(t, "build", "rules", dir = folder)
-	cheetah(t, "odin", "test", "tests", "-vet", "-out:.build/tests" + EXE, dir = folder)
-	cheetah(t, "odin", "build", ".", "-vet", "-out:.build/coins" + EXE, dir = folder)
-	os.remove_all(GUIDE + "/.build/match")
+	cheetah(t, "build", dir = folder)
+	cheetah(t, "odin", "test", "tests", "-vet", dir = folder)
+	cheetah(t, "odin", "build", ".", "-vet", dir = folder)
+	os.remove_all(GUIDE + "/.out/match")
 	// Without -debug: Odin optimizes then, and once crashed on the translator
-	cheetah(t, "odin", "run", "tool", "-vet", "-out:.build/tool" + EXE, dir = folder)
-	testing.expect(t, os.exists(GUIDE + "/.build/match/game-1.dll"), "the guide's tool built nothing")
+	cheetah(t, "odin", "run", "tool", "-vet", dir = folder)
+	testing.expect(t, os.exists(GUIDE + "/.out/match/game-1" + build.LIBRARY), "the guide's tool built nothing")
 
-	guide := read(t, ROOT + "/GUIDE.md")
-	testing.expect(t, strings.contains(guide, "SDK " + build.SDK) && strings.contains(guide, "v" + build.SDK + "/"))
 	testing.expect(
 		t,
 		strings.contains(read(t, ROOT + "/README.md"), "Odin " + build.ODIN + " and Cheetah " + build.SDK) &&
+		strings.contains(read(t, ROOT + "/NOTICE.md"), "tree/v" + build.SDK) &&
 		strings.contains(read(t, ROOT + "/cheetah.cmd"), "needed=" + build.ODIN) &&
-		strings.contains(read(t, ROOT + "/cheetah"), "needed=" + build.ODIN),
+		strings.contains(read(t, ROOT + "/cheetah"), "needed=" + build.ODIN) &&
+		strings.contains(read(t, ROOT + "/.github/workflows/tests.yml"), "ODIN_RELEASE: " + build.ODIN),
+		"a file is of other versions",
 	)
-	// Every test is in the list of them, and every one in the coverage is there
+	// Every test is in the list of them
 	list := read(t, ROOT + "/tests/README.md")
-	entries, _ := os.read_all_directory_by_path(ROOT + "/tests", context.allocator)
+	for name in test_names(t) {
+		testing.expectf(t, strings.contains(list, fmt.aprintf("`%s`", name)), "tests/README.md: %s", name)
+	}
+}
+
+test_names :: proc(t: ^testing.T) -> []string {
 	names := make([dynamic]string)
+	entries, _ := os.read_all_directory_by_path(ROOT + "/tests", context.allocator)
 	for e in entries {
 		if !strings.has_suffix(e.name, ".odin") do continue
 		lines := strings.split_lines(read(t, e.fullpath))
@@ -80,18 +96,7 @@ docs :: proc(t: ^testing.T) {
 			if l == "@(test)" do append(&names, lines[i + 1][:strings.index_byte(lines[i + 1], ' ')])
 		}
 	}
-	for name in names {
-		testing.expectf(t, strings.contains(list, fmt.aprintf("`%s`", name)), "tests/README.md: %s", name)
-	}
-	for l in strings.split_lines(read(t, ROOT + "/README.md")) {
-		cells := strings.split(l, " | ")
-		if len(cells) != 4 || !strings.has_prefix(l, "| ✅") && !strings.has_prefix(l, "| 🟡") do continue
-		for name in strings.split(strings.trim(cells[3], " |"), " ") {
-			if name != "" {
-				testing.expectf(t, listed(names[:], strings.trim(name, "`")), "README.md: there's no test %s", name)
-			}
-		}
-	}
+	return names[:]
 }
 
 check_links :: proc(t: ^testing.T, doc, text: string) {

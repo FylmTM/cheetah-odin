@@ -1,0 +1,16 @@
+// Functions that capture variables.
+int WithBonus(int value, int bonus)
+{
+    return value + bonus;
+}
+
+int BoostedDamage()
+{
+    int bonus = 3;
+    return WithBonus(4, bonus);
+}
+
+system Check_captures()
+{
+    BoostedDamage();
+}

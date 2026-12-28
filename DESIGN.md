@@ -11,9 +11,9 @@ flowchart TD
     native["<b>your program and tests</b>"]
     check["Odin's own compiler<br>checks the rules"]
     frontend["compiler/<br>translates what the match uses"]
-    purr["<b>.build/purr/game.purr</b><br>and where each piece came from"]
+    purr["<b>.out/purr/game.purr</b><br>and where each piece came from"]
     cheetah["Cheetah's compiler, purr"]
-    library["<b>game-1.dll</b><br>the match"]
+    library["<b>game-1.dll</b>, .dylib or .so<br>the match"]
     program["<b>the program</b>"]
 
     rules --> check --> frontend --> purr --> cheetah --> library
@@ -24,7 +24,7 @@ flowchart TD
 ```
 
 The [translator](compiler/source.odin) starts from declarations such as `@(system)` and follows their calls.
-It writes the simulation in Purr, Cheetah's language, to `.build/purr/game.purr`. The [build package](build/rules.odin)
+It writes the simulation in Purr, Cheetah's language, to `.out/purr/game.purr`. The [build package](build/rules.odin)
 invokes `purr unity` to compile that file into a library. Despite the command name, this step needs no Unity installation.
 
 ## Why translate to Purr?
@@ -32,7 +32,7 @@ invokes `purr unity` to compile that file into a library. Despite the command na
 Cheetah needs to know which components each system reads and writes to schedule the work. Its compiler also
 generates code for snapshots, visibility, tasks and migration between builds. Translating to Purr lets Cheetah
 handle these jobs while Odin checks the source package. Helpers used only by the native program can use
-Odin features outside the [simulation subset](README.md#limits).
+Odin features outside the [simulation subset](LIMITS.md).
 
 **Odin semantics.** Division, remainder, shifts, conversions and narrow integers have different rules in the two
 languages. The translator tracks Odin types, including untyped constants, and emits the operations needed to

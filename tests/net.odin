@@ -69,7 +69,7 @@ port :: proc() -> string {return fmt.aprint(20000 + time.tick_now()._nsec / 1000
 @(test)
 net :: proc(t: ^testing.T) {
 	context.allocator = kept()
-	folder := fmt.aprintf("%s/net/.build/open", GAMES)
+	folder := fmt.aprintf("%s/net/.out/open", GAMES)
 	// The same rules with no secrets: everyone's input goes to everyone, and all can record
 	source := read(t, GAMES + "/net/sim/net.odin")
 	open: strings.Builder
@@ -232,7 +232,7 @@ secrets :: proc(t: ^testing.T) {
 @(test)
 dedicated :: proc(t: ^testing.T) {
 	context.allocator = kept()
-	folder := fmt.aprintf("%s/net/.build/served", GAMES)
+	folder := fmt.aprintf("%s/net/.out/served", GAMES)
 	copy_files(t, GAMES + "/net/sim", fmt.aprintf("%s/sim", folder))
 	copy_files(t, GAMES + "/net/player", fmt.aprintf("%s/player", folder))
 	r, _ := rules_of(t, "net", folder)

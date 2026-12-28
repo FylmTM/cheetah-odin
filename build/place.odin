@@ -11,9 +11,6 @@ File :: struct {
 	from, to: string,
 }
 
-@(private)
-EMBED :: "purr_embed.dll" when ODIN_OS == .Windows else "libpurr_embed.so"
-
 // What a folder that matches start from needs of a build, in the order it has to get there: the library is last, as a
 // match that runs takes it once it's there. Those that are there already aren't in it.
 files_to_place :: proc(r: ^Rules, work, to: string) -> (files: []File, ok: bool) {
@@ -29,7 +26,9 @@ files_to_place :: proc(r: ^Rules, work, to: string) -> (files: []File, ok: bool)
 		return
 	}
 	if !same_file(source, join(to, names)) do append(&all, File{source, join(to, names)})
-	if !same_file(join(work, EMBED), join(to, EMBED)) do append(&all, File{join(work, EMBED), join(to, EMBED)})
+	if !same_file(join(work, match.EMBED), join(to, match.EMBED)) {
+		append(&all, File{join(work, match.EMBED), join(to, match.EMBED)})
+	}
 	if pack := newest_number(work, "pack-", ""); pack > 0 {
 		from, last := fmt.aprintf("%s/pack-%d", work, pack), newest_number(to, "pack-", "")
 		if last == 0 || !same_file(from, fmt.aprintf("%s/pack-%d", to, last)) {

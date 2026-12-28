@@ -1,0 +1,7 @@
+// statemachines in Purr.
+component Guard { StateMachines.Machine machine; int mood; int entries; }
+system EnterMood(mut Guard guard, Time time)
+{
+    if (guard.machine.Change(guard.mood, time.tick, out var previous))
+        guard.entries += 1;
+}

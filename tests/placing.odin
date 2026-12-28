@@ -14,7 +14,7 @@ import "core:testing"
 @(test)
 places :: proc(t: ^testing.T) {
 	context.allocator = kept()
-	folder := fmt.aprintf("%s/small/.build/places", GAMES)
+	folder := fmt.aprintf("%s/small/.out/places", GAMES)
 	os.remove_all(folder)
 	r, _ := rules_of(t, "", GAMES + "/small")
 	r.out = fmt.aprintf("%s/out", folder)
@@ -67,7 +67,7 @@ options :: proc(t: ^testing.T) {
 		dev:    bool,
 	}{{"", true}, {"-O0", true}, {"-O2", true}, {"--no-dev", false}, {"--release", false}, {"--distribution", false}}
 	for one in cases {
-		into := fmt.aprintf(".build/options/%s", strings.trim_left(one.option, "-") if one.option != "" else "none")
+		into := fmt.aprintf(".out/options/%s", strings.trim_left(one.option, "-") if one.option != "" else "none")
 		line := make([dynamic]string)
 		append(&line, "build", "sim", "-collection:game=.", fmt.aprintf("-into:%s", into))
 		if one.option != "" do append(&line, one.option)

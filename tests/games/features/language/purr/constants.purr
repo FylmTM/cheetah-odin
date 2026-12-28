@@ -1,0 +1,16 @@
+// Constants, tables and conditional code.
+const bool HardMode = true;
+const int[3] Damage = [4, 8, 12];
+const string LootText = "coins";
+
+int WeaponDamage(int level)
+{
+    mut int damage = Damage[level];
+    if (HardMode) damage *= 2;
+    return damage;
+}
+
+system Check_constants()
+{
+    WeaponDamage(1);
+}

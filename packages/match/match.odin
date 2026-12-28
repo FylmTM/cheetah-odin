@@ -21,7 +21,7 @@ import "core:reflect"
 import "core:strings"
 
 // Where `cheetah build` puts a match, from the folder it ran in
-FOLDER :: #config(CHEETAH_MATCH, ".build/match")
+FOLDER :: #config(CHEETAH_MATCH, ".out/match")
 
 Match :: struct {
 	// To read

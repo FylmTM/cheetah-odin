@@ -1,6 +1,6 @@
 // The tests of the frontend, from the root of the repository:
 //
-//	cheetah odin test tests -debug -out:.build/tests.exe
+//	cheetah odin test tests -debug -define:ODIN_TEST_THREADS=0
 //
 // Each test builds and runs rules in tests/games. See README.md for what each shows and how to run one alone.
 package tests
@@ -15,14 +15,14 @@ import "core:sync"
 import "core:testing"
 
 GAMES :: #directory + "games"
-EXE :: ".exe" when ODIN_OS == .Windows else ""
+EXE :: build.EXE
 
 // Rules in tests/games, translated
 rules_of :: proc(t: ^testing.T, game: string, folder := "", loc := #caller_location) -> (r: build.Rules, ok: bool) {
 	at := folder if folder != "" else fmt.aprintf("%s/%s", GAMES, game)
 	r = build.Rules {
 		folder = fmt.aprintf("%s/sim", at),
-		out    = fmt.aprintf("%s/.build", at),
+		out    = fmt.aprintf("%s/.out", at),
 	}
 	r.collections["game"] = at
 	fine(t, &r, build.open(&r) && native(&r) && build.translate(&r), loc) or_return

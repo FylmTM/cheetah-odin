@@ -1,7 +1,7 @@
 // Grids, loops over all of their cells at once, and files that the match's machine keeps.
 //
-// Cheetah 0.54.0 keeps them when its own runner plays the rules (`cheetah run`). In a match that a program starts
-// nothing is written, and what waits for an answer never goes on: README.md.
+// Cheetah 0.55.0 keeps them when its own runner plays the rules (`cheetah run`). In a match that a program starts
+// nothing is written, and what waits for an answer never goes on: LIMITS.md.
 package rules
 
 import "cheetah:sim"

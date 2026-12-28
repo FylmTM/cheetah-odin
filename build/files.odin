@@ -1,12 +1,14 @@
 // Paths, files and running other programs, for the rest of the package.
 package build
 
+import "cheetah:match"
 import "core:os"
 import "core:path/filepath"
 import "core:strings"
 import "core:time"
 
-LIBRARY :: ".dll" when ODIN_OS == .Windows else ".so"
+EXE :: ".exe" when ODIN_OS == .Windows else ""
+LIBRARY :: match.LIBRARY
 
 @(private)
 slashes :: proc(path: string) -> string {
@@ -14,10 +16,20 @@ slashes :: proc(path: string) -> string {
 	return s
 }
 
+// Of a folder that isn't there yet, too: Odin has it only on Windows
 @(private)
 absolute :: proc(path: string) -> string {
-	p, err := filepath.abs(path, context.allocator)
-	return slashes(p if err == nil else path)
+	there, rest := filepath.clean(path, context.allocator) or_else path, ""
+	for {
+		if p, err := filepath.abs(there, context.allocator); err == nil {
+			return slashes(p) if rest == "" else join(strings.trim_right(slashes(p), "/"), rest)
+		}
+		folder, name := filepath.split(there)
+		folder = strings.trim_right(folder, "/") if len(folder) > 1 else folder
+		rest = name if rest == "" else join(name, rest)
+		if folder == there do return slashes(path)
+		there = folder if folder != "" else "."
+	}
 }
 
 @(private)

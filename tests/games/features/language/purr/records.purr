@@ -1,0 +1,16 @@
+// Structs, enums and initial values.
+enum Team
+{
+    Red, Blue
+}
+
+component Health
+{
+    int hp = 100;
+    Team team = Team.Blue;
+}
+
+system Check_records()
+{
+    Spawn(Health { });
+}

@@ -51,7 +51,7 @@ profile :: proc(r: ^build.Rules, args: []string) -> int {
 	}
 	if report.ticks.count == 0 {
 		fmt.eprintfln(
-			"nothing was measured: the first %d frames are left out, so --frames has to be more than that",
+			"nothing was measured: the match had no tick after the first %d frames, which are left out. Give it more --frames",
 			WARM_UP,
 		)
 		return 1

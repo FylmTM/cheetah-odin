@@ -1,0 +1,12 @@
+// Vectors, matrices and quaternions.
+float3 TurnShot(float3 direction)
+{
+    var turn = quaternion.AxisAngle(float3(0, 1, 0), 90);
+    var basis = float4x4.TRS(float3(0, 0, 0), turn, float3(1, 1, 1));
+    return Math.Rotate(basis, direction);
+}
+
+system Check_geometry()
+{
+    TurnShot(float3(1, 0, 0));
+}

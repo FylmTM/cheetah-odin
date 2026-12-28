@@ -1,0 +1,11 @@
+// Text editing.
+string PilotTag(string name)
+{
+    var clean = name.Trim().ToUpper();
+    return clean.Substring(0, 3);
+}
+
+system Check_editing()
+{
+    PilotTag("  pilot  ");
+}

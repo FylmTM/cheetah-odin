@@ -55,6 +55,8 @@ NOT_SHOWN := []string {
 	"match.forget_types",
 	"match.names_file",
 	"match.library_mark",
+	"match.LIBRARY",
+	"match.EMBED",
 	"match.take_build",
 }
 
@@ -123,44 +125,23 @@ example :: proc(t: ^testing.T) {
 		testing.expectf(t, has_word(compact, a), "the example has no @(%s)", a)
 	}
 
-	into := "-into:.build/tested"
+	into := "-into:.out/tested"
 	cheetah(t, "build", "example/rules", into, dir = ROOT)
-	cheetah(
-		t,
-		"odin",
-		"test",
-		"example/tests",
-		"-vet",
-		"-out:.build/tested/tests" + EXE,
-		"-define:ODIN_TEST_THREADS=1",
-		"-define:CHEETAH_MATCH=.build/tested/match",
-		into,
-		dir = ROOT,
-	)
-	cheetah(
-		t,
-		"odin",
-		"build",
-		"example",
-		"-vet",
-		"-out:.build/tested/example" + EXE,
-		"-define:CHEETAH_MATCH=.build/tested/match",
-		into,
-		dir = ROOT,
-	)
-	os.remove(ROOT + "/.build/tested/last.png")
+	cheetah(t, "odin", "test", "example/tests", "-vet", into, dir = ROOT)
+	cheetah(t, "odin", "build", "example", "-vet", into, dir = ROOT)
+	os.remove(ROOT + "/.out/tested/last.png")
 	said := run(
 		t,
-		ROOT + "/.build/tested/example" + EXE,
+		ROOT + "/.out/tested/bin/example" + EXE,
 		"--hidden",
 		"--frames",
 		"60",
 		"--picture",
-		".build/tested/last.png",
+		".out/tested/last.png",
 		dir = ROOT,
 	)
 	testing.expect(t, !strings.contains(said, "cheetah:"), said)
-	testing.expect(t, os.exists(ROOT + "/.build/tested/last.png"))
+	testing.expect(t, os.exists(ROOT + "/.out/tested/last.png"))
 }
 
 sources :: proc(t: ^testing.T, folder: string) -> string {

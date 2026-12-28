@@ -1,0 +1,5 @@
+// Package combinations unavailable in generated Odin bindings.
+void AttachHitbox(Entity animated)
+{
+    Spawn(Box3D.Box {}, Animator.OnBone { animated = animated, bone = 0, shape = Animator.BoneShape.Box });
+}

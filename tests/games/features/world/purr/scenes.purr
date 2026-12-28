@@ -1,0 +1,12 @@
+// Scenes: load, switch, keep and join again.
+scene Arena
+{
+    int round;
+}
+
+event(Spawned) OpenArena(with Main, Totals totals)
+{
+    Scene.Keep(totals.target);
+    var arena = Scene.Load(Arena { round = 2 });
+    Scene.JoinAgain(arena);
+}

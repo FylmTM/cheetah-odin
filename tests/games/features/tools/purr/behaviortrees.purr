@@ -1,0 +1,7 @@
+// behaviortrees in Purr.
+component Thinker { BehaviorTrees.Mind mind; }
+system Think(mut Thinker thinker, Time time)
+{
+    if (thinker.mind.Next([BehaviorTrees.Node { kind = BehaviorTrees.Kind.Leaf, parent = -1, first = -1, next = -1 }], time.tick, out var leaf))
+        thinker.mind.Report(BehaviorTrees.Status.Success);
+}

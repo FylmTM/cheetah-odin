@@ -1,4 +1,4 @@
-.build/
+.out/
 .purr/
 # Made by the resource compiler from utf8.rc
 *.res

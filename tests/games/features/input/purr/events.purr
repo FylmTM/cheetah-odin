@@ -1,0 +1,38 @@
+// Broadcast and targeted events, field changes and presentation identity.
+local singleton HitDisplay { int predicted; int confirmed; }
+event Hit { int damage; }
+event Blast { int damage; }
+component Health { int value; int lost; }
+[Each] event(Blast hit) Hurt(mut Health health)
+{
+    health.value -= hit.damage;
+}
+
+command(Entity target) BlastAll(PlayerID sender)
+{
+    Send(Blast { damage = 1 });
+    target.Send(Hit { damage = 2 });
+}
+
+event(Changed<Health.value> change) HealthChanged(mut Health health)
+{
+    health.lost = Math.Max(change.old - change.value, 0);
+}
+
+[Shown] event Impact
+{
+    Entity self;
+    int line;
+}
+
+local event(Hit hit) PredictedHit(mut HitDisplay display)
+{
+    display.predicted = hit.damage;
+}
+
+local event(verified Hit hit) VerifiedHit(mut HitDisplay display)
+{
+    display.confirmed = hit.damage;
+}
+
+event(Hit hit) TargetedHit(mut Health health) { health.value -= hit.damage; }

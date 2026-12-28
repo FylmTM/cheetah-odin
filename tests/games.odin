@@ -102,6 +102,7 @@ as_the_original :: proc(
 	append(&line, r.purr, "run", original)
 	append(&line, ..args)
 	theirs := make([dynamic]string)
+	build.can_run_again(original)
 	state, out, err, _ := os.process_exec({command = line[:]}, context.allocator)
 	for l in lines_of(fmt.aprintf("%s%s", string(out), string(err))) {
 		if l[0] >= '0' && l[0] <= '9' do append(&theirs, l)

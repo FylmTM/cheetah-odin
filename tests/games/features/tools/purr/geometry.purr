@@ -1,0 +1,8 @@
+// geometry in Purr.
+singleton MeshInfo { int triangles; }
+event(EarlySpawned) MakeBox(with Main, mut MeshInfo info)
+{
+    mut var mesh = Geometry.Mesh {};
+    mesh.AddBox(float3(0), float3(2, 4, 6));
+    info.triangles = mesh.TriangleCount();
+}

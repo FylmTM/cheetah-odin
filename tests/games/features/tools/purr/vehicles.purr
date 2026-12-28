@@ -1,0 +1,6 @@
+// vehicles in Purr.
+system SteerCar(mut Box3D.Car car)
+{
+    car.throttle = 0.5;
+    car.steer = 0.2;
+}

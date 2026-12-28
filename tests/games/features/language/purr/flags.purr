@@ -1,0 +1,20 @@
+// Flags.
+flags enum Ability
+{
+    None = 0, Jump = 1, Dash = 2
+}
+
+struct Loadout
+{
+    Ability abilities;
+}
+
+bool CanDash(Loadout loadout)
+{
+    return (loadout.abilities & Ability.Dash) != Ability.None;
+}
+
+system Check_flags()
+{
+    CanDash(Loadout { abilities = Ability.Dash });
+}

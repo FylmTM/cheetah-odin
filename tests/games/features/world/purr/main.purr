@@ -1,0 +1,21 @@
+// Shared match state for the world examples.
+scene Main { }
+component Body
+{
+    int hp;
+    [Position] float2 at;
+}
+
+component Sleeping { }
+singleton Totals
+{
+    int n;
+    int steps;
+    int result;
+    Entity target;
+}
+
+event(EarlySpawned) Setup(with Main, mut Totals totals)
+{
+    totals.target = Spawn(Body { hp = 10 });
+}

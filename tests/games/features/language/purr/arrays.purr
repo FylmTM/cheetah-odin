@@ -1,0 +1,15 @@
+// Arrays, lists and maps.
+int StockAmmo()
+{
+    int[3] ammo = [4, 8, 12];
+    mut List<int> recent = [];
+    recent.Add(ammo[1]);
+    mut Map<int, int> stock = default;
+    stock[7] = recent[0];
+    return stock[7];
+}
+
+system Check_arrays()
+{
+    StockAmmo();
+}

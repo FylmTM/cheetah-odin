@@ -1,0 +1,16 @@
+// A prefab value for any prefab.
+component Loot
+{
+    int coins;
+}
+
+prefab Chest
+{
+    Loot { coins = 7 };
+}
+
+event(Spawned) SpawnAny(with Main)
+{
+    Prefab chosen = Chest;
+    Spawn(chosen);
+}

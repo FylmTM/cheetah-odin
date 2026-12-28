@@ -1,0 +1,21 @@
+// Control flow.
+struct Place { int row; int column; bool found; }
+
+// The first free place in a bag of 3 rows with 4 places each
+Place FreePlace(int[12] bag)
+{
+    for (int y = 0; y < 3; y++)
+    {
+        for (int x = 0; x < 4; x++)
+        {
+            if (bag[y * 4 + x] == 0) return Place { row = y, column = x, found = true };
+        }
+    }
+    return Place { };
+}
+
+system Check_flow()
+{
+    int[12] bag = default;
+    FreePlace(bag);
+}

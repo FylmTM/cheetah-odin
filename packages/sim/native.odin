@@ -2,7 +2,7 @@
 // rules never come here, as a match has these built in. `build.native_objects` compiles both files from ../native.
 package sim
 
-foreign import native {"../../.build/native/native.o", "../../.build/native/math64.o"}
+foreign import native {"../../.out/native/native.o", "../../.out/native/math64.o"}
 
 @(private, default_calling_convention = "c")
 foreign native {

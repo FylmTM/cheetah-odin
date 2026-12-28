@@ -14,22 +14,17 @@ import "core:time"
 cheetah :: proc(t: ^testing.T, args: ..string, dir := "", fails := false, loc := #caller_location) -> string {
 	@(static) built: sync.Mutex
 	@(static) there: bool
-	program := #directory + "../.build/cheetah-tested" + EXE
+	program := #directory + "../.out/cheetah-tested" + EXE
 	if sync.guard(&built); !there {
 		// As cheetah.cmd does
-		run(
-			t,
-			"odin",
-			"build",
-			"command",
-			"-out:.build/cheetah-tested" + EXE,
-			"-o:none",
-			"-vet",
-			"-collection:cheetah=packages",
-			"-ignore-unknown-attributes",
-			"-resource:packages/native/utf8.rc",
-			dir = #directory + "..",
-		)
+		r := build.Rules {
+			home = slashes(#directory + ".."),
+		}
+		line := make([dynamic]string)
+		append(&line, "odin", "build", "command", "-out:.out/cheetah-tested" + EXE, "-o:none", "-vet")
+		append(&line, "-collection:cheetah=packages", "-ignore-unknown-attributes")
+		append(&line, ..build.program_flags(r))
+		run(t, ..line[:], dir = #directory + "..")
 		there = true
 	}
 	line := make([dynamic]string)
@@ -75,7 +70,7 @@ command :: proc(t: ^testing.T) {
 	says(t, folder, "1140 ticks, ", "profile", "sim")
 	says(t, folder, "tick", "schedule", "sim")
 	says(t, folder, "", "server", "sim")
-	testing.expect(t, os.is_dir(GAMES + "/small/.build/server"))
+	testing.expect(t, os.is_dir(GAMES + "/small/.out/server"))
 	says(t, folder, "usage: cheetah", "help")
 	says(t, folder, "has no command nonsense", "nonsense", fails = true)
 	says(t, folder, "needs the folder with the rules", "check", fails = true)
@@ -92,69 +87,70 @@ command :: proc(t: ^testing.T) {
 		fails = true,
 	)
 	says(t, folder, "bogus", "run", "sim", "--bogus", fails = true)
-	// What's after `--` is the program's, whatever it's called
+	// Without a folder it takes the one called rules
+	NAMED :: folder + "/.out/named"
+	write(t, NAMED + "/rules/game.odin", read(t, folder + "/sim/game.odin"))
+	says(t, NAMED, "1 systems", "check")
+	says(t, NAMED, "2: bat hp 97 bag 3", "run", "--frames", "60")
+	// What's after `--` is the program's, whatever it's called. It's called by its folder, and stays there
 	write(
 		t,
-		folder + "/.build/says/main.odin",
-		"package says\nimport \"core:fmt\"\nimport \"core:os\"\nmain :: proc() {fmt.println(os.args[1:])}\n",
+		folder + "/.out/says/main.odin",
+		"package says\nimport \"core:fmt\"\nimport \"core:os\"\nmain :: proc() {fmt.println(os.args[1:], #config(CHEETAH_MATCH, \"\"))}\n",
 	)
-	says(
-		t,
-		folder,
-		`["-into:a", "-collection:b=c", "--"]`,
-		"odin",
-		"run",
-		".build/says",
-		"-out:.build/says" + EXE,
-		"--",
-		"-into:a",
-		"-collection:b=c",
-		"--",
-	)
+	SAID :: `["-into:a", "-collection:b=c", "--"]`
+	after := []string{"--", "-into:a", "-collection:b=c", "--"}
+	line := make([dynamic]string)
+	append(&line, "odin", "run", ".out/says")
+	append(&line, ..after)
+	says(t, folder, SAID, ..line[:])
+	program := folder + "/.out/bin/.out-says" + EXE
+	testing.expect(t, os.exists(program), "the program isn't kept in .out/bin")
+	clear(&line)
+	append(&line, "odin", "run", ".out/says", "-into:.out/elsewhere", "-out:.out/says-here" + EXE)
+	append(&line, ..after)
+	says(t, folder, SAID + " .out/elsewhere/match", ..line[:])
+	testing.expect(t, os.exists(folder + "/.out/says-here" + EXE))
 	// Initial values that nothing needs are looked at all the same
 	write(
 		t,
-		folder + "/.build/unused/rules.odin",
+		folder + "/.out/unused/rules.odin",
 		"package rules\nimport \"cheetah:sim\"\nPlain :: struct {n: i32}\n@(initial)\nPLAIN :: Plain{n = 1}\n@(system) idle :: proc() {_ = sim.Time{}}\n",
 	)
-	says(t, folder, "initial values are of a component", "check", ".build/unused", fails = true)
+	says(t, folder, "initial values are of a component", "check", ".out/unused", fails = true)
 	// A native package that uses the rules, by `cheetah odin`
-	more := []string{"-into:.build/command", "-collection:game=."} // Another folder than the test `more` builds in
+	more := []string{"-into:.out/command", "-collection:game=."} // Another folder than the test `more` builds in
 	cheetah(t, "build", "sim", more[0], more[1], dir = GAMES + "/more")
-	says(
-		t,
-		GAMES + "/more",
-		"All tests were successful",
-		"odin",
-		"test",
-		"tests",
-		"-define:ODIN_TEST_THREADS=1",
-		"-define:CHEETAH_MATCH=.build/command/match",
-		more[0],
-		more[1],
-	)
+	says(t, GAMES + "/more", "All tests were successful", "odin", "test", "tests", more[0], more[1])
 }
 
 // The scripts build the command where there's none, and it builds itself again when its sources have changed
 @(test)
 updated :: proc(t: ^testing.T) {
 	context.allocator = kept()
-	HOME :: #directory + "../.build/updated home"
+	HOME :: #directory + "../.out/updated home"
 	for folder in ([]string{"command", "build", "compiler", "packages/match", "packages/sim", "packages/native"}) {
 		os.remove_all(fmt.aprintf("%s/%s", HOME, folder)) // Of an earlier run
 		copy_files(t, fmt.aprintf("%s/%s", ROOT, folder), fmt.aprintf("%s/%s", HOME, folder))
 	}
-	write(t, HOME + "/cheetah.cmd", read(t, ROOT + "/cheetah.cmd"))
-	os.remove(HOME + "/.build/cheetah.exe")
+	os.remove(HOME + "/.out/cheetah" + EXE)
+	for name in ([]string{"cheetah", "cheetah.cmd"}) do write(t, fmt.aprintf("%s/%s", HOME, name), read(t, fmt.aprintf("%s/%s", ROOT, name)))
+	help :: proc(t: ^testing.T) -> string {
+		when ODIN_OS == .Windows {
+			return run(t, "cmd", "/c", `.\cheetah.cmd`, "help", "2>&1", dir = HOME)
+		} else {
+			return run(t, "sh", "-c", "sh ./cheetah help 2>&1", dir = HOME)
+		}
+	}
 	AGAIN :: "built again"
-	said := run(t, "cmd", "/c", `.\cheetah.cmd`, "help", "2>&1", dir = HOME)
+	said := help(t)
 	testing.expect(t, strings.contains(said, "usage: cheetah") && !strings.contains(said, AGAIN), said)
 	main := HOME + "/command/main.odin"
 	changed, _ := strings.replace(read(t, main), "usage: cheetah", "new usage: cheetah", 1)
 	write(t, main, changed)
-	said = run(t, "cmd", "/c", `.\cheetah.cmd`, "help", "2>&1", dir = HOME)
+	said = help(t)
 	testing.expect(t, strings.contains(said, "new usage: cheetah") && strings.contains(said, AGAIN), said)
-	said = run(t, "cmd", "/c", `.\cheetah.cmd`, "help", "2>&1", dir = HOME)
+	said = help(t)
 	testing.expect(t, strings.contains(said, "new usage: cheetah") && !strings.contains(said, AGAIN), said)
 }
 
@@ -178,7 +174,7 @@ settings :: proc(t: ^testing.T) {
 		{"wrong", `app_id = "a-b"`, ``},
 	}
 	for c in cases {
-		folder := fmt.aprintf("%s/small/.build/settings/%s", GAMES, c.name)
+		folder := fmt.aprintf("%s/small/.out/settings/%s", GAMES, c.name)
 		write(
 			t,
 			fmt.aprintf("%s/sim/rules.odin", folder),
@@ -206,7 +202,7 @@ settings :: proc(t: ^testing.T) {
 @(test)
 letters :: proc(t: ^testing.T) {
 	context.allocator = kept()
-	folder := fmt.aprintf("%s/small/.build/Rīga 空", GAMES)
+	folder := fmt.aprintf("%s/small/.out/Rīga 空", GAMES)
 	write(t, fmt.aprintf("%s/sim/lēvel.txt", folder), "as it was written")
 	number :: proc(t: ^testing.T, folder: string, n: int) -> build.Rules {
 		write(
@@ -259,7 +255,7 @@ import "cheetah:sim"
 @(test)
 many_files :: proc(t: ^testing.T) {
 	context.allocator = kept()
-	folder := fmt.aprintf("%s/misread/.build/many", GAMES)
+	folder := fmt.aprintf("%s/misread/.out/many", GAMES)
 	for n in 0 ..< 350 {
 		write(t, fmt.aprintf("%s/sim/rules_that_are_not_there_yet_%d.odin", folder, n), "package misread\n")
 	}
