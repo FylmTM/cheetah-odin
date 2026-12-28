@@ -90,6 +90,10 @@ main :: proc() {
 	if options.hidden do flags += {.WINDOW_HIDDEN}
 	rl.SetConfigFlags(flags)
 	rl.InitWindow(1280, 720, strings.clone_to_cstring(rules.SETTINGS.title))
+	if !rl.IsWindowReady() {
+		fmt.eprintln("no window can be opened here: raylib needs a screen and OpenGL 3.3")
+		os.exit(1)
+	}
 	defer rl.CloseWindow()
 	rl.SetExitKey(.KEY_NULL)
 

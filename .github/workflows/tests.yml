@@ -64,6 +64,9 @@ jobs:
           key: sdk-${{ matrix.odin }}-${{ hashFiles('build/sdk.odin', 'build/tools.odin') }}
 
       - name: Tests
+        # Only Linux gets a window: the other machines have no OpenGL
+        env:
+          CHEETAH_NO_WINDOW: ${{ runner.os != 'Linux' && 'yes' || '' }}
         run: |
           odin version
           screen=

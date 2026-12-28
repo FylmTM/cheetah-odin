@@ -13,7 +13,8 @@ cheetah odin test tests -debug "-define:ODIN_TEST_NAMES=tests.docs,tests.feature
 ```
 
 [GitHub Actions](../.github/workflows/tests.yml) runs the suite on Windows, macOS and Linux. On Linux the test `example`
-needs a display, and `xvfb-run -a` in front of the command gives it one. The test `features` needs .NET 8 or newer to check
+needs a display, and `xvfb-run -a` in front of the command gives it one. Where no window can be opened at all, as on GitHub's
+Windows and macOS machines, `CHEETAH_NO_WINDOW=yes` leaves out starting the example's program. The test `features` needs .NET 8 or newer to check
 the C#. Without it, it says so and checks the rest.
 
 Most tests build small games under `games/`. Look in each game's `.out` folder for generated code and binaries.

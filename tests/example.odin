@@ -129,6 +129,10 @@ example :: proc(t: ^testing.T) {
 	cheetah(t, "build", "example/rules", into, dir = ROOT)
 	cheetah(t, "odin", "test", "example/tests", "-vet", into, dir = ROOT)
 	cheetah(t, "odin", "build", "example", "-vet", into, dir = ROOT)
+	if os.get_env("CHEETAH_NO_WINDOW", context.allocator) != "" {
+		fmt.eprintln("example: it isn't started, as CHEETAH_NO_WINDOW says that no window can be opened here")
+		return
+	}
 	os.remove(ROOT + "/.out/tested/last.png")
 	said := run(
 		t,
