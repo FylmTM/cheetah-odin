@@ -7,436 +7,2591 @@ CASES :: 431
 
 one :: proc(out: ^Out, number: i32) {
 	switch number {
-	case 0: say(out, "abs_f"); for i in i32(0) ..< TIMES { r := sim.abs(a_f32(i, 0)); fold(out, r) }
-	case 1: say(out, "abs_f2"); for i in i32(0) ..< TIMES { r := sim.abs(a_f32_2(i, 0)); fold(out, r) }
-	case 2: say(out, "abs_f3"); for i in i32(0) ..< TIMES { r := sim.abs(a_f32_3(i, 0)); fold(out, r) }
-	case 3: say(out, "abs_f4"); for i in i32(0) ..< TIMES { r := sim.abs(a_f32_4(i, 0)); fold(out, r) }
-	case 4: say(out, "abs_d"); for i in i32(0) ..< TIMES { r := sim.abs(a_f64(i, 0)); fold(out, r) }
-	case 5: say(out, "abs_d2"); for i in i32(0) ..< TIMES { r := sim.abs(a_f64_2(i, 0)); fold(out, r) }
-	case 6: say(out, "abs_d3"); for i in i32(0) ..< TIMES { r := sim.abs(a_f64_3(i, 0)); fold(out, r) }
-	case 7: say(out, "abs_d4"); for i in i32(0) ..< TIMES { r := sim.abs(a_f64_4(i, 0)); fold(out, r) }
-	case 8: say(out, "abs_i"); for i in i32(0) ..< TIMES { r := sim.abs(a_i32(i, 0)); fold(out, r) }
-	case 9: say(out, "abs_i2"); for i in i32(0) ..< TIMES { r := sim.abs(a_i32_2(i, 0)); fold(out, r) }
-	case 10: say(out, "abs_i3"); for i in i32(0) ..< TIMES { r := sim.abs(a_i32_3(i, 0)); fold(out, r) }
-	case 11: say(out, "abs_i4"); for i in i32(0) ..< TIMES { r := sim.abs(a_i32_4(i, 0)); fold(out, r) }
-	case 12: say(out, "abs_l"); for i in i32(0) ..< TIMES { r := sim.abs(a_i64(i, 0)); fold(out, r) }
-	case 13: say(out, "sign_f"); for i in i32(0) ..< TIMES { r := sim.sign(a_f32(i, 0)); fold(out, r) }
-	case 14: say(out, "sign_f2"); for i in i32(0) ..< TIMES { r := sim.sign(a_f32_2(i, 0)); fold(out, r) }
-	case 15: say(out, "sign_f3"); for i in i32(0) ..< TIMES { r := sim.sign(a_f32_3(i, 0)); fold(out, r) }
-	case 16: say(out, "sign_f4"); for i in i32(0) ..< TIMES { r := sim.sign(a_f32_4(i, 0)); fold(out, r) }
-	case 17: say(out, "sign_d"); for i in i32(0) ..< TIMES { r := sim.sign(a_f64(i, 0)); fold(out, r) }
-	case 18: say(out, "sign_d2"); for i in i32(0) ..< TIMES { r := sim.sign(a_f64_2(i, 0)); fold(out, r) }
-	case 19: say(out, "sign_d3"); for i in i32(0) ..< TIMES { r := sim.sign(a_f64_3(i, 0)); fold(out, r) }
-	case 20: say(out, "sign_d4"); for i in i32(0) ..< TIMES { r := sim.sign(a_f64_4(i, 0)); fold(out, r) }
-	case 21: say(out, "sign_i"); for i in i32(0) ..< TIMES { r := sim.sign(a_i32(i, 0)); fold(out, r) }
-	case 22: say(out, "sign_i2"); for i in i32(0) ..< TIMES { r := sim.sign(a_i32_2(i, 0)); fold(out, r) }
-	case 23: say(out, "sign_i3"); for i in i32(0) ..< TIMES { r := sim.sign(a_i32_3(i, 0)); fold(out, r) }
-	case 24: say(out, "sign_i4"); for i in i32(0) ..< TIMES { r := sim.sign(a_i32_4(i, 0)); fold(out, r) }
-	case 25: say(out, "sign_l"); for i in i32(0) ..< TIMES { r := sim.sign(a_i64(i, 0)); fold(out, r) }
-	case 26: say(out, "min_f"); for i in i32(0) ..< TIMES { r := sim.min(a_f32(i, 0), a_f32(i, 1)); fold(out, r) }
-	case 27: say(out, "min_f2"); for i in i32(0) ..< TIMES { r := sim.min(a_f32_2(i, 0), a_f32_2(i, 1)); fold(out, r) }
-	case 28: say(out, "min_f3"); for i in i32(0) ..< TIMES { r := sim.min(a_f32_3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 29: say(out, "min_f4"); for i in i32(0) ..< TIMES { r := sim.min(a_f32_4(i, 0), a_f32_4(i, 1)); fold(out, r) }
-	case 30: say(out, "min_d"); for i in i32(0) ..< TIMES { r := sim.min(a_f64(i, 0), a_f64(i, 1)); fold(out, r) }
-	case 31: say(out, "min_d2"); for i in i32(0) ..< TIMES { r := sim.min(a_f64_2(i, 0), a_f64_2(i, 1)); fold(out, r) }
-	case 32: say(out, "min_d3"); for i in i32(0) ..< TIMES { r := sim.min(a_f64_3(i, 0), a_f64_3(i, 1)); fold(out, r) }
-	case 33: say(out, "min_d4"); for i in i32(0) ..< TIMES { r := sim.min(a_f64_4(i, 0), a_f64_4(i, 1)); fold(out, r) }
-	case 34: say(out, "min_i"); for i in i32(0) ..< TIMES { r := sim.min(a_i32(i, 0), a_i32(i, 1)); fold(out, r) }
-	case 35: say(out, "min_i2"); for i in i32(0) ..< TIMES { r := sim.min(a_i32_2(i, 0), a_i32_2(i, 1)); fold(out, r) }
-	case 36: say(out, "min_i3"); for i in i32(0) ..< TIMES { r := sim.min(a_i32_3(i, 0), a_i32_3(i, 1)); fold(out, r) }
-	case 37: say(out, "min_i4"); for i in i32(0) ..< TIMES { r := sim.min(a_i32_4(i, 0), a_i32_4(i, 1)); fold(out, r) }
-	case 38: say(out, "min_l"); for i in i32(0) ..< TIMES { r := sim.min(a_i64(i, 0), a_i64(i, 1)); fold(out, r) }
-	case 39: say(out, "max_f"); for i in i32(0) ..< TIMES { r := sim.max(a_f32(i, 0), a_f32(i, 1)); fold(out, r) }
-	case 40: say(out, "max_f2"); for i in i32(0) ..< TIMES { r := sim.max(a_f32_2(i, 0), a_f32_2(i, 1)); fold(out, r) }
-	case 41: say(out, "max_f3"); for i in i32(0) ..< TIMES { r := sim.max(a_f32_3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 42: say(out, "max_f4"); for i in i32(0) ..< TIMES { r := sim.max(a_f32_4(i, 0), a_f32_4(i, 1)); fold(out, r) }
-	case 43: say(out, "max_d"); for i in i32(0) ..< TIMES { r := sim.max(a_f64(i, 0), a_f64(i, 1)); fold(out, r) }
-	case 44: say(out, "max_d2"); for i in i32(0) ..< TIMES { r := sim.max(a_f64_2(i, 0), a_f64_2(i, 1)); fold(out, r) }
-	case 45: say(out, "max_d3"); for i in i32(0) ..< TIMES { r := sim.max(a_f64_3(i, 0), a_f64_3(i, 1)); fold(out, r) }
-	case 46: say(out, "max_d4"); for i in i32(0) ..< TIMES { r := sim.max(a_f64_4(i, 0), a_f64_4(i, 1)); fold(out, r) }
-	case 47: say(out, "max_i"); for i in i32(0) ..< TIMES { r := sim.max(a_i32(i, 0), a_i32(i, 1)); fold(out, r) }
-	case 48: say(out, "max_i2"); for i in i32(0) ..< TIMES { r := sim.max(a_i32_2(i, 0), a_i32_2(i, 1)); fold(out, r) }
-	case 49: say(out, "max_i3"); for i in i32(0) ..< TIMES { r := sim.max(a_i32_3(i, 0), a_i32_3(i, 1)); fold(out, r) }
-	case 50: say(out, "max_i4"); for i in i32(0) ..< TIMES { r := sim.max(a_i32_4(i, 0), a_i32_4(i, 1)); fold(out, r) }
-	case 51: say(out, "max_l"); for i in i32(0) ..< TIMES { r := sim.max(a_i64(i, 0), a_i64(i, 1)); fold(out, r) }
-	case 52: say(out, "clamp_f"); for i in i32(0) ..< TIMES { r := sim.clamp(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2)); fold(out, r) }
-	case 53: say(out, "clamp_f2"); for i in i32(0) ..< TIMES { r := sim.clamp(a_f32_2(i, 0), a_f32_2(i, 1), a_f32_2(i, 2)); fold(out, r) }
-	case 54: say(out, "clamp_f3"); for i in i32(0) ..< TIMES { r := sim.clamp(a_f32_3(i, 0), a_f32_3(i, 1), a_f32_3(i, 2)); fold(out, r) }
-	case 55: say(out, "clamp_f4"); for i in i32(0) ..< TIMES { r := sim.clamp(a_f32_4(i, 0), a_f32_4(i, 1), a_f32_4(i, 2)); fold(out, r) }
-	case 56: say(out, "clamp_d"); for i in i32(0) ..< TIMES { r := sim.clamp(a_f64(i, 0), a_f64(i, 1), a_f64(i, 2)); fold(out, r) }
-	case 57: say(out, "clamp_d2"); for i in i32(0) ..< TIMES { r := sim.clamp(a_f64_2(i, 0), a_f64_2(i, 1), a_f64_2(i, 2)); fold(out, r) }
-	case 58: say(out, "clamp_d3"); for i in i32(0) ..< TIMES { r := sim.clamp(a_f64_3(i, 0), a_f64_3(i, 1), a_f64_3(i, 2)); fold(out, r) }
-	case 59: say(out, "clamp_d4"); for i in i32(0) ..< TIMES { r := sim.clamp(a_f64_4(i, 0), a_f64_4(i, 1), a_f64_4(i, 2)); fold(out, r) }
-	case 60: say(out, "clamp_i"); for i in i32(0) ..< TIMES { r := sim.clamp(a_i32(i, 0), a_i32(i, 1), a_i32(i, 2)); fold(out, r) }
-	case 61: say(out, "clamp_i2"); for i in i32(0) ..< TIMES { r := sim.clamp(a_i32_2(i, 0), a_i32_2(i, 1), a_i32_2(i, 2)); fold(out, r) }
-	case 62: say(out, "clamp_i3"); for i in i32(0) ..< TIMES { r := sim.clamp(a_i32_3(i, 0), a_i32_3(i, 1), a_i32_3(i, 2)); fold(out, r) }
-	case 63: say(out, "clamp_i4"); for i in i32(0) ..< TIMES { r := sim.clamp(a_i32_4(i, 0), a_i32_4(i, 1), a_i32_4(i, 2)); fold(out, r) }
-	case 64: say(out, "clamp_l"); for i in i32(0) ..< TIMES { r := sim.clamp(a_i64(i, 0), a_i64(i, 1), a_i64(i, 2)); fold(out, r) }
-	case 65: say(out, "floor_f"); for i in i32(0) ..< TIMES { r := sim.floor(a_f32(i, 0)); fold(out, r) }
-	case 66: say(out, "floor_f2"); for i in i32(0) ..< TIMES { r := sim.floor(a_f32_2(i, 0)); fold(out, r) }
-	case 67: say(out, "floor_f3"); for i in i32(0) ..< TIMES { r := sim.floor(a_f32_3(i, 0)); fold(out, r) }
-	case 68: say(out, "floor_f4"); for i in i32(0) ..< TIMES { r := sim.floor(a_f32_4(i, 0)); fold(out, r) }
-	case 69: say(out, "floor_d"); for i in i32(0) ..< TIMES { r := sim.floor(a_f64(i, 0)); fold(out, r) }
-	case 70: say(out, "floor_d2"); for i in i32(0) ..< TIMES { r := sim.floor(a_f64_2(i, 0)); fold(out, r) }
-	case 71: say(out, "floor_d3"); for i in i32(0) ..< TIMES { r := sim.floor(a_f64_3(i, 0)); fold(out, r) }
-	case 72: say(out, "floor_d4"); for i in i32(0) ..< TIMES { r := sim.floor(a_f64_4(i, 0)); fold(out, r) }
-	case 73: say(out, "ceil_f"); for i in i32(0) ..< TIMES { r := sim.ceil(a_f32(i, 0)); fold(out, r) }
-	case 74: say(out, "ceil_f2"); for i in i32(0) ..< TIMES { r := sim.ceil(a_f32_2(i, 0)); fold(out, r) }
-	case 75: say(out, "ceil_f3"); for i in i32(0) ..< TIMES { r := sim.ceil(a_f32_3(i, 0)); fold(out, r) }
-	case 76: say(out, "ceil_f4"); for i in i32(0) ..< TIMES { r := sim.ceil(a_f32_4(i, 0)); fold(out, r) }
-	case 77: say(out, "ceil_d"); for i in i32(0) ..< TIMES { r := sim.ceil(a_f64(i, 0)); fold(out, r) }
-	case 78: say(out, "ceil_d2"); for i in i32(0) ..< TIMES { r := sim.ceil(a_f64_2(i, 0)); fold(out, r) }
-	case 79: say(out, "ceil_d3"); for i in i32(0) ..< TIMES { r := sim.ceil(a_f64_3(i, 0)); fold(out, r) }
-	case 80: say(out, "ceil_d4"); for i in i32(0) ..< TIMES { r := sim.ceil(a_f64_4(i, 0)); fold(out, r) }
-	case 81: say(out, "round_f"); for i in i32(0) ..< TIMES { r := sim.round(a_f32(i, 0)); fold(out, r) }
-	case 82: say(out, "round_f2"); for i in i32(0) ..< TIMES { r := sim.round(a_f32_2(i, 0)); fold(out, r) }
-	case 83: say(out, "round_f3"); for i in i32(0) ..< TIMES { r := sim.round(a_f32_3(i, 0)); fold(out, r) }
-	case 84: say(out, "round_f4"); for i in i32(0) ..< TIMES { r := sim.round(a_f32_4(i, 0)); fold(out, r) }
-	case 85: say(out, "round_d"); for i in i32(0) ..< TIMES { r := sim.round(a_f64(i, 0)); fold(out, r) }
-	case 86: say(out, "round_d2"); for i in i32(0) ..< TIMES { r := sim.round(a_f64_2(i, 0)); fold(out, r) }
-	case 87: say(out, "round_d3"); for i in i32(0) ..< TIMES { r := sim.round(a_f64_3(i, 0)); fold(out, r) }
-	case 88: say(out, "round_d4"); for i in i32(0) ..< TIMES { r := sim.round(a_f64_4(i, 0)); fold(out, r) }
-	case 89: say(out, "trunc_f"); for i in i32(0) ..< TIMES { r := sim.trunc(a_f32(i, 0)); fold(out, r) }
-	case 90: say(out, "trunc_f2"); for i in i32(0) ..< TIMES { r := sim.trunc(a_f32_2(i, 0)); fold(out, r) }
-	case 91: say(out, "trunc_f3"); for i in i32(0) ..< TIMES { r := sim.trunc(a_f32_3(i, 0)); fold(out, r) }
-	case 92: say(out, "trunc_f4"); for i in i32(0) ..< TIMES { r := sim.trunc(a_f32_4(i, 0)); fold(out, r) }
-	case 93: say(out, "trunc_d"); for i in i32(0) ..< TIMES { r := sim.trunc(a_f64(i, 0)); fold(out, r) }
-	case 94: say(out, "trunc_d2"); for i in i32(0) ..< TIMES { r := sim.trunc(a_f64_2(i, 0)); fold(out, r) }
-	case 95: say(out, "trunc_d3"); for i in i32(0) ..< TIMES { r := sim.trunc(a_f64_3(i, 0)); fold(out, r) }
-	case 96: say(out, "trunc_d4"); for i in i32(0) ..< TIMES { r := sim.trunc(a_f64_4(i, 0)); fold(out, r) }
-	case 97: say(out, "frac_f"); for i in i32(0) ..< TIMES { r := sim.frac(a_f32(i, 0)); fold(out, r) }
-	case 98: say(out, "frac_f2"); for i in i32(0) ..< TIMES { r := sim.frac(a_f32_2(i, 0)); fold(out, r) }
-	case 99: say(out, "frac_f3"); for i in i32(0) ..< TIMES { r := sim.frac(a_f32_3(i, 0)); fold(out, r) }
-	case 100: say(out, "frac_f4"); for i in i32(0) ..< TIMES { r := sim.frac(a_f32_4(i, 0)); fold(out, r) }
-	case 101: say(out, "frac_d"); for i in i32(0) ..< TIMES { r := sim.frac(a_f64(i, 0)); fold(out, r) }
-	case 102: say(out, "frac_d2"); for i in i32(0) ..< TIMES { r := sim.frac(a_f64_2(i, 0)); fold(out, r) }
-	case 103: say(out, "frac_d3"); for i in i32(0) ..< TIMES { r := sim.frac(a_f64_3(i, 0)); fold(out, r) }
-	case 104: say(out, "frac_d4"); for i in i32(0) ..< TIMES { r := sim.frac(a_f64_4(i, 0)); fold(out, r) }
-	case 105: say(out, "sqrt_f"); for i in i32(0) ..< TIMES { r := sim.sqrt(a_f32(i, 0)); fold(out, r) }
-	case 106: say(out, "sqrt_f2"); for i in i32(0) ..< TIMES { r := sim.sqrt(a_f32_2(i, 0)); fold(out, r) }
-	case 107: say(out, "sqrt_f3"); for i in i32(0) ..< TIMES { r := sim.sqrt(a_f32_3(i, 0)); fold(out, r) }
-	case 108: say(out, "sqrt_f4"); for i in i32(0) ..< TIMES { r := sim.sqrt(a_f32_4(i, 0)); fold(out, r) }
-	case 109: say(out, "sqrt_d"); for i in i32(0) ..< TIMES { r := sim.sqrt(a_f64(i, 0)); fold(out, r) }
-	case 110: say(out, "sqrt_d2"); for i in i32(0) ..< TIMES { r := sim.sqrt(a_f64_2(i, 0)); fold(out, r) }
-	case 111: say(out, "sqrt_d3"); for i in i32(0) ..< TIMES { r := sim.sqrt(a_f64_3(i, 0)); fold(out, r) }
-	case 112: say(out, "sqrt_d4"); for i in i32(0) ..< TIMES { r := sim.sqrt(a_f64_4(i, 0)); fold(out, r) }
-	case 113: say(out, "rsqrt_f"); for i in i32(0) ..< TIMES { r := sim.rsqrt(a_f32(i, 0)); fold(out, r) }
-	case 114: say(out, "rsqrt_f2"); for i in i32(0) ..< TIMES { r := sim.rsqrt(a_f32_2(i, 0)); fold(out, r) }
-	case 115: say(out, "rsqrt_f3"); for i in i32(0) ..< TIMES { r := sim.rsqrt(a_f32_3(i, 0)); fold(out, r) }
-	case 116: say(out, "rsqrt_f4"); for i in i32(0) ..< TIMES { r := sim.rsqrt(a_f32_4(i, 0)); fold(out, r) }
-	case 117: say(out, "rsqrt_d"); for i in i32(0) ..< TIMES { r := sim.rsqrt(a_f64(i, 0)); fold(out, r) }
-	case 118: say(out, "rsqrt_d2"); for i in i32(0) ..< TIMES { r := sim.rsqrt(a_f64_2(i, 0)); fold(out, r) }
-	case 119: say(out, "rsqrt_d3"); for i in i32(0) ..< TIMES { r := sim.rsqrt(a_f64_3(i, 0)); fold(out, r) }
-	case 120: say(out, "rsqrt_d4"); for i in i32(0) ..< TIMES { r := sim.rsqrt(a_f64_4(i, 0)); fold(out, r) }
-	case 121: say(out, "saturate_f"); for i in i32(0) ..< TIMES { r := sim.saturate(a_f32(i, 0)); fold(out, r) }
-	case 122: say(out, "saturate_f2"); for i in i32(0) ..< TIMES { r := sim.saturate(a_f32_2(i, 0)); fold(out, r) }
-	case 123: say(out, "saturate_f3"); for i in i32(0) ..< TIMES { r := sim.saturate(a_f32_3(i, 0)); fold(out, r) }
-	case 124: say(out, "saturate_f4"); for i in i32(0) ..< TIMES { r := sim.saturate(a_f32_4(i, 0)); fold(out, r) }
-	case 125: say(out, "saturate_d"); for i in i32(0) ..< TIMES { r := sim.saturate(a_f64(i, 0)); fold(out, r) }
-	case 126: say(out, "saturate_d2"); for i in i32(0) ..< TIMES { r := sim.saturate(a_f64_2(i, 0)); fold(out, r) }
-	case 127: say(out, "saturate_d3"); for i in i32(0) ..< TIMES { r := sim.saturate(a_f64_3(i, 0)); fold(out, r) }
-	case 128: say(out, "saturate_d4"); for i in i32(0) ..< TIMES { r := sim.saturate(a_f64_4(i, 0)); fold(out, r) }
-	case 129: say(out, "radians_f"); for i in i32(0) ..< TIMES { r := sim.radians(a_f32(i, 0)); fold(out, r) }
-	case 130: say(out, "radians_f2"); for i in i32(0) ..< TIMES { r := sim.radians(a_f32_2(i, 0)); fold(out, r) }
-	case 131: say(out, "radians_f3"); for i in i32(0) ..< TIMES { r := sim.radians(a_f32_3(i, 0)); fold(out, r) }
-	case 132: say(out, "radians_f4"); for i in i32(0) ..< TIMES { r := sim.radians(a_f32_4(i, 0)); fold(out, r) }
-	case 133: say(out, "radians_d"); for i in i32(0) ..< TIMES { r := sim.radians(a_f64(i, 0)); fold(out, r) }
-	case 134: say(out, "radians_d2"); for i in i32(0) ..< TIMES { r := sim.radians(a_f64_2(i, 0)); fold(out, r) }
-	case 135: say(out, "radians_d3"); for i in i32(0) ..< TIMES { r := sim.radians(a_f64_3(i, 0)); fold(out, r) }
-	case 136: say(out, "radians_d4"); for i in i32(0) ..< TIMES { r := sim.radians(a_f64_4(i, 0)); fold(out, r) }
-	case 137: say(out, "degrees_f"); for i in i32(0) ..< TIMES { r := sim.degrees(a_f32(i, 0)); fold(out, r) }
-	case 138: say(out, "degrees_f2"); for i in i32(0) ..< TIMES { r := sim.degrees(a_f32_2(i, 0)); fold(out, r) }
-	case 139: say(out, "degrees_f3"); for i in i32(0) ..< TIMES { r := sim.degrees(a_f32_3(i, 0)); fold(out, r) }
-	case 140: say(out, "degrees_f4"); for i in i32(0) ..< TIMES { r := sim.degrees(a_f32_4(i, 0)); fold(out, r) }
-	case 141: say(out, "degrees_d"); for i in i32(0) ..< TIMES { r := sim.degrees(a_f64(i, 0)); fold(out, r) }
-	case 142: say(out, "degrees_d2"); for i in i32(0) ..< TIMES { r := sim.degrees(a_f64_2(i, 0)); fold(out, r) }
-	case 143: say(out, "degrees_d3"); for i in i32(0) ..< TIMES { r := sim.degrees(a_f64_3(i, 0)); fold(out, r) }
-	case 144: say(out, "degrees_d4"); for i in i32(0) ..< TIMES { r := sim.degrees(a_f64_4(i, 0)); fold(out, r) }
-	case 145: say(out, "sin_f"); for i in i32(0) ..< TIMES { r := sim.sin(a_f32(i, 0)); fold(out, r) }
-	case 146: say(out, "sin_f2"); for i in i32(0) ..< TIMES { r := sim.sin(a_f32_2(i, 0)); fold(out, r) }
-	case 147: say(out, "sin_f3"); for i in i32(0) ..< TIMES { r := sim.sin(a_f32_3(i, 0)); fold(out, r) }
-	case 148: say(out, "sin_f4"); for i in i32(0) ..< TIMES { r := sim.sin(a_f32_4(i, 0)); fold(out, r) }
-	case 149: say(out, "sin_d"); for i in i32(0) ..< TIMES { r := sim.sin(a_f64(i, 0)); fold(out, r) }
-	case 150: say(out, "sin_d2"); for i in i32(0) ..< TIMES { r := sim.sin(a_f64_2(i, 0)); fold(out, r) }
-	case 151: say(out, "sin_d3"); for i in i32(0) ..< TIMES { r := sim.sin(a_f64_3(i, 0)); fold(out, r) }
-	case 152: say(out, "sin_d4"); for i in i32(0) ..< TIMES { r := sim.sin(a_f64_4(i, 0)); fold(out, r) }
-	case 153: say(out, "cos_f"); for i in i32(0) ..< TIMES { r := sim.cos(a_f32(i, 0)); fold(out, r) }
-	case 154: say(out, "cos_f2"); for i in i32(0) ..< TIMES { r := sim.cos(a_f32_2(i, 0)); fold(out, r) }
-	case 155: say(out, "cos_f3"); for i in i32(0) ..< TIMES { r := sim.cos(a_f32_3(i, 0)); fold(out, r) }
-	case 156: say(out, "cos_f4"); for i in i32(0) ..< TIMES { r := sim.cos(a_f32_4(i, 0)); fold(out, r) }
-	case 157: say(out, "cos_d"); for i in i32(0) ..< TIMES { r := sim.cos(a_f64(i, 0)); fold(out, r) }
-	case 158: say(out, "cos_d2"); for i in i32(0) ..< TIMES { r := sim.cos(a_f64_2(i, 0)); fold(out, r) }
-	case 159: say(out, "cos_d3"); for i in i32(0) ..< TIMES { r := sim.cos(a_f64_3(i, 0)); fold(out, r) }
-	case 160: say(out, "cos_d4"); for i in i32(0) ..< TIMES { r := sim.cos(a_f64_4(i, 0)); fold(out, r) }
-	case 161: say(out, "tan_f"); for i in i32(0) ..< TIMES { r := sim.tan(a_f32(i, 0)); fold(out, r) }
-	case 162: say(out, "tan_f2"); for i in i32(0) ..< TIMES { r := sim.tan(a_f32_2(i, 0)); fold(out, r) }
-	case 163: say(out, "tan_f3"); for i in i32(0) ..< TIMES { r := sim.tan(a_f32_3(i, 0)); fold(out, r) }
-	case 164: say(out, "tan_f4"); for i in i32(0) ..< TIMES { r := sim.tan(a_f32_4(i, 0)); fold(out, r) }
-	case 165: say(out, "tan_d"); for i in i32(0) ..< TIMES { r := sim.tan(a_f64(i, 0)); fold(out, r) }
-	case 166: say(out, "tan_d2"); for i in i32(0) ..< TIMES { r := sim.tan(a_f64_2(i, 0)); fold(out, r) }
-	case 167: say(out, "tan_d3"); for i in i32(0) ..< TIMES { r := sim.tan(a_f64_3(i, 0)); fold(out, r) }
-	case 168: say(out, "tan_d4"); for i in i32(0) ..< TIMES { r := sim.tan(a_f64_4(i, 0)); fold(out, r) }
-	case 169: say(out, "asin_f"); for i in i32(0) ..< TIMES { r := sim.asin(a_f32(i, 0)); fold(out, r) }
-	case 170: say(out, "asin_f2"); for i in i32(0) ..< TIMES { r := sim.asin(a_f32_2(i, 0)); fold(out, r) }
-	case 171: say(out, "asin_f3"); for i in i32(0) ..< TIMES { r := sim.asin(a_f32_3(i, 0)); fold(out, r) }
-	case 172: say(out, "asin_f4"); for i in i32(0) ..< TIMES { r := sim.asin(a_f32_4(i, 0)); fold(out, r) }
-	case 173: say(out, "asin_d"); for i in i32(0) ..< TIMES { r := sim.asin(a_f64(i, 0)); fold(out, r) }
-	case 174: say(out, "asin_d2"); for i in i32(0) ..< TIMES { r := sim.asin(a_f64_2(i, 0)); fold(out, r) }
-	case 175: say(out, "asin_d3"); for i in i32(0) ..< TIMES { r := sim.asin(a_f64_3(i, 0)); fold(out, r) }
-	case 176: say(out, "asin_d4"); for i in i32(0) ..< TIMES { r := sim.asin(a_f64_4(i, 0)); fold(out, r) }
-	case 177: say(out, "acos_f"); for i in i32(0) ..< TIMES { r := sim.acos(a_f32(i, 0)); fold(out, r) }
-	case 178: say(out, "acos_f2"); for i in i32(0) ..< TIMES { r := sim.acos(a_f32_2(i, 0)); fold(out, r) }
-	case 179: say(out, "acos_f3"); for i in i32(0) ..< TIMES { r := sim.acos(a_f32_3(i, 0)); fold(out, r) }
-	case 180: say(out, "acos_f4"); for i in i32(0) ..< TIMES { r := sim.acos(a_f32_4(i, 0)); fold(out, r) }
-	case 181: say(out, "acos_d"); for i in i32(0) ..< TIMES { r := sim.acos(a_f64(i, 0)); fold(out, r) }
-	case 182: say(out, "acos_d2"); for i in i32(0) ..< TIMES { r := sim.acos(a_f64_2(i, 0)); fold(out, r) }
-	case 183: say(out, "acos_d3"); for i in i32(0) ..< TIMES { r := sim.acos(a_f64_3(i, 0)); fold(out, r) }
-	case 184: say(out, "acos_d4"); for i in i32(0) ..< TIMES { r := sim.acos(a_f64_4(i, 0)); fold(out, r) }
-	case 185: say(out, "atan_f"); for i in i32(0) ..< TIMES { r := sim.atan(a_f32(i, 0)); fold(out, r) }
-	case 186: say(out, "atan_f2"); for i in i32(0) ..< TIMES { r := sim.atan(a_f32_2(i, 0)); fold(out, r) }
-	case 187: say(out, "atan_f3"); for i in i32(0) ..< TIMES { r := sim.atan(a_f32_3(i, 0)); fold(out, r) }
-	case 188: say(out, "atan_f4"); for i in i32(0) ..< TIMES { r := sim.atan(a_f32_4(i, 0)); fold(out, r) }
-	case 189: say(out, "atan_d"); for i in i32(0) ..< TIMES { r := sim.atan(a_f64(i, 0)); fold(out, r) }
-	case 190: say(out, "atan_d2"); for i in i32(0) ..< TIMES { r := sim.atan(a_f64_2(i, 0)); fold(out, r) }
-	case 191: say(out, "atan_d3"); for i in i32(0) ..< TIMES { r := sim.atan(a_f64_3(i, 0)); fold(out, r) }
-	case 192: say(out, "atan_d4"); for i in i32(0) ..< TIMES { r := sim.atan(a_f64_4(i, 0)); fold(out, r) }
-	case 193: say(out, "atan2_f"); for i in i32(0) ..< TIMES { r := sim.atan2(a_f32(i, 0), a_f32(i, 1)); fold(out, r) }
-	case 194: say(out, "atan2_f2"); for i in i32(0) ..< TIMES { r := sim.atan2(a_f32_2(i, 0), a_f32_2(i, 1)); fold(out, r) }
-	case 195: say(out, "atan2_f3"); for i in i32(0) ..< TIMES { r := sim.atan2(a_f32_3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 196: say(out, "atan2_f4"); for i in i32(0) ..< TIMES { r := sim.atan2(a_f32_4(i, 0), a_f32_4(i, 1)); fold(out, r) }
-	case 197: say(out, "atan2_d"); for i in i32(0) ..< TIMES { r := sim.atan2(a_f64(i, 0), a_f64(i, 1)); fold(out, r) }
-	case 198: say(out, "atan2_d2"); for i in i32(0) ..< TIMES { r := sim.atan2(a_f64_2(i, 0), a_f64_2(i, 1)); fold(out, r) }
-	case 199: say(out, "atan2_d3"); for i in i32(0) ..< TIMES { r := sim.atan2(a_f64_3(i, 0), a_f64_3(i, 1)); fold(out, r) }
-	case 200: say(out, "atan2_d4"); for i in i32(0) ..< TIMES { r := sim.atan2(a_f64_4(i, 0), a_f64_4(i, 1)); fold(out, r) }
-	case 201: say(out, "exp_f"); for i in i32(0) ..< TIMES { r := sim.exp(a_f32(i, 0)); fold(out, r) }
-	case 202: say(out, "exp_f2"); for i in i32(0) ..< TIMES { r := sim.exp(a_f32_2(i, 0)); fold(out, r) }
-	case 203: say(out, "exp_f3"); for i in i32(0) ..< TIMES { r := sim.exp(a_f32_3(i, 0)); fold(out, r) }
-	case 204: say(out, "exp_f4"); for i in i32(0) ..< TIMES { r := sim.exp(a_f32_4(i, 0)); fold(out, r) }
-	case 205: say(out, "exp_d"); for i in i32(0) ..< TIMES { r := sim.exp(a_f64(i, 0)); fold(out, r) }
-	case 206: say(out, "exp_d2"); for i in i32(0) ..< TIMES { r := sim.exp(a_f64_2(i, 0)); fold(out, r) }
-	case 207: say(out, "exp_d3"); for i in i32(0) ..< TIMES { r := sim.exp(a_f64_3(i, 0)); fold(out, r) }
-	case 208: say(out, "exp_d4"); for i in i32(0) ..< TIMES { r := sim.exp(a_f64_4(i, 0)); fold(out, r) }
-	case 209: say(out, "exp2_f"); for i in i32(0) ..< TIMES { r := sim.exp2(a_f32(i, 0)); fold(out, r) }
-	case 210: say(out, "exp2_f2"); for i in i32(0) ..< TIMES { r := sim.exp2(a_f32_2(i, 0)); fold(out, r) }
-	case 211: say(out, "exp2_f3"); for i in i32(0) ..< TIMES { r := sim.exp2(a_f32_3(i, 0)); fold(out, r) }
-	case 212: say(out, "exp2_f4"); for i in i32(0) ..< TIMES { r := sim.exp2(a_f32_4(i, 0)); fold(out, r) }
-	case 213: say(out, "exp2_d"); for i in i32(0) ..< TIMES { r := sim.exp2(a_f64(i, 0)); fold(out, r) }
-	case 214: say(out, "exp2_d2"); for i in i32(0) ..< TIMES { r := sim.exp2(a_f64_2(i, 0)); fold(out, r) }
-	case 215: say(out, "exp2_d3"); for i in i32(0) ..< TIMES { r := sim.exp2(a_f64_3(i, 0)); fold(out, r) }
-	case 216: say(out, "exp2_d4"); for i in i32(0) ..< TIMES { r := sim.exp2(a_f64_4(i, 0)); fold(out, r) }
-	case 217: say(out, "log_f"); for i in i32(0) ..< TIMES { r := sim.log(a_f32(i, 0)); fold(out, r) }
-	case 218: say(out, "log_f2"); for i in i32(0) ..< TIMES { r := sim.log(a_f32_2(i, 0)); fold(out, r) }
-	case 219: say(out, "log_f3"); for i in i32(0) ..< TIMES { r := sim.log(a_f32_3(i, 0)); fold(out, r) }
-	case 220: say(out, "log_f4"); for i in i32(0) ..< TIMES { r := sim.log(a_f32_4(i, 0)); fold(out, r) }
-	case 221: say(out, "log_d"); for i in i32(0) ..< TIMES { r := sim.log(a_f64(i, 0)); fold(out, r) }
-	case 222: say(out, "log_d2"); for i in i32(0) ..< TIMES { r := sim.log(a_f64_2(i, 0)); fold(out, r) }
-	case 223: say(out, "log_d3"); for i in i32(0) ..< TIMES { r := sim.log(a_f64_3(i, 0)); fold(out, r) }
-	case 224: say(out, "log_d4"); for i in i32(0) ..< TIMES { r := sim.log(a_f64_4(i, 0)); fold(out, r) }
-	case 225: say(out, "log2_f"); for i in i32(0) ..< TIMES { r := sim.log2(a_f32(i, 0)); fold(out, r) }
-	case 226: say(out, "log2_f2"); for i in i32(0) ..< TIMES { r := sim.log2(a_f32_2(i, 0)); fold(out, r) }
-	case 227: say(out, "log2_f3"); for i in i32(0) ..< TIMES { r := sim.log2(a_f32_3(i, 0)); fold(out, r) }
-	case 228: say(out, "log2_f4"); for i in i32(0) ..< TIMES { r := sim.log2(a_f32_4(i, 0)); fold(out, r) }
-	case 229: say(out, "log2_d"); for i in i32(0) ..< TIMES { r := sim.log2(a_f64(i, 0)); fold(out, r) }
-	case 230: say(out, "log2_d2"); for i in i32(0) ..< TIMES { r := sim.log2(a_f64_2(i, 0)); fold(out, r) }
-	case 231: say(out, "log2_d3"); for i in i32(0) ..< TIMES { r := sim.log2(a_f64_3(i, 0)); fold(out, r) }
-	case 232: say(out, "log2_d4"); for i in i32(0) ..< TIMES { r := sim.log2(a_f64_4(i, 0)); fold(out, r) }
-	case 233: say(out, "log10_f"); for i in i32(0) ..< TIMES { r := sim.log10(a_f32(i, 0)); fold(out, r) }
-	case 234: say(out, "log10_f2"); for i in i32(0) ..< TIMES { r := sim.log10(a_f32_2(i, 0)); fold(out, r) }
-	case 235: say(out, "log10_f3"); for i in i32(0) ..< TIMES { r := sim.log10(a_f32_3(i, 0)); fold(out, r) }
-	case 236: say(out, "log10_f4"); for i in i32(0) ..< TIMES { r := sim.log10(a_f32_4(i, 0)); fold(out, r) }
-	case 237: say(out, "log10_d"); for i in i32(0) ..< TIMES { r := sim.log10(a_f64(i, 0)); fold(out, r) }
-	case 238: say(out, "log10_d2"); for i in i32(0) ..< TIMES { r := sim.log10(a_f64_2(i, 0)); fold(out, r) }
-	case 239: say(out, "log10_d3"); for i in i32(0) ..< TIMES { r := sim.log10(a_f64_3(i, 0)); fold(out, r) }
-	case 240: say(out, "log10_d4"); for i in i32(0) ..< TIMES { r := sim.log10(a_f64_4(i, 0)); fold(out, r) }
-	case 241: say(out, "pow_f"); for i in i32(0) ..< TIMES { r := sim.pow(a_f32(i, 0), a_f32(i, 1)); fold(out, r) }
-	case 242: say(out, "pow_f2"); for i in i32(0) ..< TIMES { r := sim.pow(a_f32_2(i, 0), a_f32_2(i, 1)); fold(out, r) }
-	case 243: say(out, "pow_f3"); for i in i32(0) ..< TIMES { r := sim.pow(a_f32_3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 244: say(out, "pow_f4"); for i in i32(0) ..< TIMES { r := sim.pow(a_f32_4(i, 0), a_f32_4(i, 1)); fold(out, r) }
-	case 245: say(out, "pow_d"); for i in i32(0) ..< TIMES { r := sim.pow(a_f64(i, 0), a_f64(i, 1)); fold(out, r) }
-	case 246: say(out, "pow_d2"); for i in i32(0) ..< TIMES { r := sim.pow(a_f64_2(i, 0), a_f64_2(i, 1)); fold(out, r) }
-	case 247: say(out, "pow_d3"); for i in i32(0) ..< TIMES { r := sim.pow(a_f64_3(i, 0), a_f64_3(i, 1)); fold(out, r) }
-	case 248: say(out, "pow_d4"); for i in i32(0) ..< TIMES { r := sim.pow(a_f64_4(i, 0), a_f64_4(i, 1)); fold(out, r) }
-	case 249: say(out, "step_f"); for i in i32(0) ..< TIMES { r := sim.step(a_f32(i, 0), a_f32(i, 1)); fold(out, r) }
-	case 250: say(out, "step_f2"); for i in i32(0) ..< TIMES { r := sim.step(a_f32_2(i, 0), a_f32_2(i, 1)); fold(out, r) }
-	case 251: say(out, "step_f3"); for i in i32(0) ..< TIMES { r := sim.step(a_f32_3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 252: say(out, "step_f4"); for i in i32(0) ..< TIMES { r := sim.step(a_f32_4(i, 0), a_f32_4(i, 1)); fold(out, r) }
-	case 253: say(out, "step_d"); for i in i32(0) ..< TIMES { r := sim.step(a_f64(i, 0), a_f64(i, 1)); fold(out, r) }
-	case 254: say(out, "step_d2"); for i in i32(0) ..< TIMES { r := sim.step(a_f64_2(i, 0), a_f64_2(i, 1)); fold(out, r) }
-	case 255: say(out, "step_d3"); for i in i32(0) ..< TIMES { r := sim.step(a_f64_3(i, 0), a_f64_3(i, 1)); fold(out, r) }
-	case 256: say(out, "step_d4"); for i in i32(0) ..< TIMES { r := sim.step(a_f64_4(i, 0), a_f64_4(i, 1)); fold(out, r) }
-	case 257: say(out, "lerp_f"); for i in i32(0) ..< TIMES { r := sim.lerp(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2)); fold(out, r) }
-	case 258: say(out, "lerp_f2"); for i in i32(0) ..< TIMES { r := sim.lerp(a_f32_2(i, 0), a_f32_2(i, 1), a_f32_2(i, 2)); fold(out, r) }
-	case 259: say(out, "lerp_f3"); for i in i32(0) ..< TIMES { r := sim.lerp(a_f32_3(i, 0), a_f32_3(i, 1), a_f32_3(i, 2)); fold(out, r) }
-	case 260: say(out, "lerp_f4"); for i in i32(0) ..< TIMES { r := sim.lerp(a_f32_4(i, 0), a_f32_4(i, 1), a_f32_4(i, 2)); fold(out, r) }
-	case 261: say(out, "lerp_d"); for i in i32(0) ..< TIMES { r := sim.lerp(a_f64(i, 0), a_f64(i, 1), a_f64(i, 2)); fold(out, r) }
-	case 262: say(out, "lerp_d2"); for i in i32(0) ..< TIMES { r := sim.lerp(a_f64_2(i, 0), a_f64_2(i, 1), a_f64_2(i, 2)); fold(out, r) }
-	case 263: say(out, "lerp_d3"); for i in i32(0) ..< TIMES { r := sim.lerp(a_f64_3(i, 0), a_f64_3(i, 1), a_f64_3(i, 2)); fold(out, r) }
-	case 264: say(out, "lerp_d4"); for i in i32(0) ..< TIMES { r := sim.lerp(a_f64_4(i, 0), a_f64_4(i, 1), a_f64_4(i, 2)); fold(out, r) }
-	case 265: say(out, "unlerp_f"); for i in i32(0) ..< TIMES { r := sim.unlerp(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2)); fold(out, r) }
-	case 266: say(out, "unlerp_f2"); for i in i32(0) ..< TIMES { r := sim.unlerp(a_f32_2(i, 0), a_f32_2(i, 1), a_f32_2(i, 2)); fold(out, r) }
-	case 267: say(out, "unlerp_f3"); for i in i32(0) ..< TIMES { r := sim.unlerp(a_f32_3(i, 0), a_f32_3(i, 1), a_f32_3(i, 2)); fold(out, r) }
-	case 268: say(out, "unlerp_f4"); for i in i32(0) ..< TIMES { r := sim.unlerp(a_f32_4(i, 0), a_f32_4(i, 1), a_f32_4(i, 2)); fold(out, r) }
-	case 269: say(out, "unlerp_d"); for i in i32(0) ..< TIMES { r := sim.unlerp(a_f64(i, 0), a_f64(i, 1), a_f64(i, 2)); fold(out, r) }
-	case 270: say(out, "unlerp_d2"); for i in i32(0) ..< TIMES { r := sim.unlerp(a_f64_2(i, 0), a_f64_2(i, 1), a_f64_2(i, 2)); fold(out, r) }
-	case 271: say(out, "unlerp_d3"); for i in i32(0) ..< TIMES { r := sim.unlerp(a_f64_3(i, 0), a_f64_3(i, 1), a_f64_3(i, 2)); fold(out, r) }
-	case 272: say(out, "unlerp_d4"); for i in i32(0) ..< TIMES { r := sim.unlerp(a_f64_4(i, 0), a_f64_4(i, 1), a_f64_4(i, 2)); fold(out, r) }
-	case 273: say(out, "smooth_step_f"); for i in i32(0) ..< TIMES { r := sim.smooth_step(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2)); fold(out, r) }
-	case 274: say(out, "smooth_step_f2"); for i in i32(0) ..< TIMES { r := sim.smooth_step(a_f32_2(i, 0), a_f32_2(i, 1), a_f32_2(i, 2)); fold(out, r) }
-	case 275: say(out, "smooth_step_f3"); for i in i32(0) ..< TIMES { r := sim.smooth_step(a_f32_3(i, 0), a_f32_3(i, 1), a_f32_3(i, 2)); fold(out, r) }
-	case 276: say(out, "smooth_step_f4"); for i in i32(0) ..< TIMES { r := sim.smooth_step(a_f32_4(i, 0), a_f32_4(i, 1), a_f32_4(i, 2)); fold(out, r) }
-	case 277: say(out, "smooth_step_d"); for i in i32(0) ..< TIMES { r := sim.smooth_step(a_f64(i, 0), a_f64(i, 1), a_f64(i, 2)); fold(out, r) }
-	case 278: say(out, "smooth_step_d2"); for i in i32(0) ..< TIMES { r := sim.smooth_step(a_f64_2(i, 0), a_f64_2(i, 1), a_f64_2(i, 2)); fold(out, r) }
-	case 279: say(out, "smooth_step_d3"); for i in i32(0) ..< TIMES { r := sim.smooth_step(a_f64_3(i, 0), a_f64_3(i, 1), a_f64_3(i, 2)); fold(out, r) }
-	case 280: say(out, "smooth_step_d4"); for i in i32(0) ..< TIMES { r := sim.smooth_step(a_f64_4(i, 0), a_f64_4(i, 1), a_f64_4(i, 2)); fold(out, r) }
-	case 281: say(out, "dot_f2"); for i in i32(0) ..< TIMES { r := sim.dot(a_f32_2(i, 0), a_f32_2(i, 1)); fold(out, r) }
-	case 282: say(out, "dot_f3"); for i in i32(0) ..< TIMES { r := sim.dot(a_f32_3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 283: say(out, "dot_f4"); for i in i32(0) ..< TIMES { r := sim.dot(a_f32_4(i, 0), a_f32_4(i, 1)); fold(out, r) }
-	case 284: say(out, "dot_d2"); for i in i32(0) ..< TIMES { r := sim.dot(a_f64_2(i, 0), a_f64_2(i, 1)); fold(out, r) }
-	case 285: say(out, "dot_d3"); for i in i32(0) ..< TIMES { r := sim.dot(a_f64_3(i, 0), a_f64_3(i, 1)); fold(out, r) }
-	case 286: say(out, "dot_d4"); for i in i32(0) ..< TIMES { r := sim.dot(a_f64_4(i, 0), a_f64_4(i, 1)); fold(out, r) }
-	case 287: say(out, "length_f2"); for i in i32(0) ..< TIMES { r := sim.length(a_f32_2(i, 0)); fold(out, r) }
-	case 288: say(out, "length_f3"); for i in i32(0) ..< TIMES { r := sim.length(a_f32_3(i, 0)); fold(out, r) }
-	case 289: say(out, "length_f4"); for i in i32(0) ..< TIMES { r := sim.length(a_f32_4(i, 0)); fold(out, r) }
-	case 290: say(out, "length_d2"); for i in i32(0) ..< TIMES { r := sim.length(a_f64_2(i, 0)); fold(out, r) }
-	case 291: say(out, "length_d3"); for i in i32(0) ..< TIMES { r := sim.length(a_f64_3(i, 0)); fold(out, r) }
-	case 292: say(out, "length_d4"); for i in i32(0) ..< TIMES { r := sim.length(a_f64_4(i, 0)); fold(out, r) }
-	case 293: say(out, "length_sq_f2"); for i in i32(0) ..< TIMES { r := sim.length_sq(a_f32_2(i, 0)); fold(out, r) }
-	case 294: say(out, "length_sq_f3"); for i in i32(0) ..< TIMES { r := sim.length_sq(a_f32_3(i, 0)); fold(out, r) }
-	case 295: say(out, "length_sq_f4"); for i in i32(0) ..< TIMES { r := sim.length_sq(a_f32_4(i, 0)); fold(out, r) }
-	case 296: say(out, "length_sq_d2"); for i in i32(0) ..< TIMES { r := sim.length_sq(a_f64_2(i, 0)); fold(out, r) }
-	case 297: say(out, "length_sq_d3"); for i in i32(0) ..< TIMES { r := sim.length_sq(a_f64_3(i, 0)); fold(out, r) }
-	case 298: say(out, "length_sq_d4"); for i in i32(0) ..< TIMES { r := sim.length_sq(a_f64_4(i, 0)); fold(out, r) }
-	case 299: say(out, "distance_f2"); for i in i32(0) ..< TIMES { r := sim.distance(a_f32_2(i, 0), a_f32_2(i, 1)); fold(out, r) }
-	case 300: say(out, "distance_f3"); for i in i32(0) ..< TIMES { r := sim.distance(a_f32_3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 301: say(out, "distance_f4"); for i in i32(0) ..< TIMES { r := sim.distance(a_f32_4(i, 0), a_f32_4(i, 1)); fold(out, r) }
-	case 302: say(out, "distance_d2"); for i in i32(0) ..< TIMES { r := sim.distance(a_f64_2(i, 0), a_f64_2(i, 1)); fold(out, r) }
-	case 303: say(out, "distance_d3"); for i in i32(0) ..< TIMES { r := sim.distance(a_f64_3(i, 0), a_f64_3(i, 1)); fold(out, r) }
-	case 304: say(out, "distance_d4"); for i in i32(0) ..< TIMES { r := sim.distance(a_f64_4(i, 0), a_f64_4(i, 1)); fold(out, r) }
-	case 305: say(out, "distance_sq_f2"); for i in i32(0) ..< TIMES { r := sim.distance_sq(a_f32_2(i, 0), a_f32_2(i, 1)); fold(out, r) }
-	case 306: say(out, "distance_sq_f3"); for i in i32(0) ..< TIMES { r := sim.distance_sq(a_f32_3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 307: say(out, "distance_sq_f4"); for i in i32(0) ..< TIMES { r := sim.distance_sq(a_f32_4(i, 0), a_f32_4(i, 1)); fold(out, r) }
-	case 308: say(out, "distance_sq_d2"); for i in i32(0) ..< TIMES { r := sim.distance_sq(a_f64_2(i, 0), a_f64_2(i, 1)); fold(out, r) }
-	case 309: say(out, "distance_sq_d3"); for i in i32(0) ..< TIMES { r := sim.distance_sq(a_f64_3(i, 0), a_f64_3(i, 1)); fold(out, r) }
-	case 310: say(out, "distance_sq_d4"); for i in i32(0) ..< TIMES { r := sim.distance_sq(a_f64_4(i, 0), a_f64_4(i, 1)); fold(out, r) }
-	case 311: say(out, "normalize_f2"); for i in i32(0) ..< TIMES { r := sim.normalize(a_f32_2(i, 0)); fold(out, r) }
-	case 312: say(out, "normalize_f3"); for i in i32(0) ..< TIMES { r := sim.normalize(a_f32_3(i, 0)); fold(out, r) }
-	case 313: say(out, "normalize_f4"); for i in i32(0) ..< TIMES { r := sim.normalize(a_f32_4(i, 0)); fold(out, r) }
-	case 314: say(out, "normalize_d2"); for i in i32(0) ..< TIMES { r := sim.normalize(a_f64_2(i, 0)); fold(out, r) }
-	case 315: say(out, "normalize_d3"); for i in i32(0) ..< TIMES { r := sim.normalize(a_f64_3(i, 0)); fold(out, r) }
-	case 316: say(out, "normalize_d4"); for i in i32(0) ..< TIMES { r := sim.normalize(a_f64_4(i, 0)); fold(out, r) }
-	case 317: say(out, "reflect_f2"); for i in i32(0) ..< TIMES { r := sim.reflect(a_f32_2(i, 0), a_f32_2(i, 1)); fold(out, r) }
-	case 318: say(out, "reflect_f3"); for i in i32(0) ..< TIMES { r := sim.reflect(a_f32_3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 319: say(out, "reflect_f4"); for i in i32(0) ..< TIMES { r := sim.reflect(a_f32_4(i, 0), a_f32_4(i, 1)); fold(out, r) }
-	case 320: say(out, "reflect_d2"); for i in i32(0) ..< TIMES { r := sim.reflect(a_f64_2(i, 0), a_f64_2(i, 1)); fold(out, r) }
-	case 321: say(out, "reflect_d3"); for i in i32(0) ..< TIMES { r := sim.reflect(a_f64_3(i, 0), a_f64_3(i, 1)); fold(out, r) }
-	case 322: say(out, "reflect_d4"); for i in i32(0) ..< TIMES { r := sim.reflect(a_f64_4(i, 0), a_f64_4(i, 1)); fold(out, r) }
-	case 323: say(out, "csum_f2"); for i in i32(0) ..< TIMES { r := sim.csum(a_f32_2(i, 0)); fold(out, r) }
-	case 324: say(out, "csum_f3"); for i in i32(0) ..< TIMES { r := sim.csum(a_f32_3(i, 0)); fold(out, r) }
-	case 325: say(out, "csum_f4"); for i in i32(0) ..< TIMES { r := sim.csum(a_f32_4(i, 0)); fold(out, r) }
-	case 326: say(out, "csum_d2"); for i in i32(0) ..< TIMES { r := sim.csum(a_f64_2(i, 0)); fold(out, r) }
-	case 327: say(out, "csum_d3"); for i in i32(0) ..< TIMES { r := sim.csum(a_f64_3(i, 0)); fold(out, r) }
-	case 328: say(out, "csum_d4"); for i in i32(0) ..< TIMES { r := sim.csum(a_f64_4(i, 0)); fold(out, r) }
-	case 329: say(out, "cmin_f2"); for i in i32(0) ..< TIMES { r := sim.cmin(a_f32_2(i, 0)); fold(out, r) }
-	case 330: say(out, "cmin_f3"); for i in i32(0) ..< TIMES { r := sim.cmin(a_f32_3(i, 0)); fold(out, r) }
-	case 331: say(out, "cmin_f4"); for i in i32(0) ..< TIMES { r := sim.cmin(a_f32_4(i, 0)); fold(out, r) }
-	case 332: say(out, "cmin_d2"); for i in i32(0) ..< TIMES { r := sim.cmin(a_f64_2(i, 0)); fold(out, r) }
-	case 333: say(out, "cmin_d3"); for i in i32(0) ..< TIMES { r := sim.cmin(a_f64_3(i, 0)); fold(out, r) }
-	case 334: say(out, "cmin_d4"); for i in i32(0) ..< TIMES { r := sim.cmin(a_f64_4(i, 0)); fold(out, r) }
-	case 335: say(out, "cmax_f2"); for i in i32(0) ..< TIMES { r := sim.cmax(a_f32_2(i, 0)); fold(out, r) }
-	case 336: say(out, "cmax_f3"); for i in i32(0) ..< TIMES { r := sim.cmax(a_f32_3(i, 0)); fold(out, r) }
-	case 337: say(out, "cmax_f4"); for i in i32(0) ..< TIMES { r := sim.cmax(a_f32_4(i, 0)); fold(out, r) }
-	case 338: say(out, "cmax_d2"); for i in i32(0) ..< TIMES { r := sim.cmax(a_f64_2(i, 0)); fold(out, r) }
-	case 339: say(out, "cmax_d3"); for i in i32(0) ..< TIMES { r := sim.cmax(a_f64_3(i, 0)); fold(out, r) }
-	case 340: say(out, "cmax_d4"); for i in i32(0) ..< TIMES { r := sim.cmax(a_f64_4(i, 0)); fold(out, r) }
-	case 341: say(out, "cross_f3"); for i in i32(0) ..< TIMES { r := sim.cross(a_f32_3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 342: say(out, "cross_d3"); for i in i32(0) ..< TIMES { r := sim.cross(a_f64_3(i, 0), a_f64_3(i, 1)); fold(out, r) }
-	case 343: say(out, "as_int_f"); for i in i32(0) ..< TIMES { r := sim.as_int(a_f32(i, 0)); fold(out, r) }
-	case 344: say(out, "as_int_f2"); for i in i32(0) ..< TIMES { r := sim.as_int(a_f32_2(i, 0)); fold(out, r) }
-	case 345: say(out, "as_int_f3"); for i in i32(0) ..< TIMES { r := sim.as_int(a_f32_3(i, 0)); fold(out, r) }
-	case 346: say(out, "as_int_f4"); for i in i32(0) ..< TIMES { r := sim.as_int(a_f32_4(i, 0)); fold(out, r) }
-	case 347: say(out, "as_float_i"); for i in i32(0) ..< TIMES { r := sim.as_float(a_i32(i, 0)); fold(out, r) }
-	case 348: say(out, "as_float_i2"); for i in i32(0) ..< TIMES { r := sim.as_float(a_i32_2(i, 0)); fold(out, r) }
-	case 349: say(out, "as_float_i3"); for i in i32(0) ..< TIMES { r := sim.as_float(a_i32_3(i, 0)); fold(out, r) }
-	case 350: say(out, "as_float_i4"); for i in i32(0) ..< TIMES { r := sim.as_float(a_i32_4(i, 0)); fold(out, r) }
-	case 351: say(out, "hash_i"); for i in i32(0) ..< TIMES { r := sim.hash(a_i32(i, 0)); fold(out, r) }
-	case 352: say(out, "hash_i2"); for i in i32(0) ..< TIMES { r := sim.hash(a_i32_2(i, 0)); fold(out, r) }
-	case 353: say(out, "hash_i3"); for i in i32(0) ..< TIMES { r := sim.hash(a_i32_3(i, 0)); fold(out, r) }
-	case 354: say(out, "hash_i4"); for i in i32(0) ..< TIMES { r := sim.hash(a_i32_4(i, 0)); fold(out, r) }
-	case 355: say(out, "hash_l"); for i in i32(0) ..< TIMES { r := sim.hash(a_i64(i, 0)); fold(out, r) }
-	case 356: say(out, "hash_f"); for i in i32(0) ..< TIMES { r := sim.hash(a_f32(i, 0)); fold(out, r) }
-	case 357: say(out, "hash_f2"); for i in i32(0) ..< TIMES { r := sim.hash(a_f32_2(i, 0)); fold(out, r) }
-	case 358: say(out, "hash_f3"); for i in i32(0) ..< TIMES { r := sim.hash(a_f32_3(i, 0)); fold(out, r) }
-	case 359: say(out, "hash_f4"); for i in i32(0) ..< TIMES { r := sim.hash(a_f32_4(i, 0)); fold(out, r) }
-	case 360: say(out, "hash_d"); for i in i32(0) ..< TIMES { r := sim.hash(a_f64(i, 0)); fold(out, r) }
-	case 361: say(out, "hash_d2"); for i in i32(0) ..< TIMES { r := sim.hash(a_f64_2(i, 0)); fold(out, r) }
-	case 362: say(out, "hash_d3"); for i in i32(0) ..< TIMES { r := sim.hash(a_f64_3(i, 0)); fold(out, r) }
-	case 363: say(out, "hash_d4"); for i in i32(0) ..< TIMES { r := sim.hash(a_f64_4(i, 0)); fold(out, r) }
-	case 364: say(out, "perlin_f2"); for i in i32(0) ..< TIMES { r := sim.perlin(a_f32_2(i, 0), a_i32(i, 1)); fold(out, r) }
-	case 365: say(out, "perlin_f3"); for i in i32(0) ..< TIMES { r := sim.perlin(a_f32_3(i, 0), a_i32(i, 1)); fold(out, r) }
-	case 366: say(out, "simplex_f2"); for i in i32(0) ..< TIMES { r := sim.simplex(a_f32_2(i, 0), a_i32(i, 1)); fold(out, r) }
-	case 367: say(out, "simplex_f3"); for i in i32(0) ..< TIMES { r := sim.simplex(a_f32_3(i, 0), a_i32(i, 1)); fold(out, r) }
-	case 368: say(out, "cellular_f2"); for i in i32(0) ..< TIMES { r := sim.cellular(a_f32_2(i, 0), a_i32(i, 1)); fold(out, r) }
-	case 369: say(out, "cellular_f3"); for i in i32(0) ..< TIMES { r := sim.cellular(a_f32_3(i, 0), a_i32(i, 1)); fold(out, r) }
-	case 370: say(out, "ease_in_f"); for i in i32(0) ..< TIMES { r := sim.ease_in(a_f32(i, 0)); fold(out, r) }
-	case 371: say(out, "ease_out_f"); for i in i32(0) ..< TIMES { r := sim.ease_out(a_f32(i, 0)); fold(out, r) }
-	case 372: say(out, "ease_in_out_f"); for i in i32(0) ..< TIMES { r := sim.ease_in_out(a_f32(i, 0)); fold(out, r) }
-	case 373: say(out, "ease_in_back_f"); for i in i32(0) ..< TIMES { r := sim.ease_in_back(a_f32(i, 0)); fold(out, r) }
-	case 374: say(out, "ease_out_back_f"); for i in i32(0) ..< TIMES { r := sim.ease_out_back(a_f32(i, 0)); fold(out, r) }
-	case 375: say(out, "move_towards_f"); for i in i32(0) ..< TIMES { r := sim.move_towards(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2)); fold(out, r) }
-	case 376: say(out, "move_towards_f2"); for i in i32(0) ..< TIMES { r := sim.move_towards(a_f32_2(i, 0), a_f32_2(i, 1), a_f32(i, 2)); fold(out, r) }
-	case 377: say(out, "move_towards_f3"); for i in i32(0) ..< TIMES { r := sim.move_towards(a_f32_3(i, 0), a_f32_3(i, 1), a_f32(i, 2)); fold(out, r) }
-	case 378: say(out, "damp_f"); for i in i32(0) ..< TIMES { r := sim.damp(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2), a_f32(i, 3)); fold(out, r) }
-	case 379: say(out, "damp_f2"); for i in i32(0) ..< TIMES { r := sim.damp(a_f32_2(i, 0), a_f32_2(i, 1), a_f32(i, 2), a_f32(i, 3)); fold(out, r) }
-	case 380: say(out, "damp_f3"); for i in i32(0) ..< TIMES { r := sim.damp(a_f32_3(i, 0), a_f32_3(i, 1), a_f32(i, 2), a_f32(i, 3)); fold(out, r) }
-	case 381: say(out, "delta_angle_f"); for i in i32(0) ..< TIMES { r := sim.delta_angle(a_f32(i, 0), a_f32(i, 1)); fold(out, r) }
-	case 382: say(out, "wrap_angle_f"); for i in i32(0) ..< TIMES { r := sim.wrap_angle(a_f32(i, 0)); fold(out, r) }
-	case 383: say(out, "move_towards_angle_f"); for i in i32(0) ..< TIMES { r := sim.move_towards_angle(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2)); fold(out, r) }
-	case 384: say(out, "dot_q"); for i in i32(0) ..< TIMES { r := sim.dot(a_quaternion128(i, 0), a_quaternion128(i, 1)); fold(out, r) }
-	case 385: say(out, "normalize_q"); for i in i32(0) ..< TIMES { r := sim.normalize(a_quaternion128(i, 0)); fold(out, r) }
-	case 386: say(out, "mul_q"); for i in i32(0) ..< TIMES { r := sim.mul(a_quaternion128(i, 0), a_quaternion128(i, 1)); fold(out, r) }
-	case 387: say(out, "rotate_q"); for i in i32(0) ..< TIMES { r := sim.rotate(a_quaternion128(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 388: say(out, "inverse_q"); for i in i32(0) ..< TIMES { r := sim.inverse(a_quaternion128(i, 0)); fold(out, r) }
-	case 389: say(out, "conjugate_q"); for i in i32(0) ..< TIMES { r := sim.conjugate(a_quaternion128(i, 0)); fold(out, r) }
-	case 390: say(out, "slerp_q"); for i in i32(0) ..< TIMES { r := sim.slerp(a_quaternion128(i, 0), a_quaternion128(i, 1), a_f32(i, 2)); fold(out, r) }
-	case 391: say(out, "nlerp_q"); for i in i32(0) ..< TIMES { r := sim.nlerp(a_quaternion128(i, 0), a_quaternion128(i, 1), a_f32(i, 2)); fold(out, r) }
-	case 392: say(out, "forward_q"); for i in i32(0) ..< TIMES { r := sim.forward(a_quaternion128(i, 0)); fold(out, r) }
-	case 393: say(out, "up_q"); for i in i32(0) ..< TIMES { r := sim.up(a_quaternion128(i, 0)); fold(out, r) }
-	case 394: say(out, "right_q"); for i in i32(0) ..< TIMES { r := sim.right(a_quaternion128(i, 0)); fold(out, r) }
-	case 395: say(out, "angle_q"); for i in i32(0) ..< TIMES { r := sim.angle(a_quaternion128(i, 0), a_quaternion128(i, 1)); fold(out, r) }
-	case 396: say(out, "axis_angle_q"); for i in i32(0) ..< TIMES { r := sim.axis_angle(a_f32_3(i, 0), a_f32(i, 1)); fold(out, r) }
-	case 397: say(out, "euler_q"); for i in i32(0) ..< TIMES { r := sim.euler(a_f32_3(i, 0)); fold(out, r) }
-	case 398: say(out, "look_rotation_q"); for i in i32(0) ..< TIMES { r := sim.look_rotation(a_f32_3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 399: say(out, "from_to_rotation_q"); for i in i32(0) ..< TIMES { r := sim.from_to_rotation(a_f32_3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 400: say(out, "mul_f2x2"); for i in i32(0) ..< TIMES { r := sim.mul(a_f32_2x2(i, 0), a_f32_2x2(i, 1)); fold(out, r) }
-	case 401: say(out, "mul_f3x3"); for i in i32(0) ..< TIMES { r := sim.mul(a_f32_3x3(i, 0), a_f32_3x3(i, 1)); fold(out, r) }
-	case 402: say(out, "mul_f4x4"); for i in i32(0) ..< TIMES { r := sim.mul(a_f32_4x4(i, 0), a_f32_4x4(i, 1)); fold(out, r) }
-	case 403: say(out, "mul_f2x2_f2"); for i in i32(0) ..< TIMES { r := sim.mul(a_f32_2x2(i, 0), a_f32_2(i, 1)); fold(out, r) }
-	case 404: say(out, "mul_f3x3_f3"); for i in i32(0) ..< TIMES { r := sim.mul(a_f32_3x3(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 405: say(out, "mul_f4x4_f4"); for i in i32(0) ..< TIMES { r := sim.mul(a_f32_4x4(i, 0), a_f32_4(i, 1)); fold(out, r) }
-	case 406: say(out, "transpose_f2x2"); for i in i32(0) ..< TIMES { r := sim.transpose(a_f32_2x2(i, 0)); fold(out, r) }
-	case 407: say(out, "transpose_f3x3"); for i in i32(0) ..< TIMES { r := sim.transpose(a_f32_3x3(i, 0)); fold(out, r) }
-	case 408: say(out, "transpose_f4x4"); for i in i32(0) ..< TIMES { r := sim.transpose(a_f32_4x4(i, 0)); fold(out, r) }
-	case 409: say(out, "inverse_f2x2"); for i in i32(0) ..< TIMES { r := sim.inverse(a_f32_2x2(i, 0)); fold(out, r) }
-	case 410: say(out, "inverse_f3x3"); for i in i32(0) ..< TIMES { r := sim.inverse(a_f32_3x3(i, 0)); fold(out, r) }
-	case 411: say(out, "inverse_f4x4"); for i in i32(0) ..< TIMES { r := sim.inverse(a_f32_4x4(i, 0)); fold(out, r) }
-	case 412: say(out, "determinant_f2x2"); for i in i32(0) ..< TIMES { r := sim.determinant(a_f32_2x2(i, 0)); fold(out, r) }
-	case 413: say(out, "determinant_f3x3"); for i in i32(0) ..< TIMES { r := sim.determinant(a_f32_3x3(i, 0)); fold(out, r) }
-	case 414: say(out, "determinant_f4x4"); for i in i32(0) ..< TIMES { r := sim.determinant(a_f32_4x4(i, 0)); fold(out, r) }
-	case 415: say(out, "transform_point_f4x4"); for i in i32(0) ..< TIMES { r := sim.transform_point(a_f32_4x4(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 416: say(out, "rotate_f4x4"); for i in i32(0) ..< TIMES { r := sim.rotate(a_f32_4x4(i, 0), a_f32_3(i, 1)); fold(out, r) }
-	case 417: say(out, "trs_f4x4"); for i in i32(0) ..< TIMES { r := sim.trs(a_f32_3(i, 0), a_quaternion128(i, 1), a_f32_3(i, 2)); fold(out, r) }
-	case 418: say(out, "translate_f4x4"); for i in i32(0) ..< TIMES { r := sim.translate(a_f32_3(i, 0)); fold(out, r) }
-	case 419: say(out, "scaling_f4x4"); for i in i32(0) ..< TIMES { r := sim.scaling(a_f32_3(i, 0)); fold(out, r) }
-	case 420: say(out, "perspective_fov_f4x4"); for i in i32(0) ..< TIMES { r := sim.perspective_fov(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2), a_f32(i, 3)); fold(out, r) }
-	case 421: say(out, "ortho_f4x4"); for i in i32(0) ..< TIMES { r := sim.ortho(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2), a_f32(i, 3)); fold(out, r) }
-	case 422: say(out, "mul_d2x2"); for i in i32(0) ..< TIMES { r := sim.mul(a_f64_2x2(i, 0), a_f64_2x2(i, 1)); fold(out, r) }
-	case 423: say(out, "mul_d3x3"); for i in i32(0) ..< TIMES { r := sim.mul(a_f64_3x3(i, 0), a_f64_3x3(i, 1)); fold(out, r) }
-	case 424: say(out, "mul_d4x4"); for i in i32(0) ..< TIMES { r := sim.mul(a_f64_4x4(i, 0), a_f64_4x4(i, 1)); fold(out, r) }
-	case 425: say(out, "mul_d2x2_d2"); for i in i32(0) ..< TIMES { r := sim.mul(a_f64_2x2(i, 0), a_f64_2(i, 1)); fold(out, r) }
-	case 426: say(out, "mul_d3x3_d3"); for i in i32(0) ..< TIMES { r := sim.mul(a_f64_3x3(i, 0), a_f64_3(i, 1)); fold(out, r) }
-	case 427: say(out, "mul_d4x4_d4"); for i in i32(0) ..< TIMES { r := sim.mul(a_f64_4x4(i, 0), a_f64_4(i, 1)); fold(out, r) }
-	case 428: say(out, "transpose_d4x4"); for i in i32(0) ..< TIMES { r := sim.transpose(a_f64_4x4(i, 0)); fold(out, r) }
-	case 429: say(out, "inverse_d4x4"); for i in i32(0) ..< TIMES { r := sim.inverse(a_f64_4x4(i, 0)); fold(out, r) }
-	case 430: say(out, "determinant_d4x4"); for i in i32(0) ..< TIMES { r := sim.determinant(a_f64_4x4(i, 0)); fold(out, r) }
+	case 0:
+		say(out, "abs_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 1:
+		say(out, "abs_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 2:
+		say(out, "abs_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 3:
+		say(out, "abs_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 4:
+		say(out, "abs_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 5:
+		say(out, "abs_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 6:
+		say(out, "abs_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 7:
+		say(out, "abs_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 8:
+		say(out, "abs_i")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_i32(i, 0))
+			fold(out, r)
+		}
+	case 9:
+		say(out, "abs_i2")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_i32_2(i, 0))
+			fold(out, r)
+		}
+	case 10:
+		say(out, "abs_i3")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_i32_3(i, 0))
+			fold(out, r)
+		}
+	case 11:
+		say(out, "abs_i4")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_i32_4(i, 0))
+			fold(out, r)
+		}
+	case 12:
+		say(out, "abs_l")
+		for i in i32(0) ..< TIMES {
+			r := sim.abs(a_i64(i, 0))
+			fold(out, r)
+		}
+	case 13:
+		say(out, "sign_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 14:
+		say(out, "sign_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 15:
+		say(out, "sign_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 16:
+		say(out, "sign_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 17:
+		say(out, "sign_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 18:
+		say(out, "sign_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 19:
+		say(out, "sign_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 20:
+		say(out, "sign_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 21:
+		say(out, "sign_i")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_i32(i, 0))
+			fold(out, r)
+		}
+	case 22:
+		say(out, "sign_i2")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_i32_2(i, 0))
+			fold(out, r)
+		}
+	case 23:
+		say(out, "sign_i3")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_i32_3(i, 0))
+			fold(out, r)
+		}
+	case 24:
+		say(out, "sign_i4")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_i32_4(i, 0))
+			fold(out, r)
+		}
+	case 25:
+		say(out, "sign_l")
+		for i in i32(0) ..< TIMES {
+			r := sim.sign(a_i64(i, 0))
+			fold(out, r)
+		}
+	case 26:
+		say(out, "min_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_f32(i, 0), a_f32(i, 1))
+			fold(out, r)
+		}
+	case 27:
+		say(out, "min_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_f32_2(i, 0), a_f32_2(i, 1))
+			fold(out, r)
+		}
+	case 28:
+		say(out, "min_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_f32_3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 29:
+		say(out, "min_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_f32_4(i, 0), a_f32_4(i, 1))
+			fold(out, r)
+		}
+	case 30:
+		say(out, "min_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_f64(i, 0), a_f64(i, 1))
+			fold(out, r)
+		}
+	case 31:
+		say(out, "min_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_f64_2(i, 0), a_f64_2(i, 1))
+			fold(out, r)
+		}
+	case 32:
+		say(out, "min_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_f64_3(i, 0), a_f64_3(i, 1))
+			fold(out, r)
+		}
+	case 33:
+		say(out, "min_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_f64_4(i, 0), a_f64_4(i, 1))
+			fold(out, r)
+		}
+	case 34:
+		say(out, "min_i")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_i32(i, 0), a_i32(i, 1))
+			fold(out, r)
+		}
+	case 35:
+		say(out, "min_i2")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_i32_2(i, 0), a_i32_2(i, 1))
+			fold(out, r)
+		}
+	case 36:
+		say(out, "min_i3")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_i32_3(i, 0), a_i32_3(i, 1))
+			fold(out, r)
+		}
+	case 37:
+		say(out, "min_i4")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_i32_4(i, 0), a_i32_4(i, 1))
+			fold(out, r)
+		}
+	case 38:
+		say(out, "min_l")
+		for i in i32(0) ..< TIMES {
+			r := sim.min(a_i64(i, 0), a_i64(i, 1))
+			fold(out, r)
+		}
+	case 39:
+		say(out, "max_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_f32(i, 0), a_f32(i, 1))
+			fold(out, r)
+		}
+	case 40:
+		say(out, "max_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_f32_2(i, 0), a_f32_2(i, 1))
+			fold(out, r)
+		}
+	case 41:
+		say(out, "max_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_f32_3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 42:
+		say(out, "max_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_f32_4(i, 0), a_f32_4(i, 1))
+			fold(out, r)
+		}
+	case 43:
+		say(out, "max_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_f64(i, 0), a_f64(i, 1))
+			fold(out, r)
+		}
+	case 44:
+		say(out, "max_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_f64_2(i, 0), a_f64_2(i, 1))
+			fold(out, r)
+		}
+	case 45:
+		say(out, "max_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_f64_3(i, 0), a_f64_3(i, 1))
+			fold(out, r)
+		}
+	case 46:
+		say(out, "max_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_f64_4(i, 0), a_f64_4(i, 1))
+			fold(out, r)
+		}
+	case 47:
+		say(out, "max_i")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_i32(i, 0), a_i32(i, 1))
+			fold(out, r)
+		}
+	case 48:
+		say(out, "max_i2")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_i32_2(i, 0), a_i32_2(i, 1))
+			fold(out, r)
+		}
+	case 49:
+		say(out, "max_i3")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_i32_3(i, 0), a_i32_3(i, 1))
+			fold(out, r)
+		}
+	case 50:
+		say(out, "max_i4")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_i32_4(i, 0), a_i32_4(i, 1))
+			fold(out, r)
+		}
+	case 51:
+		say(out, "max_l")
+		for i in i32(0) ..< TIMES {
+			r := sim.max(a_i64(i, 0), a_i64(i, 1))
+			fold(out, r)
+		}
+	case 52:
+		say(out, "clamp_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2))
+			fold(out, r)
+		}
+	case 53:
+		say(out, "clamp_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_f32_2(i, 0), a_f32_2(i, 1), a_f32_2(i, 2))
+			fold(out, r)
+		}
+	case 54:
+		say(out, "clamp_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_f32_3(i, 0), a_f32_3(i, 1), a_f32_3(i, 2))
+			fold(out, r)
+		}
+	case 55:
+		say(out, "clamp_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_f32_4(i, 0), a_f32_4(i, 1), a_f32_4(i, 2))
+			fold(out, r)
+		}
+	case 56:
+		say(out, "clamp_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_f64(i, 0), a_f64(i, 1), a_f64(i, 2))
+			fold(out, r)
+		}
+	case 57:
+		say(out, "clamp_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_f64_2(i, 0), a_f64_2(i, 1), a_f64_2(i, 2))
+			fold(out, r)
+		}
+	case 58:
+		say(out, "clamp_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_f64_3(i, 0), a_f64_3(i, 1), a_f64_3(i, 2))
+			fold(out, r)
+		}
+	case 59:
+		say(out, "clamp_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_f64_4(i, 0), a_f64_4(i, 1), a_f64_4(i, 2))
+			fold(out, r)
+		}
+	case 60:
+		say(out, "clamp_i")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_i32(i, 0), a_i32(i, 1), a_i32(i, 2))
+			fold(out, r)
+		}
+	case 61:
+		say(out, "clamp_i2")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_i32_2(i, 0), a_i32_2(i, 1), a_i32_2(i, 2))
+			fold(out, r)
+		}
+	case 62:
+		say(out, "clamp_i3")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_i32_3(i, 0), a_i32_3(i, 1), a_i32_3(i, 2))
+			fold(out, r)
+		}
+	case 63:
+		say(out, "clamp_i4")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_i32_4(i, 0), a_i32_4(i, 1), a_i32_4(i, 2))
+			fold(out, r)
+		}
+	case 64:
+		say(out, "clamp_l")
+		for i in i32(0) ..< TIMES {
+			r := sim.clamp(a_i64(i, 0), a_i64(i, 1), a_i64(i, 2))
+			fold(out, r)
+		}
+	case 65:
+		say(out, "floor_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.floor(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 66:
+		say(out, "floor_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.floor(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 67:
+		say(out, "floor_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.floor(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 68:
+		say(out, "floor_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.floor(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 69:
+		say(out, "floor_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.floor(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 70:
+		say(out, "floor_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.floor(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 71:
+		say(out, "floor_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.floor(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 72:
+		say(out, "floor_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.floor(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 73:
+		say(out, "ceil_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.ceil(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 74:
+		say(out, "ceil_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.ceil(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 75:
+		say(out, "ceil_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.ceil(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 76:
+		say(out, "ceil_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.ceil(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 77:
+		say(out, "ceil_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.ceil(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 78:
+		say(out, "ceil_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.ceil(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 79:
+		say(out, "ceil_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.ceil(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 80:
+		say(out, "ceil_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.ceil(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 81:
+		say(out, "round_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.round(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 82:
+		say(out, "round_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.round(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 83:
+		say(out, "round_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.round(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 84:
+		say(out, "round_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.round(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 85:
+		say(out, "round_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.round(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 86:
+		say(out, "round_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.round(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 87:
+		say(out, "round_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.round(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 88:
+		say(out, "round_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.round(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 89:
+		say(out, "trunc_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.trunc(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 90:
+		say(out, "trunc_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.trunc(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 91:
+		say(out, "trunc_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.trunc(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 92:
+		say(out, "trunc_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.trunc(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 93:
+		say(out, "trunc_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.trunc(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 94:
+		say(out, "trunc_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.trunc(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 95:
+		say(out, "trunc_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.trunc(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 96:
+		say(out, "trunc_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.trunc(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 97:
+		say(out, "frac_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.frac(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 98:
+		say(out, "frac_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.frac(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 99:
+		say(out, "frac_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.frac(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 100:
+		say(out, "frac_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.frac(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 101:
+		say(out, "frac_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.frac(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 102:
+		say(out, "frac_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.frac(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 103:
+		say(out, "frac_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.frac(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 104:
+		say(out, "frac_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.frac(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 105:
+		say(out, "sqrt_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.sqrt(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 106:
+		say(out, "sqrt_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.sqrt(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 107:
+		say(out, "sqrt_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.sqrt(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 108:
+		say(out, "sqrt_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.sqrt(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 109:
+		say(out, "sqrt_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.sqrt(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 110:
+		say(out, "sqrt_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.sqrt(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 111:
+		say(out, "sqrt_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.sqrt(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 112:
+		say(out, "sqrt_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.sqrt(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 113:
+		say(out, "rsqrt_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.rsqrt(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 114:
+		say(out, "rsqrt_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.rsqrt(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 115:
+		say(out, "rsqrt_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.rsqrt(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 116:
+		say(out, "rsqrt_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.rsqrt(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 117:
+		say(out, "rsqrt_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.rsqrt(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 118:
+		say(out, "rsqrt_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.rsqrt(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 119:
+		say(out, "rsqrt_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.rsqrt(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 120:
+		say(out, "rsqrt_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.rsqrt(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 121:
+		say(out, "saturate_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.saturate(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 122:
+		say(out, "saturate_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.saturate(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 123:
+		say(out, "saturate_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.saturate(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 124:
+		say(out, "saturate_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.saturate(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 125:
+		say(out, "saturate_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.saturate(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 126:
+		say(out, "saturate_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.saturate(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 127:
+		say(out, "saturate_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.saturate(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 128:
+		say(out, "saturate_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.saturate(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 129:
+		say(out, "radians_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.radians(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 130:
+		say(out, "radians_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.radians(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 131:
+		say(out, "radians_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.radians(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 132:
+		say(out, "radians_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.radians(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 133:
+		say(out, "radians_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.radians(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 134:
+		say(out, "radians_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.radians(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 135:
+		say(out, "radians_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.radians(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 136:
+		say(out, "radians_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.radians(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 137:
+		say(out, "degrees_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.degrees(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 138:
+		say(out, "degrees_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.degrees(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 139:
+		say(out, "degrees_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.degrees(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 140:
+		say(out, "degrees_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.degrees(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 141:
+		say(out, "degrees_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.degrees(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 142:
+		say(out, "degrees_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.degrees(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 143:
+		say(out, "degrees_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.degrees(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 144:
+		say(out, "degrees_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.degrees(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 145:
+		say(out, "sin_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.sin(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 146:
+		say(out, "sin_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.sin(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 147:
+		say(out, "sin_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.sin(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 148:
+		say(out, "sin_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.sin(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 149:
+		say(out, "sin_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.sin(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 150:
+		say(out, "sin_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.sin(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 151:
+		say(out, "sin_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.sin(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 152:
+		say(out, "sin_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.sin(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 153:
+		say(out, "cos_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.cos(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 154:
+		say(out, "cos_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.cos(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 155:
+		say(out, "cos_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.cos(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 156:
+		say(out, "cos_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.cos(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 157:
+		say(out, "cos_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.cos(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 158:
+		say(out, "cos_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.cos(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 159:
+		say(out, "cos_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.cos(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 160:
+		say(out, "cos_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.cos(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 161:
+		say(out, "tan_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.tan(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 162:
+		say(out, "tan_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.tan(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 163:
+		say(out, "tan_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.tan(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 164:
+		say(out, "tan_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.tan(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 165:
+		say(out, "tan_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.tan(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 166:
+		say(out, "tan_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.tan(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 167:
+		say(out, "tan_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.tan(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 168:
+		say(out, "tan_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.tan(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 169:
+		say(out, "asin_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.asin(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 170:
+		say(out, "asin_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.asin(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 171:
+		say(out, "asin_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.asin(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 172:
+		say(out, "asin_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.asin(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 173:
+		say(out, "asin_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.asin(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 174:
+		say(out, "asin_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.asin(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 175:
+		say(out, "asin_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.asin(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 176:
+		say(out, "asin_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.asin(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 177:
+		say(out, "acos_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.acos(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 178:
+		say(out, "acos_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.acos(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 179:
+		say(out, "acos_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.acos(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 180:
+		say(out, "acos_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.acos(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 181:
+		say(out, "acos_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.acos(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 182:
+		say(out, "acos_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.acos(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 183:
+		say(out, "acos_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.acos(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 184:
+		say(out, "acos_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.acos(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 185:
+		say(out, "atan_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 186:
+		say(out, "atan_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 187:
+		say(out, "atan_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 188:
+		say(out, "atan_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 189:
+		say(out, "atan_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 190:
+		say(out, "atan_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 191:
+		say(out, "atan_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 192:
+		say(out, "atan_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 193:
+		say(out, "atan2_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan2(a_f32(i, 0), a_f32(i, 1))
+			fold(out, r)
+		}
+	case 194:
+		say(out, "atan2_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan2(a_f32_2(i, 0), a_f32_2(i, 1))
+			fold(out, r)
+		}
+	case 195:
+		say(out, "atan2_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan2(a_f32_3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 196:
+		say(out, "atan2_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan2(a_f32_4(i, 0), a_f32_4(i, 1))
+			fold(out, r)
+		}
+	case 197:
+		say(out, "atan2_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan2(a_f64(i, 0), a_f64(i, 1))
+			fold(out, r)
+		}
+	case 198:
+		say(out, "atan2_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan2(a_f64_2(i, 0), a_f64_2(i, 1))
+			fold(out, r)
+		}
+	case 199:
+		say(out, "atan2_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan2(a_f64_3(i, 0), a_f64_3(i, 1))
+			fold(out, r)
+		}
+	case 200:
+		say(out, "atan2_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.atan2(a_f64_4(i, 0), a_f64_4(i, 1))
+			fold(out, r)
+		}
+	case 201:
+		say(out, "exp_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 202:
+		say(out, "exp_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 203:
+		say(out, "exp_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 204:
+		say(out, "exp_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 205:
+		say(out, "exp_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 206:
+		say(out, "exp_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 207:
+		say(out, "exp_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 208:
+		say(out, "exp_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 209:
+		say(out, "exp2_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp2(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 210:
+		say(out, "exp2_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp2(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 211:
+		say(out, "exp2_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp2(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 212:
+		say(out, "exp2_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp2(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 213:
+		say(out, "exp2_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp2(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 214:
+		say(out, "exp2_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp2(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 215:
+		say(out, "exp2_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp2(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 216:
+		say(out, "exp2_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.exp2(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 217:
+		say(out, "log_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.log(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 218:
+		say(out, "log_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.log(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 219:
+		say(out, "log_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.log(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 220:
+		say(out, "log_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.log(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 221:
+		say(out, "log_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.log(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 222:
+		say(out, "log_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.log(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 223:
+		say(out, "log_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.log(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 224:
+		say(out, "log_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.log(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 225:
+		say(out, "log2_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.log2(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 226:
+		say(out, "log2_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.log2(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 227:
+		say(out, "log2_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.log2(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 228:
+		say(out, "log2_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.log2(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 229:
+		say(out, "log2_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.log2(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 230:
+		say(out, "log2_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.log2(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 231:
+		say(out, "log2_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.log2(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 232:
+		say(out, "log2_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.log2(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 233:
+		say(out, "log10_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.log10(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 234:
+		say(out, "log10_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.log10(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 235:
+		say(out, "log10_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.log10(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 236:
+		say(out, "log10_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.log10(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 237:
+		say(out, "log10_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.log10(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 238:
+		say(out, "log10_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.log10(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 239:
+		say(out, "log10_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.log10(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 240:
+		say(out, "log10_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.log10(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 241:
+		say(out, "pow_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.pow(a_f32(i, 0), a_f32(i, 1))
+			fold(out, r)
+		}
+	case 242:
+		say(out, "pow_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.pow(a_f32_2(i, 0), a_f32_2(i, 1))
+			fold(out, r)
+		}
+	case 243:
+		say(out, "pow_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.pow(a_f32_3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 244:
+		say(out, "pow_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.pow(a_f32_4(i, 0), a_f32_4(i, 1))
+			fold(out, r)
+		}
+	case 245:
+		say(out, "pow_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.pow(a_f64(i, 0), a_f64(i, 1))
+			fold(out, r)
+		}
+	case 246:
+		say(out, "pow_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.pow(a_f64_2(i, 0), a_f64_2(i, 1))
+			fold(out, r)
+		}
+	case 247:
+		say(out, "pow_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.pow(a_f64_3(i, 0), a_f64_3(i, 1))
+			fold(out, r)
+		}
+	case 248:
+		say(out, "pow_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.pow(a_f64_4(i, 0), a_f64_4(i, 1))
+			fold(out, r)
+		}
+	case 249:
+		say(out, "step_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.step(a_f32(i, 0), a_f32(i, 1))
+			fold(out, r)
+		}
+	case 250:
+		say(out, "step_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.step(a_f32_2(i, 0), a_f32_2(i, 1))
+			fold(out, r)
+		}
+	case 251:
+		say(out, "step_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.step(a_f32_3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 252:
+		say(out, "step_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.step(a_f32_4(i, 0), a_f32_4(i, 1))
+			fold(out, r)
+		}
+	case 253:
+		say(out, "step_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.step(a_f64(i, 0), a_f64(i, 1))
+			fold(out, r)
+		}
+	case 254:
+		say(out, "step_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.step(a_f64_2(i, 0), a_f64_2(i, 1))
+			fold(out, r)
+		}
+	case 255:
+		say(out, "step_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.step(a_f64_3(i, 0), a_f64_3(i, 1))
+			fold(out, r)
+		}
+	case 256:
+		say(out, "step_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.step(a_f64_4(i, 0), a_f64_4(i, 1))
+			fold(out, r)
+		}
+	case 257:
+		say(out, "lerp_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.lerp(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2))
+			fold(out, r)
+		}
+	case 258:
+		say(out, "lerp_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.lerp(a_f32_2(i, 0), a_f32_2(i, 1), a_f32_2(i, 2))
+			fold(out, r)
+		}
+	case 259:
+		say(out, "lerp_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.lerp(a_f32_3(i, 0), a_f32_3(i, 1), a_f32_3(i, 2))
+			fold(out, r)
+		}
+	case 260:
+		say(out, "lerp_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.lerp(a_f32_4(i, 0), a_f32_4(i, 1), a_f32_4(i, 2))
+			fold(out, r)
+		}
+	case 261:
+		say(out, "lerp_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.lerp(a_f64(i, 0), a_f64(i, 1), a_f64(i, 2))
+			fold(out, r)
+		}
+	case 262:
+		say(out, "lerp_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.lerp(a_f64_2(i, 0), a_f64_2(i, 1), a_f64_2(i, 2))
+			fold(out, r)
+		}
+	case 263:
+		say(out, "lerp_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.lerp(a_f64_3(i, 0), a_f64_3(i, 1), a_f64_3(i, 2))
+			fold(out, r)
+		}
+	case 264:
+		say(out, "lerp_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.lerp(a_f64_4(i, 0), a_f64_4(i, 1), a_f64_4(i, 2))
+			fold(out, r)
+		}
+	case 265:
+		say(out, "unlerp_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.unlerp(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2))
+			fold(out, r)
+		}
+	case 266:
+		say(out, "unlerp_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.unlerp(a_f32_2(i, 0), a_f32_2(i, 1), a_f32_2(i, 2))
+			fold(out, r)
+		}
+	case 267:
+		say(out, "unlerp_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.unlerp(a_f32_3(i, 0), a_f32_3(i, 1), a_f32_3(i, 2))
+			fold(out, r)
+		}
+	case 268:
+		say(out, "unlerp_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.unlerp(a_f32_4(i, 0), a_f32_4(i, 1), a_f32_4(i, 2))
+			fold(out, r)
+		}
+	case 269:
+		say(out, "unlerp_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.unlerp(a_f64(i, 0), a_f64(i, 1), a_f64(i, 2))
+			fold(out, r)
+		}
+	case 270:
+		say(out, "unlerp_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.unlerp(a_f64_2(i, 0), a_f64_2(i, 1), a_f64_2(i, 2))
+			fold(out, r)
+		}
+	case 271:
+		say(out, "unlerp_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.unlerp(a_f64_3(i, 0), a_f64_3(i, 1), a_f64_3(i, 2))
+			fold(out, r)
+		}
+	case 272:
+		say(out, "unlerp_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.unlerp(a_f64_4(i, 0), a_f64_4(i, 1), a_f64_4(i, 2))
+			fold(out, r)
+		}
+	case 273:
+		say(out, "smooth_step_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.smooth_step(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2))
+			fold(out, r)
+		}
+	case 274:
+		say(out, "smooth_step_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.smooth_step(a_f32_2(i, 0), a_f32_2(i, 1), a_f32_2(i, 2))
+			fold(out, r)
+		}
+	case 275:
+		say(out, "smooth_step_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.smooth_step(a_f32_3(i, 0), a_f32_3(i, 1), a_f32_3(i, 2))
+			fold(out, r)
+		}
+	case 276:
+		say(out, "smooth_step_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.smooth_step(a_f32_4(i, 0), a_f32_4(i, 1), a_f32_4(i, 2))
+			fold(out, r)
+		}
+	case 277:
+		say(out, "smooth_step_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.smooth_step(a_f64(i, 0), a_f64(i, 1), a_f64(i, 2))
+			fold(out, r)
+		}
+	case 278:
+		say(out, "smooth_step_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.smooth_step(a_f64_2(i, 0), a_f64_2(i, 1), a_f64_2(i, 2))
+			fold(out, r)
+		}
+	case 279:
+		say(out, "smooth_step_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.smooth_step(a_f64_3(i, 0), a_f64_3(i, 1), a_f64_3(i, 2))
+			fold(out, r)
+		}
+	case 280:
+		say(out, "smooth_step_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.smooth_step(a_f64_4(i, 0), a_f64_4(i, 1), a_f64_4(i, 2))
+			fold(out, r)
+		}
+	case 281:
+		say(out, "dot_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.dot(a_f32_2(i, 0), a_f32_2(i, 1))
+			fold(out, r)
+		}
+	case 282:
+		say(out, "dot_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.dot(a_f32_3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 283:
+		say(out, "dot_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.dot(a_f32_4(i, 0), a_f32_4(i, 1))
+			fold(out, r)
+		}
+	case 284:
+		say(out, "dot_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.dot(a_f64_2(i, 0), a_f64_2(i, 1))
+			fold(out, r)
+		}
+	case 285:
+		say(out, "dot_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.dot(a_f64_3(i, 0), a_f64_3(i, 1))
+			fold(out, r)
+		}
+	case 286:
+		say(out, "dot_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.dot(a_f64_4(i, 0), a_f64_4(i, 1))
+			fold(out, r)
+		}
+	case 287:
+		say(out, "length_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.length(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 288:
+		say(out, "length_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.length(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 289:
+		say(out, "length_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.length(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 290:
+		say(out, "length_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.length(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 291:
+		say(out, "length_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.length(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 292:
+		say(out, "length_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.length(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 293:
+		say(out, "length_sq_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.length_sq(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 294:
+		say(out, "length_sq_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.length_sq(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 295:
+		say(out, "length_sq_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.length_sq(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 296:
+		say(out, "length_sq_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.length_sq(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 297:
+		say(out, "length_sq_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.length_sq(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 298:
+		say(out, "length_sq_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.length_sq(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 299:
+		say(out, "distance_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.distance(a_f32_2(i, 0), a_f32_2(i, 1))
+			fold(out, r)
+		}
+	case 300:
+		say(out, "distance_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.distance(a_f32_3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 301:
+		say(out, "distance_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.distance(a_f32_4(i, 0), a_f32_4(i, 1))
+			fold(out, r)
+		}
+	case 302:
+		say(out, "distance_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.distance(a_f64_2(i, 0), a_f64_2(i, 1))
+			fold(out, r)
+		}
+	case 303:
+		say(out, "distance_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.distance(a_f64_3(i, 0), a_f64_3(i, 1))
+			fold(out, r)
+		}
+	case 304:
+		say(out, "distance_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.distance(a_f64_4(i, 0), a_f64_4(i, 1))
+			fold(out, r)
+		}
+	case 305:
+		say(out, "distance_sq_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.distance_sq(a_f32_2(i, 0), a_f32_2(i, 1))
+			fold(out, r)
+		}
+	case 306:
+		say(out, "distance_sq_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.distance_sq(a_f32_3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 307:
+		say(out, "distance_sq_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.distance_sq(a_f32_4(i, 0), a_f32_4(i, 1))
+			fold(out, r)
+		}
+	case 308:
+		say(out, "distance_sq_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.distance_sq(a_f64_2(i, 0), a_f64_2(i, 1))
+			fold(out, r)
+		}
+	case 309:
+		say(out, "distance_sq_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.distance_sq(a_f64_3(i, 0), a_f64_3(i, 1))
+			fold(out, r)
+		}
+	case 310:
+		say(out, "distance_sq_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.distance_sq(a_f64_4(i, 0), a_f64_4(i, 1))
+			fold(out, r)
+		}
+	case 311:
+		say(out, "normalize_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.normalize(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 312:
+		say(out, "normalize_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.normalize(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 313:
+		say(out, "normalize_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.normalize(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 314:
+		say(out, "normalize_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.normalize(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 315:
+		say(out, "normalize_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.normalize(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 316:
+		say(out, "normalize_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.normalize(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 317:
+		say(out, "reflect_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.reflect(a_f32_2(i, 0), a_f32_2(i, 1))
+			fold(out, r)
+		}
+	case 318:
+		say(out, "reflect_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.reflect(a_f32_3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 319:
+		say(out, "reflect_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.reflect(a_f32_4(i, 0), a_f32_4(i, 1))
+			fold(out, r)
+		}
+	case 320:
+		say(out, "reflect_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.reflect(a_f64_2(i, 0), a_f64_2(i, 1))
+			fold(out, r)
+		}
+	case 321:
+		say(out, "reflect_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.reflect(a_f64_3(i, 0), a_f64_3(i, 1))
+			fold(out, r)
+		}
+	case 322:
+		say(out, "reflect_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.reflect(a_f64_4(i, 0), a_f64_4(i, 1))
+			fold(out, r)
+		}
+	case 323:
+		say(out, "csum_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.csum(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 324:
+		say(out, "csum_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.csum(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 325:
+		say(out, "csum_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.csum(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 326:
+		say(out, "csum_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.csum(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 327:
+		say(out, "csum_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.csum(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 328:
+		say(out, "csum_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.csum(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 329:
+		say(out, "cmin_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.cmin(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 330:
+		say(out, "cmin_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.cmin(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 331:
+		say(out, "cmin_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.cmin(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 332:
+		say(out, "cmin_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.cmin(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 333:
+		say(out, "cmin_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.cmin(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 334:
+		say(out, "cmin_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.cmin(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 335:
+		say(out, "cmax_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.cmax(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 336:
+		say(out, "cmax_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.cmax(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 337:
+		say(out, "cmax_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.cmax(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 338:
+		say(out, "cmax_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.cmax(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 339:
+		say(out, "cmax_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.cmax(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 340:
+		say(out, "cmax_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.cmax(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 341:
+		say(out, "cross_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.cross(a_f32_3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 342:
+		say(out, "cross_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.cross(a_f64_3(i, 0), a_f64_3(i, 1))
+			fold(out, r)
+		}
+	case 343:
+		say(out, "as_int_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.as_int(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 344:
+		say(out, "as_int_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.as_int(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 345:
+		say(out, "as_int_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.as_int(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 346:
+		say(out, "as_int_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.as_int(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 347:
+		say(out, "as_float_i")
+		for i in i32(0) ..< TIMES {
+			r := sim.as_float(a_i32(i, 0))
+			fold(out, r)
+		}
+	case 348:
+		say(out, "as_float_i2")
+		for i in i32(0) ..< TIMES {
+			r := sim.as_float(a_i32_2(i, 0))
+			fold(out, r)
+		}
+	case 349:
+		say(out, "as_float_i3")
+		for i in i32(0) ..< TIMES {
+			r := sim.as_float(a_i32_3(i, 0))
+			fold(out, r)
+		}
+	case 350:
+		say(out, "as_float_i4")
+		for i in i32(0) ..< TIMES {
+			r := sim.as_float(a_i32_4(i, 0))
+			fold(out, r)
+		}
+	case 351:
+		say(out, "hash_i")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_i32(i, 0))
+			fold(out, r)
+		}
+	case 352:
+		say(out, "hash_i2")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_i32_2(i, 0))
+			fold(out, r)
+		}
+	case 353:
+		say(out, "hash_i3")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_i32_3(i, 0))
+			fold(out, r)
+		}
+	case 354:
+		say(out, "hash_i4")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_i32_4(i, 0))
+			fold(out, r)
+		}
+	case 355:
+		say(out, "hash_l")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_i64(i, 0))
+			fold(out, r)
+		}
+	case 356:
+		say(out, "hash_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 357:
+		say(out, "hash_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_f32_2(i, 0))
+			fold(out, r)
+		}
+	case 358:
+		say(out, "hash_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 359:
+		say(out, "hash_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_f32_4(i, 0))
+			fold(out, r)
+		}
+	case 360:
+		say(out, "hash_d")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_f64(i, 0))
+			fold(out, r)
+		}
+	case 361:
+		say(out, "hash_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_f64_2(i, 0))
+			fold(out, r)
+		}
+	case 362:
+		say(out, "hash_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_f64_3(i, 0))
+			fold(out, r)
+		}
+	case 363:
+		say(out, "hash_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.hash(a_f64_4(i, 0))
+			fold(out, r)
+		}
+	case 364:
+		say(out, "perlin_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.perlin(a_f32_2(i, 0), a_i32(i, 1))
+			fold(out, r)
+		}
+	case 365:
+		say(out, "perlin_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.perlin(a_f32_3(i, 0), a_i32(i, 1))
+			fold(out, r)
+		}
+	case 366:
+		say(out, "simplex_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.simplex(a_f32_2(i, 0), a_i32(i, 1))
+			fold(out, r)
+		}
+	case 367:
+		say(out, "simplex_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.simplex(a_f32_3(i, 0), a_i32(i, 1))
+			fold(out, r)
+		}
+	case 368:
+		say(out, "cellular_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.cellular(a_f32_2(i, 0), a_i32(i, 1))
+			fold(out, r)
+		}
+	case 369:
+		say(out, "cellular_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.cellular(a_f32_3(i, 0), a_i32(i, 1))
+			fold(out, r)
+		}
+	case 370:
+		say(out, "ease_in_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.ease_in(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 371:
+		say(out, "ease_out_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.ease_out(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 372:
+		say(out, "ease_in_out_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.ease_in_out(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 373:
+		say(out, "ease_in_back_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.ease_in_back(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 374:
+		say(out, "ease_out_back_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.ease_out_back(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 375:
+		say(out, "move_towards_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.move_towards(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2))
+			fold(out, r)
+		}
+	case 376:
+		say(out, "move_towards_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.move_towards(a_f32_2(i, 0), a_f32_2(i, 1), a_f32(i, 2))
+			fold(out, r)
+		}
+	case 377:
+		say(out, "move_towards_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.move_towards(a_f32_3(i, 0), a_f32_3(i, 1), a_f32(i, 2))
+			fold(out, r)
+		}
+	case 378:
+		say(out, "damp_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.damp(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2), a_f32(i, 3))
+			fold(out, r)
+		}
+	case 379:
+		say(out, "damp_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.damp(a_f32_2(i, 0), a_f32_2(i, 1), a_f32(i, 2), a_f32(i, 3))
+			fold(out, r)
+		}
+	case 380:
+		say(out, "damp_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.damp(a_f32_3(i, 0), a_f32_3(i, 1), a_f32(i, 2), a_f32(i, 3))
+			fold(out, r)
+		}
+	case 381:
+		say(out, "delta_angle_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.delta_angle(a_f32(i, 0), a_f32(i, 1))
+			fold(out, r)
+		}
+	case 382:
+		say(out, "wrap_angle_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.wrap_angle(a_f32(i, 0))
+			fold(out, r)
+		}
+	case 383:
+		say(out, "move_towards_angle_f")
+		for i in i32(0) ..< TIMES {
+			r := sim.move_towards_angle(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2))
+			fold(out, r)
+		}
+	case 384:
+		say(out, "dot_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.dot(a_quaternion128(i, 0), a_quaternion128(i, 1))
+			fold(out, r)
+		}
+	case 385:
+		say(out, "normalize_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.normalize(a_quaternion128(i, 0))
+			fold(out, r)
+		}
+	case 386:
+		say(out, "mul_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_quaternion128(i, 0), a_quaternion128(i, 1))
+			fold(out, r)
+		}
+	case 387:
+		say(out, "rotate_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.rotate(a_quaternion128(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 388:
+		say(out, "inverse_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.inverse(a_quaternion128(i, 0))
+			fold(out, r)
+		}
+	case 389:
+		say(out, "conjugate_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.conjugate(a_quaternion128(i, 0))
+			fold(out, r)
+		}
+	case 390:
+		say(out, "slerp_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.slerp(a_quaternion128(i, 0), a_quaternion128(i, 1), a_f32(i, 2))
+			fold(out, r)
+		}
+	case 391:
+		say(out, "nlerp_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.nlerp(a_quaternion128(i, 0), a_quaternion128(i, 1), a_f32(i, 2))
+			fold(out, r)
+		}
+	case 392:
+		say(out, "forward_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.forward(a_quaternion128(i, 0))
+			fold(out, r)
+		}
+	case 393:
+		say(out, "up_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.up(a_quaternion128(i, 0))
+			fold(out, r)
+		}
+	case 394:
+		say(out, "right_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.right(a_quaternion128(i, 0))
+			fold(out, r)
+		}
+	case 395:
+		say(out, "angle_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.angle(a_quaternion128(i, 0), a_quaternion128(i, 1))
+			fold(out, r)
+		}
+	case 396:
+		say(out, "axis_angle_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.axis_angle(a_f32_3(i, 0), a_f32(i, 1))
+			fold(out, r)
+		}
+	case 397:
+		say(out, "euler_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.euler(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 398:
+		say(out, "look_rotation_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.look_rotation(a_f32_3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 399:
+		say(out, "from_to_rotation_q")
+		for i in i32(0) ..< TIMES {
+			r := sim.from_to_rotation(a_f32_3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 400:
+		say(out, "mul_f2x2")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_f32_2x2(i, 0), a_f32_2x2(i, 1))
+			fold(out, r)
+		}
+	case 401:
+		say(out, "mul_f3x3")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_f32_3x3(i, 0), a_f32_3x3(i, 1))
+			fold(out, r)
+		}
+	case 402:
+		say(out, "mul_f4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_f32_4x4(i, 0), a_f32_4x4(i, 1))
+			fold(out, r)
+		}
+	case 403:
+		say(out, "mul_f2x2_f2")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_f32_2x2(i, 0), a_f32_2(i, 1))
+			fold(out, r)
+		}
+	case 404:
+		say(out, "mul_f3x3_f3")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_f32_3x3(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 405:
+		say(out, "mul_f4x4_f4")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_f32_4x4(i, 0), a_f32_4(i, 1))
+			fold(out, r)
+		}
+	case 406:
+		say(out, "transpose_f2x2")
+		for i in i32(0) ..< TIMES {
+			r := sim.transpose(a_f32_2x2(i, 0))
+			fold(out, r)
+		}
+	case 407:
+		say(out, "transpose_f3x3")
+		for i in i32(0) ..< TIMES {
+			r := sim.transpose(a_f32_3x3(i, 0))
+			fold(out, r)
+		}
+	case 408:
+		say(out, "transpose_f4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.transpose(a_f32_4x4(i, 0))
+			fold(out, r)
+		}
+	case 409:
+		say(out, "inverse_f2x2")
+		for i in i32(0) ..< TIMES {
+			r := sim.inverse(a_f32_2x2(i, 0))
+			fold(out, r)
+		}
+	case 410:
+		say(out, "inverse_f3x3")
+		for i in i32(0) ..< TIMES {
+			r := sim.inverse(a_f32_3x3(i, 0))
+			fold(out, r)
+		}
+	case 411:
+		say(out, "inverse_f4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.inverse(a_f32_4x4(i, 0))
+			fold(out, r)
+		}
+	case 412:
+		say(out, "determinant_f2x2")
+		for i in i32(0) ..< TIMES {
+			r := sim.determinant(a_f32_2x2(i, 0))
+			fold(out, r)
+		}
+	case 413:
+		say(out, "determinant_f3x3")
+		for i in i32(0) ..< TIMES {
+			r := sim.determinant(a_f32_3x3(i, 0))
+			fold(out, r)
+		}
+	case 414:
+		say(out, "determinant_f4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.determinant(a_f32_4x4(i, 0))
+			fold(out, r)
+		}
+	case 415:
+		say(out, "transform_point_f4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.transform_point(a_f32_4x4(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 416:
+		say(out, "rotate_f4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.rotate(a_f32_4x4(i, 0), a_f32_3(i, 1))
+			fold(out, r)
+		}
+	case 417:
+		say(out, "trs_f4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.trs(a_f32_3(i, 0), a_quaternion128(i, 1), a_f32_3(i, 2))
+			fold(out, r)
+		}
+	case 418:
+		say(out, "translate_f4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.translate(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 419:
+		say(out, "scaling_f4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.scaling(a_f32_3(i, 0))
+			fold(out, r)
+		}
+	case 420:
+		say(out, "perspective_fov_f4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.perspective_fov(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2), a_f32(i, 3))
+			fold(out, r)
+		}
+	case 421:
+		say(out, "ortho_f4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.ortho(a_f32(i, 0), a_f32(i, 1), a_f32(i, 2), a_f32(i, 3))
+			fold(out, r)
+		}
+	case 422:
+		say(out, "mul_d2x2")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_f64_2x2(i, 0), a_f64_2x2(i, 1))
+			fold(out, r)
+		}
+	case 423:
+		say(out, "mul_d3x3")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_f64_3x3(i, 0), a_f64_3x3(i, 1))
+			fold(out, r)
+		}
+	case 424:
+		say(out, "mul_d4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_f64_4x4(i, 0), a_f64_4x4(i, 1))
+			fold(out, r)
+		}
+	case 425:
+		say(out, "mul_d2x2_d2")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_f64_2x2(i, 0), a_f64_2(i, 1))
+			fold(out, r)
+		}
+	case 426:
+		say(out, "mul_d3x3_d3")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_f64_3x3(i, 0), a_f64_3(i, 1))
+			fold(out, r)
+		}
+	case 427:
+		say(out, "mul_d4x4_d4")
+		for i in i32(0) ..< TIMES {
+			r := sim.mul(a_f64_4x4(i, 0), a_f64_4(i, 1))
+			fold(out, r)
+		}
+	case 428:
+		say(out, "transpose_d4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.transpose(a_f64_4x4(i, 0))
+			fold(out, r)
+		}
+	case 429:
+		say(out, "inverse_d4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.inverse(a_f64_4x4(i, 0))
+			fold(out, r)
+		}
+	case 430:
+		say(out, "determinant_d4x4")
+		for i in i32(0) ..< TIMES {
+			r := sim.determinant(a_f64_4x4(i, 0))
+			fold(out, r)
+		}
 	}
 }

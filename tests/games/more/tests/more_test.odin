@@ -1,18 +1,24 @@
 package tests
 
-import "core:slice"
-import "core:testing"
 import "cheetah:match"
 import "cheetah:sim"
-import "gen:commands"
+import "core:slice"
+import "core:testing"
 import game "game:sim"
+import "gen:commands"
 
 begin :: proc(t: ^testing.T, m: ^match.Match, tick_rate := 0, args: []string = nil) -> bool {
 	why, ok := match.start(m, match.FOLDER, args, tick_rate = tick_rate)
 	testing.expectf(t, ok, "it didn't start: %s", why)
-	if ok do for _ in 0 ..< 60 { match.run_ticks(m, 1); if m.packet.in_match && m.packet.tick > 0 do break }
+	if ok {
+		for _ in 0 ..< 60 {
+			match.run_ticks(m, 1)
+			if m.packet.in_match && m.packet.tick > 0 do break
+		}
+	}
 	return ok
 }
+
 done :: proc(t: ^testing.T, m: ^match.Match) {
 	testing.expect_value(t, m.problems, 0)
 	match.stop(m)
@@ -54,9 +60,17 @@ reads_and_writes_json :: proc(t: ^testing.T) {
 	match.run_ticks(&m, 3)
 	context.allocator = context.temp_allocator
 	words := match.singleton(&m, game.Words)
-	testing.expect_value(t, words.written, `{"id":"a1","name":"Lobby \"one\"","players":3,"tags":["fast","","new\nline"],"maxPlayers":16,"open":true,"rating":0.1,"created":-9007199254740993,"flags":255,"grade":"é","mode":"Custom","limits":{"min":0,"max":5},"scores":[1,2,3],"counts":{"a":3,"b":2},"history":[{"min":2,"max":0},{"min":0,"max":0},{"min":0,"max":0}],"event":12,"maybe":4,"at":[1.5,2],"by_mode":{"Ranked":5}}`)
+	testing.expect_value(
+		t,
+		words.written,
+		`{"id":"a1","name":"Lobby \"one\"","players":3,"tags":["fast","","new\nline"],"maxPlayers":16,"open":true,"rating":0.1,"created":-9007199254740993,"flags":255,"grade":"é","mode":"Custom","limits":{"min":0,"max":5},"scores":[1,2,3],"counts":{"a":3,"b":2},"history":[{"min":2,"max":0},{"min":0,"max":0},{"min":0,"max":0}],"event":12,"maybe":4,"at":[1.5,2],"by_mode":{"Ranked":5}}`,
+	)
 	testing.expect_value(t, words.again, words.written)
-	testing.expect_value(t, words.bare, `{"id":"","name":"","players":0,"tags":[],"maxPlayers":0,"open":false,"rating":0,"created":0,"flags":0,"grade":"","mode":"Casual","limits":{"min":0,"max":0},"scores":[0,0,0],"counts":{},"history":[],"event":0,"at":[0,0],"by_mode":{}}`)
+	testing.expect_value(
+		t,
+		words.bare,
+		`{"id":"","name":"","players":0,"tags":[],"maxPlayers":0,"open":false,"rating":0,"created":0,"flags":0,"grade":"","mode":"Casual","limits":{"min":0,"max":0},"scores":[0,0,0],"counts":{},"history":[],"event":0,"at":[0,0],"by_mode":{}}`,
+	)
 	testing.expect_value(t, words.refused, 10)
 	testing.expect_value(t, words.taken, 4)
 	testing.expect_value(t, words.list, `[{"min":4,"max":0},{"min":0,"max":2}]`)
@@ -67,7 +81,7 @@ reads_and_writes_json :: proc(t: ^testing.T) {
 	testing.expect(t, len(words.report) > 1000)
 }
 
-RELEASE :: ODIN_OPTIMIZATION_MODE == .Speed // `cheetah test --release`
+RELEASE :: ODIN_OPTIMIZATION_MODE == .Speed // The test `more` runs these a second time like that
 
 // What's marked `dev` is in every build but a release, and a view that sends it there gets a no
 @(test)
@@ -76,14 +90,30 @@ sends_what_there_is :: proc(t: ^testing.T) {
 	if !begin(t, &m) do return
 	defer done(t, &m)
 	testing.expect_value(t, match.has_command(&m, "cheat"), !RELEASE)
-	testing.expect(t, match.has_command(&m, "say") && match.has_command(&m, "OddNames") && match.has_command(&m, "odd_names") && !match.has_command(&m, "Told") && !match.has_command(&m, "none"))
+	testing.expect(
+		t,
+		match.has_command(&m, "say") &&
+		match.has_command(&m, "OddNames") &&
+		match.has_command(&m, "odd_names") &&
+		!match.has_command(&m, "Told") &&
+		!match.has_command(&m, "none"),
+	)
 	testing.expect_value(t, commands.cheat(&m, 5), !RELEASE)
-	testing.expect(t, commands.say(&m, "hello") && commands.whisper(&m, "abc") && commands.wave(&m) && commands.odd_names(&m, 9, 1, 2, .Late, 3))
+	testing.expect(
+		t,
+		commands.say(&m, "hello") &&
+		commands.whisper(&m, "abc") &&
+		commands.wave(&m) &&
+		commands.odd_names(&m, 9, 1, 2, .Late, 3),
+	)
 	match.run_ticks(&m, 5)
 	told := match.singleton(&m, game.Told)
 	testing.expect_value(t, told.cheats, 0 if RELEASE else 5)
 	testing.expect_value(t, told.cheat_ticks, 0 if RELEASE else told.ticks)
-	testing.expect_value(t, told.says, 11); testing.expect_value(t, told.last, "hello"); testing.expect_value(t, told.whispers, 3); testing.expect_value(t, told.odd, 1123)
+	testing.expect_value(t, told.says, 11)
+	testing.expect_value(t, told.last, "hello")
+	testing.expect_value(t, told.whispers, 3)
+	testing.expect_value(t, told.odd, 1123)
 	testing.expect_value(t, told.rate, 60)
 }
 
@@ -109,17 +139,28 @@ takes_lines :: proc(t: ^testing.T) {
 	testing.expect_value(t, match.singleton(&m, game.Told).cheats, 0 if RELEASE else 5)
 	if RELEASE do return
 	testing.expect_value(t, answer, "Sent Cheat")
-	for wrong in ([]string{"cheat", "cheat lots", "say hello", "none 1", `cheat "1`}) { why, fine := match.console(&m, wrong); testing.expectf(t, !fine && why != "", "%s: %v %s", wrong, fine, why) }
-	answer, ok = match.console(&m, "calc (10 + 5) * 2"); testing.expect(t, ok); testing.expect_value(t, answer, "30")
-	testing.expect_value(t, match.ask_console(&m, "cheat_", .Next), ""); testing.expect_value(t, match.ask_console(&m, "cheata", .Next), "CheatALot ")
+	for wrong in ([]string{"cheat", "cheat lots", "say hello", "none 1", `cheat "1`}) {
+		why, fine := match.console(&m, wrong)
+		testing.expectf(t, !fine && why != "", "%s: %v %s", wrong, fine, why)
+	}
+	answer, ok = match.console(&m, "calc (10 + 5) * 2")
+	testing.expect(t, ok)
+	testing.expect_value(t, answer, "30")
+	testing.expect_value(t, match.ask_console(&m, "cheat_", .Next), "")
+	testing.expect_value(t, match.ask_console(&m, "cheata", .Next), "CheatALot ")
 	testing.expect_value(t, match.ask_console(&m, "", .Up), "calc (10 + 5) * 2")
-	answer, ok = match.console(&m, "bind F6 cheat 7"); testing.expect(t, ok)
+	answer, ok = match.console(&m, "bind F6 cheat 7")
+	testing.expect(t, ok)
 	testing.expect_value(t, match.ask_console(&m, "", .Dump), "F6 Cheat 7")
-	answer, ok = match.console(&m, "  bind  f9 cheat_a_lot"); testing.expectf(t, ok, "%s", answer)
+	answer, ok = match.console(&m, "  bind  f9 cheat_a_lot")
+	testing.expectf(t, ok, "%s", answer)
 	testing.expect_value(t, match.ask_console(&m, "F9", .Shortcut), "Sent CheatALot")
-	answer, ok = match.console(&m, "unbind F9"); testing.expect(t, ok)
-	answer, ok = match.console(&m, "help cheat_a_lot"); testing.expectf(t, ok, "%s", answer)
-	answer, ok = match.console(&m, "cheat_a_lot"); testing.expect_value(t, answer, "Sent CheatALot")
+	answer, ok = match.console(&m, "unbind F9")
+	testing.expect(t, ok)
+	answer, ok = match.console(&m, "help cheat_a_lot")
+	testing.expectf(t, ok, "%s", answer)
+	answer, ok = match.console(&m, "cheat_a_lot")
+	testing.expect_value(t, answer, "Sent CheatALot")
 	match.ask_console(&m, "F7 cheat 8\nF8 network", .Restore)
 	testing.expect_value(t, match.ask_console(&m, "F6", .Shortcut), "")
 	testing.expect_value(t, match.ask_console(&m, "F7", .Shortcut), "Sent Cheat")
@@ -196,7 +237,8 @@ takes_two_inputs :: proc(t: ^testing.T) {
 	climbers := match.rows(&m, game.Climber)
 	if !testing.expect_value(t, len(climbers), 1) do return
 	climber := climbers[0]
-	testing.expect(t, climber.steps >= 18 && climber.steps == climber.holds) // The first may come a tick or two later, not more
+	// The first may come a tick or two later, not more
+	testing.expect(t, climber.steps >= 18 && climber.steps == climber.holds)
 	testing.expect_value(t, [2]i32{climber.fast, climber.strong}, [2]i32{5, 7})
 	testing.expect(t, slice.equal(climber.order[:], []i32{50, 3, -4, 17, 9, 80}))
 }
@@ -205,28 +247,34 @@ takes_two_inputs :: proc(t: ^testing.T) {
 @(test)
 waits_without_falling_behind :: proc(t: ^testing.T) {
 	late: [2][2]int
-	for turns, i in ([2]i32{10, 24_000_000}) do for rate, j in ([2]string{"60", "120"}) {
-		m: match.Match
-		why, ok := match.start(&m, match.FOLDER, {"--tick-rate", rate})
-		if !testing.expectf(t, ok, "it didn't start: %s", why) do return
-		defer done(t, &m)
-		if !match.has_console(&m) do return // A release has no such command
-		match.run_ticks(&m, 30)
-		from := m.packet.tick
-		match.run_ticks(&m, 50)
-		testing.expect_value(t, m.packet.tick, from + 50) // At the rate that was asked for
-		testing.expect(t, commands.load_slowly(&m, turns))
-		for _ in 0 ..< 20 {
-			before := m.packet.tick
-			match.run_ticks(&m, 1)
-			testing.expect_value(t, m.packet.tick, before + 1)
-			if match.singleton(&m, game.Turned).scenes > 0 do break
+	for turns, i in ([2]i32{10, 24_000_000}) {
+		for rate, j in ([2]string{"60", "120"}) {
+			m: match.Match
+			why, ok := match.start(&m, match.FOLDER, {"--tick-rate", rate})
+			if !testing.expectf(t, ok, "it didn't start: %s", why) do return
+			defer done(t, &m)
+			if !match.has_console(&m) do return // A release has no such command
+			match.run_ticks(&m, 30)
+			from := m.packet.tick
+			match.run_ticks(&m, 50)
+			testing.expect_value(t, m.packet.tick, from + 50) // At the rate that was asked for
+			testing.expect(t, commands.load_slowly(&m, turns))
+			for _ in 0 ..< 20 {
+				before := m.packet.tick
+				match.run_ticks(&m, 1)
+				testing.expect_value(t, m.packet.tick, before + 1)
+				if match.singleton(&m, game.Turned).scenes > 0 do break
+			}
+			testing.expect_value(t, match.singleton(&m, game.Turned).scenes, 1)
+			match.set_input(&m, game.Feet{left = true, speed = 1})
+			for match.rows(&m, game.Climber)[0].steps == 0 && late[i][j] < 60 {
+				match.run_ticks(&m, 1)
+				late[i][j] += 1
+			}
 		}
-		testing.expect_value(t, match.singleton(&m, game.Turned).scenes, 1)
-		match.set_input(&m, game.Feet{left = true, speed = 1})
-		for match.rows(&m, game.Climber)[0].steps == 0 && late[i][j] < 60 { match.run_ticks(&m, 1); late[i][j] += 1 }
 	}
-	for slow, j in late[1] do testing.expectf(t, slow <= late[0][j] + 8, "%v", late) // One more each time the wait is four times as long
+	// One more each time the wait is four times as long
+	for slow, j in late[1] do testing.expectf(t, slow <= late[0][j] + 8, "%v", late)
 }
 
 // A match begins with its first tick, however many frames it takes to be there
@@ -240,14 +288,24 @@ counts_from_the_start :: proc(t: ^testing.T) {
 		match.run_ticks(&m, ticks)
 		testing.expect_value(t, m.packet.tick, ticks)
 	}
-	for rate in ([]int{50, 30, 144}) { // Whose ticks add up to a hair less, or more
+	// Whose ticks add up to a hair less, or more
+	for rate in ([]int{50, 30, 144}) {
 		m: match.Match
 		why, ok := match.start(&m, match.FOLDER, tick_rate = rate)
 		if !testing.expect(t, ok, why) do return
 		defer done(t, &m)
 		for tick in 1 ..= 400 {
 			match.run_ticks(&m, 1)
-			if !testing.expectf(t, m.packet.tick == tick, "at %d a second, tick %d came for %d", rate, m.packet.tick, tick) do break
+			if !testing.expectf(
+				t,
+				m.packet.tick == tick,
+				"at %d a second, tick %d came for %d",
+				rate,
+				m.packet.tick,
+				tick,
+			) {
+				break
+			}
 		}
 	}
 }
@@ -268,13 +326,19 @@ one_input_while_preparing :: proc(t: ^testing.T) {
 			match.frame(&m, 1.0 / 60)
 			if m.packet.tick == from do break
 		}
-		if stepping { testing.expect(t, match.pause(&m)); testing.expect(t, match.step(&m)) }
+		if stepping {
+			testing.expect(t, match.pause(&m))
+			testing.expect(t, match.step(&m))
+		}
 		from := m.packet.tick
 		match.set_input(&m, game.Feet{left = true, speed = 1})
 		match.run_ticks(&m, 1)
 		testing.expect_value(t, m.packet.tick, from + 1)
 		if stepping do testing.expect(t, match.pause(&m, false))
-		for _ in 0 ..< 90 { match.set_input(&m, game.Feet{}); match.run_ticks(&m, 1) }
+		for _ in 0 ..< 90 {
+			match.set_input(&m, game.Feet{})
+			match.run_ticks(&m, 1)
+		}
 		steps := match.rows(&m, game.Climber)[0].steps
 		testing.expectf(t, steps >= 1 && steps <= 4, "%d steps, stepping: %v", steps, stepping)
 	}
@@ -297,7 +361,11 @@ a_step_stays_asked_for :: proc(t: ^testing.T) {
 			if m.packet.tick == from do break
 		}
 		testing.expect(t, match.pause(&m) && match.step(&m))
-		if again do testing.expect(t, match.pause(&m)); else do testing.expect(t, !match.show(&m, -1))
+		if again {
+			testing.expect(t, match.pause(&m))
+		} else {
+			testing.expect(t, !match.show(&m, -1))
+		}
 		from := m.packet.tick
 		match.run_ticks(&m, 1)
 		testing.expect_value(t, m.packet.tick, from + 1)
@@ -325,7 +393,14 @@ replays_as_asked :: proc(t: ^testing.T) {
 		testing.expect(t, match.pause(&m, false))
 		for i in 1 ..= 20 {
 			match.run_ticks(&m, 1)
-			testing.expectf(t, int(match.travel(&m).shown) == from + i, "rate %d: %d of %d", rate, int(match.travel(&m).shown) - from, i)
+			testing.expectf(
+				t,
+				int(match.travel(&m).shown) == from + i,
+				"rate %d: %d of %d",
+				rate,
+				int(match.travel(&m).shown) - from,
+				i,
+			)
 		}
 		testing.expect(t, match.travel(&m).playing)
 		match.run_ticks(&m, 60)
@@ -337,7 +412,10 @@ replays_as_asked :: proc(t: ^testing.T) {
 // What a scene's preparation spawns, sends, starts and rolls is there with it, and a replay makes the same
 @(test)
 prepares_with_spawns :: proc(t: ^testing.T) {
-	Made :: struct { n, roll: i32, entity: sim.Entity }
+	Made :: struct {
+		n, roll: i32,
+		entity:  sim.Entity,
+	}
 	before: [dynamic]Made
 	defer delete(before)
 	for run in 0 ..< 2 {
@@ -347,9 +425,13 @@ prepares_with_spawns :: proc(t: ^testing.T) {
 		if !match.has_console(&m) do return
 		match.keep(&m, 60)
 		match.run_ticks(&m, 12)
-		for size in ([]i32{5, 0, 8}) { testing.expect(t, commands.open_mine(&m, size)); match.run_ticks(&m, 6) }
+		for size in ([]i32{5, 0, 8}) {
+			testing.expect(t, commands.open_mine(&m, size))
+			match.run_ticks(&m, 6)
+		}
 		mined := match.singleton(&m, game.Mined)
-		testing.expect_value(t, mined.heard, 3); testing.expect_value(t, mined.sum, 13)
+		testing.expect_value(t, mined.heard, 3)
+		testing.expect_value(t, mined.sum, 13)
 		testing.expect(t, mined.group != {})
 		warmed: i32
 		for row in match.rows(&m, game.Warmed) do warmed += row.n
@@ -357,11 +439,15 @@ prepares_with_spawns :: proc(t: ^testing.T) {
 		n: int
 		for row in match.rows(&m, game.Ore) {
 			made := Made{row.n, row.roll, row.entity}
-			if run == 0 do append(&before, made)
-			else if n < len(before) do testing.expect_value(t, made, before[n])
+			if run == 0 {
+				append(&before, made)
+			} else if n < len(before) {
+				testing.expect_value(t, made, before[n])
+			}
 			n += 1
 		}
-		testing.expect_value(t, n, 13 + 3 + 4); testing.expect_value(t, n, len(before))
+		testing.expect_value(t, n, 13 + 3 + 4)
+		testing.expect_value(t, n, len(before))
 		data := match.recording(&m)
 		defer delete(data)
 		why, ok := match.replay(&m, data)
@@ -372,7 +458,10 @@ prepares_with_spawns :: proc(t: ^testing.T) {
 		testing.expect_value(t, match.travel(&m).shown, match.travel(&m).last)
 		testing.expect_value(t, match.travel(&m).differs, 0)
 		again: int
-		for row in match.rows(&m, game.Ore) { if again < len(before) do testing.expect_value(t, Made{row.n, row.roll, row.entity}, before[again]); again += 1 }
+		for row in match.rows(&m, game.Ore) {
+			if again < len(before) do testing.expect_value(t, Made{row.n, row.roll, row.entity}, before[again])
+			again += 1
+		}
 		testing.expect_value(t, again, len(before))
 	}
 }

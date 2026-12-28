@@ -3,14 +3,38 @@ package shards
 
 import "cheetah:sim"
 
-@(settings) SETTINGS :: sim.Settings{shards = true, reach = 8}
+@(settings)
+SETTINGS :: sim.Settings {
+	shards = true,
+	reach  = 8,
+}
 
-@(component) Mover :: struct { position: [2]f32 `purr:"position"`, velocity: [2]f32, id, wallet: i32, bank: sim.Entity }
-@(component) Bank :: struct { coins, received: i32 }
-@(component) Transfer :: struct { to: sim.Entity, amount, left: i32 }
-@(event) Pay :: struct { amount: i32 }
+@(component)
+Mover :: struct {
+	position:   [2]f32 `purr:"position"`,
+	velocity:   [2]f32,
+	id, wallet: i32,
+	bank:       sim.Entity,
+}
 
-@(scene) Main :: struct {}
+@(component)
+Bank :: struct {
+	coins, received: i32,
+}
+
+@(component)
+Transfer :: struct {
+	to:           sim.Entity,
+	amount, left: i32,
+}
+
+@(event)
+Pay :: struct {
+	amount: i32,
+}
+
+@(scene)
+Main :: struct {}
 
 @(on)
 setup :: proc(_: sim.Early_Spawned, _: sim.With(Main)) {
@@ -20,16 +44,28 @@ setup :: proc(_: sim.Early_Spawned, _: sim.With(Main)) {
 	sim.add(b, Transfer{to = a, amount = 5, left = 40})
 	for i in i32(0) ..< 20 {
 		speed: f32 = 6 if i % 2 == 0 else -6
-		mover := sim.spawn(Mover{position = {f32(-28 + i * 3), -5}, velocity = {speed, 0}, id = i, wallet = 10, bank = a})
+		mover := sim.spawn(
+			Mover{position = {f32(-28 + i * 3), -5}, velocity = {speed, 0}, id = i, wallet = 10, bank = a},
+		)
 		if i % 5 == 0 do sim.add(mover, Ticker{bank = b})
 		if i % 5 == 1 do sim.add(mover, Fuse{at = 90, left = a, right = b})
 		if i % 5 == 2 do sim.add(mover, Dun{at = 90, bank = a if i % 2 == 0 else b})
 		if i % 4 == 0 do sim.add(mover, Pack{})
 	}
-	for i in i32(0) ..< 6 do sim.spawn(Mover{position = {f32(-30 + i * 2), 8}, id = 50 + i}, Courier{purse = 20, until = 240 + i * 45, bank = b})
+	for i in i32(0) ..< 6 {
+		sim.spawn(
+			Mover{position = {f32(-30 + i * 2), 8}, id = 50 + i},
+			Courier{purse = 20, until = 240 + i * 45, bank = b},
+		)
+	}
 }
 
-@(component) Ticker :: struct { counted: i32, started: bool, bank: sim.Entity }
+@(component)
+Ticker :: struct {
+	counted: i32,
+	started: bool,
+	bank:    sim.Entity,
+}
 
 @(system)
 start_ticking :: proc(me: sim.Self, t: ^Ticker, world: ^sim.World) {
@@ -48,7 +84,11 @@ count :: proc(t: ^Ticker, world: ^sim.World) {
 	sim.set(world, t.bank, Bank{coins = bank.coins + 5, received = bank.received})
 }
 
-@(component) Fuse :: struct { at, started, ended, burned, paid: i32, left, right: sim.Entity }
+@(component)
+Fuse :: struct {
+	at, started, ended, burned, paid: i32,
+	left, right:                      sim.Entity,
+}
 
 @(task)
 tip :: proc(bank: sim.Entity, coins: i32, world: ^sim.World) {
@@ -86,8 +126,16 @@ light :: proc(fuse: ^Fuse, time: sim.Time, world: ^sim.World) {
 	sim.start(burn, fuse, time, world)
 }
 
-@(component) Levied :: struct { begun, ticks, ended: i32 }
-@(component) Dun :: struct { at, asked: i32, bank: sim.Entity }
+@(component)
+Levied :: struct {
+	begun, ticks, ended: i32,
+}
+
+@(component)
+Dun :: struct {
+	at, asked: i32,
+	bank:      sim.Entity,
+}
 
 @(task)
 levy :: proc(levied: ^Levied) {
@@ -108,8 +156,16 @@ collect :: proc(dun: ^Dun, time: sim.Time, world: ^sim.World) {
 	}
 }
 
-@(component) Pack :: struct { packed: bool }
-@(component) Bag :: struct { id: i32, holder: sim.Entity }
+@(component)
+Pack :: struct {
+	packed: bool,
+}
+
+@(component)
+Bag :: struct {
+	id:     i32,
+	holder: sim.Entity,
+}
 
 @(system)
 pack_up :: proc(me: sim.Self, pack: ^Pack, m: Mover) {
@@ -118,9 +174,16 @@ pack_up :: proc(me: sim.Self, pack: ^Pack, m: Mover) {
 	sim.spawn(Bag{id = m.id, holder = me})
 }
 
-@(component) Courier :: struct { purse, until: i32, bank: sim.Entity }
+@(component)
+Courier :: struct {
+	purse, until: i32,
+	bank:         sim.Entity,
+}
 
-@(system) expire :: proc(me: sim.Self, c: Courier, time: sim.Time) { if time.tick >= c.until do sim.destroy(me) }
+@(system)
+expire :: proc(me: sim.Self, c: Courier, time: sim.Time) {
+	if time.tick >= c.until do sim.destroy(me)
+}
 
 @(on)
 bequeath :: proc(_: sim.Destroyed, c: Courier, world: ^sim.World) {
@@ -159,9 +222,44 @@ receive :: proc(pay: Pay, bank: ^Bank) {
 
 @(system)
 tell :: proc(m: Mover, bank: Bank, time: sim.Time) {
-	if time.tick % 60 == 59 do sim.print(sim.format("1 tick %d bank %d has %d received %d", time.tick, m.id, bank.coins, bank.received))
+	if time.tick % 60 == 59 {
+		sim.print(sim.format("1 tick %d bank %d has %d received %d", time.tick, m.id, bank.coins, bank.received))
+	}
 }
-@(system) tell_ticker :: proc(m: Mover, t: Ticker, time: sim.Time) { if time.tick % 120 == 119 do sim.print(sim.format("2 tick %d mover %d at %.3f counted %d wallet %d", time.tick, m.id, m.position.x, t.counted, m.wallet)) }
-@(system) tell_fuse :: proc(m: Mover, f: Fuse, time: sim.Time) { if time.tick % 120 == 119 do sim.print(sim.format("3 tick %d fuse %d burned %d paid %d ended %v", time.tick, m.id, f.burned, f.paid, f.ended > 0)) }
-@(system) tell_levy :: proc(m: Mover, l: Levied, time: sim.Time) { if time.tick % 120 == 119 do sim.print(sim.format("4 tick %d levied %d %d %d %d", time.tick, m.id, l.begun, l.ticks, l.ended)) }
-@(system) tell_bag :: proc(b: Bag, time: sim.Time) { if time.tick == 299 do sim.print(sim.format("5 bag %d", b.id)) }
+
+@(system)
+tell_ticker :: proc(m: Mover, t: Ticker, time: sim.Time) {
+	if time.tick % 120 == 119 {
+		sim.print(
+			sim.format(
+				"2 tick %d mover %d at %.3f counted %d wallet %d",
+				time.tick,
+				m.id,
+				m.position.x,
+				t.counted,
+				m.wallet,
+			),
+		)
+	}
+}
+
+@(system)
+tell_fuse :: proc(m: Mover, f: Fuse, time: sim.Time) {
+	if time.tick % 120 == 119 {
+		sim.print(
+			sim.format("3 tick %d fuse %d burned %d paid %d ended %v", time.tick, m.id, f.burned, f.paid, f.ended > 0),
+		)
+	}
+}
+
+@(system)
+tell_levy :: proc(m: Mover, l: Levied, time: sim.Time) {
+	if time.tick % 120 == 119 {
+		sim.print(sim.format("4 tick %d levied %d %d %d %d", time.tick, m.id, l.begun, l.ticks, l.ended))
+	}
+}
+
+@(system)
+tell_bag :: proc(b: Bag, time: sim.Time) {
+	if time.tick == 299 do sim.print(sim.format("5 bag %d", b.id))
+}

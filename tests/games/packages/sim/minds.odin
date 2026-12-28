@@ -5,11 +5,29 @@ import "cheetah:navigation"
 import "cheetah:sim"
 import "cheetah:statemachines"
 
-Mood :: enum i32 { Idle, Chase, Flee }
+Mood :: enum i32 {
+	Idle,
+	Chase,
+	Flee,
+}
 
-@(component) Guard :: struct { mood: Mood, machine: statemachines.Machine, seen: i32 }
-@(component) Thinker :: struct { mind: behaviortrees.Mind, asked: i32 }
-@(component) Map_Holder :: struct { mesh: navigation.Nav_Mesh }
+@(component)
+Guard :: struct {
+	mood:    Mood,
+	machine: statemachines.Machine,
+	seen:    i32,
+}
+
+@(component)
+Thinker :: struct {
+	mind:  behaviortrees.Mind,
+	asked: i32,
+}
+
+@(component)
+Map_Holder :: struct {
+	mesh: navigation.Nav_Mesh,
+}
 
 @(on)
 minds :: proc(_: sim.Early_Spawned, _: sim.With(Main)) {
@@ -18,13 +36,23 @@ minds :: proc(_: sim.Early_Spawned, _: sim.With(Main)) {
 	sim.spawn(Thinker{mind = behaviortrees.MIND})
 	holder: Map_Holder
 	// Two squares side by side, and one above the second
-	for v in ([8][3]f32{{0, 0, 0}, {1, 0, 0}, {2, 0, 0}, {0, 0, 1}, {1, 0, 1}, {2, 0, 1}, {1, 0, 2}, {2, 0, 2}}) do append(&holder.mesh.vertices, v)
+	for v in ([8][3]f32{{0, 0, 0}, {1, 0, 0}, {2, 0, 0}, {0, 0, 1}, {1, 0, 1}, {2, 0, 1}, {1, 0, 2}, {2, 0, 2}}) {
+		append(&holder.mesh.vertices, v)
+	}
 	for i in ([18]i32{0, 3, 1, 1, 3, 4, 1, 4, 2, 2, 4, 5, 4, 6, 5, 5, 6, 7}) do append(&holder.mesh.indices, i)
 	built := navigation.build(&holder.mesh)
 	sim.print(sim.format("mesh built %v, %d triangles", built, navigation.triangle_count(holder.mesh)))
 	corners: [dynamic][3]f32
 	status := navigation.find_path(holder.mesh, {0.1, 0, 0.5}, {1.5, 0, 1.9}, -1, &corners)
-	sim.print(sim.format("path complete %v, %d corners, the middle one at %d %d", status == .Complete, len(corners), i32(corners[1].x), i32(corners[1].z)))
+	sim.print(
+		sim.format(
+			"path complete %v, %d corners, the middle one at %d %d",
+			status == .Complete,
+			len(corners),
+			i32(corners[1].x),
+			i32(corners[1].z),
+		),
+	)
 	at, triangle := navigation.nearest(holder.mesh, {5, 3, 0.5}, -1)
 	sim.print(sim.format("nearest %d %d, on a triangle %v", hundredth(at.x), hundredth(at.y), triangle >= 0))
 	sim.spawn(holder)
@@ -48,7 +76,7 @@ LOOK, STEP :: 0, 1
 think :: proc(thinker: ^Thinker, time: sim.Time) {
 	if time.tick > 6 do return
 	// Look, and when it fails step three times
-	NODES :: []behaviortrees.Node{
+	NODES :: []behaviortrees.Node {
 		{kind = .Selector, parent = -1, first = 1, next = -1},
 		{kind = .Leaf, value = LOOK, parent = 0, first = -1, next = 2},
 		{kind = .Repeat, value = 3, parent = 0, first = 3, next = -1},

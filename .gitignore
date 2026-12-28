@@ -1,3 +1,4 @@
 .build/
 .purr/
-__pycache__/
+# Made by the resource compiler from utf8.rc
+*.res

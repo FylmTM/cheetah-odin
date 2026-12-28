@@ -48,18 +48,21 @@ paths :: proc(out: ^Out) {
 	say(out, "shift chosen", bits | (1 << u32(slot) if slot > 3 else 2))
 }
 
-@(private="file")
+@(private = "file")
 left_by_break :: proc() -> int {
 	a := [dynamic]int{1}
 	p := &a[0]
 	for i in 0 ..< 4 {
-		if i == 2 { a = {3}; break }
+		if i == 2 {
+			a = {3}
+			break
+		}
 		p^ += 1
 	}
 	return a[0]
 }
 
-@(private="file")
+@(private = "file")
 pointer_each_turn :: proc() -> int {
 	c := [dynamic]int{1}
 	n := 0
@@ -67,50 +70,66 @@ pointer_each_turn :: proc() -> int {
 		z := &c[0]
 		z^ += 1
 		n += c[0]
-		if i == 1 { append(&c, 5); continue }
+		if i == 1 {
+			append(&c, 5)
+			continue
+		}
 		c = {3}
 	}
 	return n
 }
 
-@(private="file")
-Whole :: union { int, i32 }
-@(private="file")
+@(private = "file")
+Whole :: union {
+	int,
+	i32,
+}
+
+@(private = "file")
 variants_apart :: proc() -> int {
 	b := [dynamic]int{1}
 	q := &b[0]
 	u: Whole = i32(1)
 	switch x in u {
-	case int: b = {2}
-	case i32: q^ += int(x)
+	case int:
+		b = {2}
+	case i32:
+		q^ += int(x)
 	case nil:
 	}
 	return b[0]
 }
 
-@(private="file")
+@(private = "file")
 returns_apart :: proc(early: bool) -> int {
 	a := [dynamic]int{1}
 	p := &a[0]
-	if early { a = {7}; return a[0] }
-	return p^
-}
-
-@(private="file")
-switched :: proc(which: int) -> int {
-	a := [dynamic]int{1}
-	p := &a[0]
-	switch which {
-	case 0: a = {5}; return a[0]
-	case 1: p^ = 4
-	case: p^ = 2
+	if early {
+		a = {7}
+		return a[0]
 	}
 	return p^
 }
 
-@(private="file")
-gives :: proc(ok: bool) -> (value: int, fine: bool) { return 3, ok }
-@(private="file")
+@(private = "file")
+switched :: proc(which: int) -> int {
+	a := [dynamic]int{1}
+	p := &a[0]
+	switch which {
+	case 0:
+		a = {5}
+		return a[0]
+	case 1:
+		p^ = 4
+	case:
+		p^ = 2
+	}
+	return p^
+}
+
+@(private = "file")
+gives :: proc(ok: bool) -> (value: int, fine: bool) {return 3, ok}
+@(private = "file")
 or_out :: proc(ok: bool) -> (result: int, fine: bool) #optional_ok {
 	a := [dynamic]int{1}
 	p := &a[0]
@@ -119,34 +138,57 @@ or_out :: proc(ok: bool) -> (result: int, fine: bool) #optional_ok {
 	return result + p^, true
 }
 
-@(private="file")
-choose_sizes :: proc{small_first, big_first}
-@(private="file")
-small_first :: proc(a: $A, b: $B) -> int where A == i16, B == i32 { return 1 }
-@(private="file")
-big_first :: proc(a: $A, b: $B) -> int where A == i32, B == i16 { return 2 }
-@(private="file")
-wrap_sizes :: proc(a: $A, b: $B) -> int { return choose_sizes(a, b) }
+@(private = "file")
+choose_sizes :: proc {
+	small_first,
+	big_first,
+}
 
-@(private="file")
-called :: proc(f: proc() -> int) -> int { return f() }
-@(private="file")
-kind_by_literal :: proc(a: $T) -> int { return called(proc() -> int { when T == i16 { return 1 } else { return 2 } }) }
-@(private="file")
+@(private = "file")
+small_first :: proc(a: $A, b: $B) -> int where A == i16,
+	B == i32 {return 1}
+@(private = "file")
+big_first :: proc(a: $A, b: $B) -> int where A == i32,
+	B == i16 {return 2}
+@(private = "file")
+wrap_sizes :: proc(a: $A, b: $B) -> int {return choose_sizes(a, b)}
+
+@(private = "file")
+called :: proc(f: proc() -> int) -> int {return f()}
+@(private = "file")
+kind_by_literal :: proc(a: $T) -> int {return called(proc() -> int {
+		when T == i16 {
+			return 1
+		} else {
+			return 2
+		}
+	})}
+@(private = "file")
 constant_in_literal :: proc(a: $T) -> int {
 	K :: 4 when T == i16 else 7
-	return called(proc() -> int { return K })
+	return called(proc() -> int {return K})
 }
-@(private="file")
-each_of :: proc(x: []int, f: proc(x: []int)) { f(x) }
-@(private="file")
-adds_nine :: proc(x: []int) { x[0] += 9 }
-@(private="file")
-reads_first :: proc(x: []int) { _ = x[0] }
 
-@(private="file")
-Verb :: enum { Action, Time, Blue }
-@(private="file")
-Far :: enum { A, B = 2, C = 31 }
-@(private="file")
-Wide_Set :: bit_set[Far; u64]
+@(private = "file")
+each_of :: proc(x: []int, f: proc(x: []int)) {f(x)}
+@(private = "file")
+adds_nine :: proc(x: []int) {x[0] += 9}
+@(private = "file")
+reads_first :: proc(x: []int) {_ = x[0]}
+
+@(private = "file")
+Verb :: enum {
+	Action,
+	Time,
+	Blue,
+}
+
+@(private = "file")
+Far :: enum {
+	A,
+	B = 2,
+	C = 31,
+}
+
+@(private = "file")
+Wide_Set :: bit_set[Far;u64]

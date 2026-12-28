@@ -2,13 +2,13 @@ package tests
 
 import "cheetah:animator"
 import "cheetah:match"
-import game "game:sim"
 import "core:testing"
+import game "game:sim"
 
 @(test)
 a_view_reads_animators :: proc(t: ^testing.T) {
 	m: match.Match
-	why, ok := match.start(&m, match.FOLDER, game = match.GAME)
+	why, ok := match.start(&m, match.FOLDER)
 	if !testing.expectf(t, ok, "%s", why) do return
 	defer match.stop(&m)
 	match.run_ticks(&m, 60)
@@ -22,7 +22,8 @@ a_view_reads_animators :: proc(t: ^testing.T) {
 	}
 	testing.expect_value(t, fastest, 2)
 	testing.expect_value(t, len(match.rows(&m, game.Someone)), 3)
-	// The controller is a constant of the match's own: a view has none there, and leaves it as it is when it writes the rest
+	// The controller is a constant of the match's own: a view has none there, and leaves it as it is when it writes the
+	// rest
 	testing.expect_value(t, len(rows[0].controller.states), 0)
 	changed := rows[1].component
 	changed.speed = 5

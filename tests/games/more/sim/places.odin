@@ -3,12 +3,39 @@ package more
 
 import "cheetah:sim"
 
-@(scene) Main :: struct { seed: i32 }
-@(initial) MAIN :: Main{seed = 41}
-@(scene) Dungeon :: struct { rooms, seed: i32, places: i32, names: [dynamic]string }
-@(component) Room :: struct { n: i32 }
-@(row) Room_Row :: struct { room: Room }
-@(singleton) Dug :: struct { times, seed, rooms, at, names, names_there, there: i32, sizes, digs: [dynamic]i32, ready_inside, ready, ready_for_nobody: bool }
+@(scene)
+Main :: struct {
+	seed: i32,
+}
+
+@(initial)
+MAIN :: Main {
+	seed = 41,
+}
+
+@(scene)
+Dungeon :: struct {
+	rooms, seed: i32,
+	places:      i32,
+	names:       [dynamic]string,
+}
+
+@(component)
+Room :: struct {
+	n: i32,
+}
+
+@(row)
+Room_Row :: struct {
+	room: Room,
+}
+
+@(singleton)
+Dug :: struct {
+	times, seed, rooms, at, names, names_there, there: i32,
+	sizes, digs:                                       [dynamic]i32,
+	ready_inside, ready, ready_for_nobody:             bool,
+}
 
 // Fills a list: the rooms are spawned from it when the scene is there
 dig :: proc(dungeon: Dungeon, dug: ^Dug, places: i32) {
@@ -40,11 +67,16 @@ make_dungeon :: proc(dungeon: Dungeon, places: ^Dug, self: sim.Self, world: sim.
 	there := sim.get(world, self, Dungeon)
 	places.at, places.names, places.names_there = time.tick, i32(len(names)), i32(len(there.names))
 }
+
 @(on)
 dungeon_there :: proc(_: sim.Early_Spawned, dungeon: Dungeon, self: sim.Self, dug: ^Dug) {
-	for n in dug.digs { sim.spawn(Room{n = n}); dug.there += 1 if n >= dungeon.seed * 10 else 0 }
+	for n in dug.digs {
+		sim.spawn(Room{n = n})
+		dug.there += 1 if n >= dungeon.seed * 10 else 0
+	}
 	dug.ready, dug.ready_for_nobody = sim.is_prepared(self), sim.is_prepared(self, sim.player(3))
 }
+
 @(system)
 go_down :: proc(_: sim.With(Main), time: sim.Time) {
 	if time.tick != 8 do return
@@ -55,12 +87,34 @@ go_down :: proc(_: sim.With(Main), time: sim.Time) {
 }
 
 // What a scene is prepared with can be made there too: the same on every machine, and in a replay
-@(scene) Mine :: struct { size: i32 }
-@(component) Ore :: struct { n, roll: i32 }
-@(component) Warmed :: struct { n: i32 }
-@(event) Dug_Out :: struct { n: i32 }
-@(singleton) Mined :: struct { heard, sum, random: i32, group: sim.Visibility_Group }
-@(command) open_mine :: proc(size: i32, _: sim.Sender) { sim.load_scene(Mine{size = clamp(size, 0, 100)}) }
+@(scene)
+Mine :: struct {
+	size: i32,
+}
+
+@(component)
+Ore :: struct {
+	n, roll: i32,
+}
+
+@(component)
+Warmed :: struct {
+	n: i32,
+}
+
+@(event)
+Dug_Out :: struct {
+	n: i32,
+}
+
+@(singleton)
+Mined :: struct {
+	heard, sum, random: i32,
+	group:              sim.Visibility_Group,
+}
+
+@(command)
+open_mine :: proc(size: i32, _: sim.Sender) {sim.load_scene(Mine{size = clamp(size, 0, 100)})}
 @(prepare)
 make_mine :: proc(mine: Mine, mined: ^Mined, match: ^Hall_Of_Chance) {
 	for i in 0 ..< mine.size do lay_ore(i, match)
@@ -69,11 +123,28 @@ make_mine :: proc(mine: Mine, mined: ^Mined, match: ^Hall_Of_Chance) {
 	nobody: sim.Audience
 	mined.group = sim.create_group(nobody)
 }
+
 lay_ore :: proc(n: i32, chance: ^Hall_Of_Chance) {
 	sim.spawn(Ore{n = n, roll = sim.next_int(&chance.random, 1000000)})
 	if n % 2 == 0 do sim.spawn(Ore{n = 1000 + n}) // One more, from another place in the code
 }
-@(singleton) Hall_Of_Chance :: struct { random: sim.Random }
-@(on) hears_mine :: proc(dug: Dug_Out, mined: ^Mined) { mined.heard += 1; mined.sum += dug.n }
-@(on) mine_there :: proc(_: sim.Early_Spawned, mine: Mine) { sim.start(warm_up, mine.size) } // A task can only start here
-@(task) warm_up :: proc(n: i32) { sim.wait_ticks(2); sim.spawn(Warmed{n = n}) }
+
+@(singleton)
+Hall_Of_Chance :: struct {
+	random: sim.Random,
+}
+
+@(on)
+hears_mine :: proc(dug: Dug_Out, mined: ^Mined) {
+	mined.heard += 1
+	mined.sum += dug.n
+}
+
+// A task can only start here
+@(on)
+mine_there :: proc(_: sim.Early_Spawned, mine: Mine) {sim.start(warm_up, mine.size)}
+@(task)
+warm_up :: proc(n: i32) {
+	sim.wait_ticks(2)
+	sim.spawn(Warmed{n = n})
+}

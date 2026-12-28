@@ -2,19 +2,40 @@ package roles
 
 import "cheetah:sim"
 
-// What a task reads before it waits stays what it was, though the rest of the statement comes after, and what it reads afterwards is new
-@(singleton) Bag :: struct { value: i32 }
-@(component) Sack :: struct { value: i32 }
-@(row) Sack_Row :: struct { sack: Sack }
-@(system, stage=Order.First) fill_bag :: proc(_: sim.With(Main), time: sim.Time, bag: ^Bag) { bag.value = time.tick }
-@(system, stage=Order.First) fill_sack :: proc(time: sim.Time, sack: ^Sack) { sack.value = time.tick }
-@(on) make_sack :: proc(_: sim.Early_Spawned, _: sim.With(Main)) { sim.spawn(Sack{}) }
+// What a task reads before it waits stays what it was, though the rest of the statement comes after, and what it reads
+// afterwards is new
+@(singleton)
+Bag :: struct {
+	value: i32,
+}
+
+@(component)
+Sack :: struct {
+	value: i32,
+}
+
+@(row)
+Sack_Row :: struct {
+	sack: Sack,
+}
+
+@(system, stage = Order.First)
+fill_bag :: proc(_: sim.With(Main), time: sim.Time, bag: ^Bag) {bag.value = time.tick}
+@(system, stage = Order.First)
+fill_sack :: proc(time: sim.Time, sack: ^Sack) {sack.value = time.tick}
+@(on)
+make_sack :: proc(_: sim.Early_Spawned, _: sim.With(Main)) {sim.spawn(Sack{})}
 @(system)
-read_again :: proc(sack: Sack, bag: Bag, time: sim.Time) { if time.tick == 6 do sim.start(reads_around_waits, bag, sack) }
+read_again :: proc(sack: Sack, bag: Bag, time: sim.Time) {
+	if time.tick == 6 do sim.start(reads_around_waits, bag, sack)
+}
+
 @(task)
 reads_around_waits :: proc(bag: Bag, sack: Sack) {
 	from := bag.value
-	sim.print(sim.format("again in a list %d %v %d", bag.value - from, sim.wait_load("roles/none").found, bag.value - from))
+	sim.print(
+		sim.format("again in a list %d %v %d", bag.value - from, sim.wait_load("roles/none").found, bag.value - from),
+	)
 	from = bag.value
 	sum := bag.value + i32(len(sim.wait_list("nothing/here").keys))
 	sim.print(sim.format("again in a sum %d %d", sum - from, bag.value - from))
@@ -27,22 +48,68 @@ reads_around_waits :: proc(bag: Bag, sack: Sack) {
 }
 
 // A Ref that has lost its component finds nothing, and the entity in it, asked for by itself, is still there
-@(component, sparse) Wick :: struct { n: i32 }
-@(component) Tin :: struct { n: i32 }
-@(singleton) Candle :: struct { wick: sim.Ref(Wick), pair: [2]sim.Ref(Wick) }
-@(on) make_candle :: proc(_: sim.Early_Spawned, _: sim.With(Main), candle: ^Candle) { candle.wick = {sim.spawn(Tin{23}, Wick{1})}; candle.pair[1].entity = candle.wick.entity }
-tin_of :: proc(world: sim.World, who: sim.Entity) -> i32 { return sim.get(world, who, Tin).n }
+@(component, sparse)
+Wick :: struct {
+	n: i32,
+}
+
+@(component)
+Tin :: struct {
+	n: i32,
+}
+
+@(singleton)
+Candle :: struct {
+	wick: sim.Ref(Wick),
+	pair: [2]sim.Ref(Wick),
+}
+
+@(on)
+make_candle :: proc(_: sim.Early_Spawned, _: sim.With(Main), candle: ^Candle) {
+	candle.wick = {sim.spawn(Tin{23}, Wick{1})}
+	candle.pair[1].entity = candle.wick.entity
+}
+
+tin_of :: proc(world: sim.World, who: sim.Entity) -> i32 {return sim.get(world, who, Tin).n}
 @(system)
 burn_down :: proc(candle: ^Candle, world: ^sim.World, time: sim.Time, _: sim.With(Main)) {
 	if time.tick == 1 do sim.remove(candle.wick.entity, Wick)
 	if time.tick != 3 do return
 	who := candle.wick.entity
-	say(time, sim.format("candle %d %d %d %d %d %d", sim.get(world^, candle.wick, Tin).n, sim.get(world^, candle.wick.entity, Tin).n, sim.get(world^, who, Tin).n, tin_of(world^, candle.wick), tin_of(world^, candle.pair[1].entity), sim.get(world^, candle.pair[1].entity, Tin).n))
+	say(
+		time,
+		sim.format(
+			"candle %d %d %d %d %d %d",
+			sim.get(world^, candle.wick, Tin).n,
+			sim.get(world^, candle.wick.entity, Tin).n,
+			sim.get(world^, who, Tin).n,
+			tin_of(world^, candle.wick),
+			tin_of(world^, candle.pair[1].entity),
+			sim.get(world^, candle.pair[1].entity, Tin).n,
+		),
+	)
 	through, by_itself: bool
-	if tin, ok := sim.edit(world, candle.wick, Tin); ok { tin.n += 100; through = true }
-	if tin, ok := sim.edit(world, candle.pair[1].entity, Tin); ok { tin.n += 1; by_itself = true }
+	if tin, ok := sim.edit(world, candle.wick, Tin); ok {
+		tin.n += 100
+		through = true
+	}
+	if tin, ok := sim.edit(world, candle.pair[1].entity, Tin); ok {
+		tin.n += 1
+		by_itself = true
+	}
 	candle.pair[0].entity = candle.pair[1].entity
-	say(time, sim.format("candle %v %v %d %v %v %v", through, by_itself, tin_of(world^, who), sim.exists(world^, candle.wick), sim.exists(world^, candle.wick.entity), candle.pair[0] == candle.wick))
+	say(
+		time,
+		sim.format(
+			"candle %v %v %d %v %v %v",
+			through,
+			by_itself,
+			tin_of(world^, who),
+			sim.exists(world^, candle.wick),
+			sim.exists(world^, candle.wick.entity),
+			candle.pair[0] == candle.wick,
+		),
+	)
 	sim.destroy(candle.pair[0].entity)
 	if sim.has(world^, candle.wick.entity, Tin) do say(time, "candle there until the end of the tick")
 }

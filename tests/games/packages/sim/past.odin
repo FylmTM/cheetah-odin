@@ -4,9 +4,16 @@ package sim_packages
 import "cheetah:box2d"
 import "cheetah:sim"
 
-@(settings) SETTINGS :: sim.Settings{title = "Packages", max_rewind = 0.5}
+@(settings)
+SETTINGS :: sim.Settings {
+	title      = "Packages",
+	max_rewind = 0.5,
+}
 
-@(singleton) Past :: struct { mover: sim.Entity }
+@(singleton)
+Past :: struct {
+	mover: sim.Entity,
+}
 
 @(on)
 setup_past :: proc(_: sim.Early_Spawned, _: sim.With(Main), past: ^Past) {
@@ -15,7 +22,7 @@ setup_past :: proc(_: sim.Early_Spawned, _: sim.With(Main), past: ^Past) {
 	past.mover = sim.spawn(body, box2d.CIRCLE)
 }
 
-@(system, after=box2d.Physics_Stages.Step)
+@(system, after = box2d.Physics_Stages.Step)
 look_back :: proc(past: Past, physics: box2d.Physics, world: sim.World, time: sim.Time) {
 	if time.tick != 60 do return
 	at := sim.get(world, past.mover, box2d.Body).position
@@ -25,5 +32,14 @@ look_back :: proc(past: Past, physics: box2d.Physics, world: sim.World, time: si
 	_, there_now := box2d.raycast(scene, at + {0, 5}, at - {0, 5})
 	_, now := box2d.raycast(physics, at + {0, 5}, at - {0, 5})
 	_, too_old := box2d.rewind(physics, {tick = time.tick - 50, alpha = 1, valid = true})
-	sim.print(sim.format("20 ticks ago %v: it was there %v, not here yet %v, is here now %v; 50 ago %v", ok, before, !there_now, now, too_old))
+	sim.print(
+		sim.format(
+			"20 ticks ago %v: it was there %v, not here yet %v, is here now %v; 50 ago %v",
+			ok,
+			before,
+			!there_now,
+			now,
+			too_old,
+		),
+	)
 }

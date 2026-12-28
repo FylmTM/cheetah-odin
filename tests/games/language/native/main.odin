@@ -1,7 +1,7 @@
 package main
 
-import "core:fmt"
 import language "../sim"
+import "core:fmt"
 
 main :: proc() {
 	out: language.Out

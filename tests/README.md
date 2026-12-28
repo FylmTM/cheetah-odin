@@ -1,36 +1,40 @@
 # Tests
 
-In Git Bash, in the root of this repository, with Python 3 and clang on the PATH:
+From the root of this repository, with Odin and Cheetah's SDK [installed](../GUIDE.md#install):
 
-```
-bash tests/all.sh            # builds the command and runs everything, some minutes
-bash tests/all.sh --long     # and the arena without optimization
+```powershell
+.\cheetah.cmd odin test tests -debug -out:.build/tests.exe
 ```
 
-Logs are in `.build/logs`. Each test also runs by itself, such as `bash tests/net.sh`, once `bash build.sh` has built the command.
+That runs all of them, in about a minute. `-define:ODIN_TEST_NAMES=tests.net,tests.kinds` runs some, and
+`-define:ODIN_TEST_THREADS=4` fewer at a time. Each builds and runs rules in `games/`, and leaves what it made in their
+`.build`.
 
 | Test | What it shows |
 |---|---|
 | `language` | Odin code gives the same results in a match and as ordinary Odin |
+| `maths` | All 431 functions of `sim` for maths give the same bits natively and in a match |
+| `loops` | Loops that change what they go through do what Odin does, or stop where Odin would read freed memory |
 | `roles` | Systems, events, tasks, scenes, prefabs, saved data: what a match says, line by line |
-| `kinds` | Every kind of value, commands, input, time travel, checkpoints, wrong types |
-| `more` | JSON, several inputs, the console, results, preparation |
 | `refused` | What a match can't do is an error at its line, with the expected text |
-| `loops` | 43 loops that change what they go through do what Odin does, or stop where Odin would read freed memory |
-| `maths` | All 431 math functions give the same bits natively and in a match |
-| `packages` | Cheetah's packages. Games of cars, animators, scenes and regions give the same numbers in Purr and in Odin |
-| `carry` | A view's state goes from one build's types to another's |
-| `dev` | A game changes while it runs |
-| `cli` | The command as a newcomer uses it, each setting, a package of somebody else, a dedicated server with two players |
-| `host` | Builds that are cut off or run at once, strange names, packages, recordings |
-| `net` | Several programs over a bad network record the same match, and nobody is sent another's secrets |
-| `arena` | The arena's rules play the same as the original in Purr: eight matches of 10,000 ticks, tick by tick. Eleven deliberate mistakes are each noticed |
-| `raylib` | The raylib arena's own tests, a session in its editor compared with pictures, two programs in one match, its package |
-| `sdl3` | The same for the SDL3 arena. Its view, sprites and shaders change while it runs, and Direct3D 12 and Vulkan draw the same picture |
-| `guide` | The code in the guide builds and passes its tests, and the docs' links and counts are right |
-| `small` | A small game runs without a window |
+| `misread` | So is what native code can't do with a match |
+| `kinds` | Every kind of value between a match and a program, commands, input, time travel, checkpoints, wrong types |
+| `more` | JSON, several inputs, the console, results, preparing scenes. Once more optimized |
+| `packages` | Cheetah's packages do what's known of them |
+| `cars`, `animated`, `scenes`, `regions` | The same game in Purr and in Odin gives the same numbers |
+| `bound` | `cheetah/box2d` and the others are what `cheetah bind` writes, and each of their procedures compiles in a match |
+| `own_package` | Binding a package of somebody else, and using it |
+| `net` | Three programs over a bad network guess, correct themselves and record the same match |
+| `secrets` | Nobody is sent what's hidden from them, whenever they come and go |
+| `dedicated` | A server without a player makes a match, which a second player joins by its number |
+| `command` | The `cheetah` command as a newcomer uses it, and what it says to mistakes |
+| `settings` | Each setting reaches Cheetah |
+| `letters` | A folder with letters from everywhere, and new rules in a match that stood still |
+| `many_files` | Rules of more files than a command line can name |
+| `example` | [The example](../example/README.md) uses all that there is, its own tests pass, and its program runs |
+| `docs` | The game in the guide builds and passes its test, the other code there is the example's, and links lead somewhere |
 
-`kinds`, `more` and `small` are games in `tests/games`, without a script of their own: `.build/cheetah.exe test tests/games/kinds`.
+**In `games/refused`, `rejected` and `misread`** a line ends with the error that it has to give: `//! part of its text`. Alone on a
+line, it's about the line before.
 
-After a change of Cheetah's version: `cheetah bind <package>` writes the packages' declarations again, and `bash frontend/tools/bound.sh` compiles each
-of their procedures once.
+After a change of Cheetah's version, `bound` fails for each package that has changed: run `cheetah bind` for it.

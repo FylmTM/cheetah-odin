@@ -1,36 +1,58 @@
-// What only shows between several machines: guesses that turn out wrong, secrets, who comes and goes. tests/net.sh plays it.
+// What only shows between several machines: guesses that turn out wrong, secrets, who comes and goes. tests/net.sh
+// plays it.
 package net
 
 import "cheetah:sim"
 
-@(settings) SETTINGS :: sim.Settings{title = "Net", tick_rate = 60, max_players = 4, max_rewind = 0.5}
+@(settings)
+SETTINGS :: sim.Settings {
+	title       = "Net",
+	tick_rate   = 60,
+	max_players = 4,
+	max_rewind  = 0.5,
+}
 
-@(scene) Main :: struct {}
+@(scene)
+Main :: struct {}
 
-@(component) Player :: struct {
-	number:  sim.Player_Id,
-	at:      i32,
-	guessed: i32, // Ticks whose input was made up by `guess`
-	held:    i32,
-	pressed: i32,
+@(component)
+Player :: struct {
+	number:        sim.Player_Id,
+	at:            i32,
+	guessed:       i32, // Ticks whose input was made up by `guess`
+	held:          i32,
+	pressed:       i32,
 	starts, stops: i32, // Of walking
-	aim:     i32,
-	names:   i32,
-	screens: i32, // Ticks with what they saw as they gave their input
-	told:    i32, // By `everyone_hears`
+	aim:           i32,
+	names:         i32,
+	screens:       i32, // Ticks with what they saw as they gave their input
+	told:          i32, // By `everyone_hears`
 }
 
 // Only its own player's machine is sent it, and the server's has them all
-@(component) Hand :: struct { card: i32 }
-@(component) Purse :: struct { coins: i32 } // On every player, and only the owner is sent this part
+@(component)
+Hand :: struct {
+	card: i32,
+}
 
-@(singleton) Match :: struct { rounds, left: i32, random: sim.Random }
+// On every player, and only the owner is sent this part
+@(component)
+Purse :: struct {
+	coins: i32,
+}
 
-@(input) Controls :: struct {
-	walk:  bool,
-	press: bool `purr:"once"`,
-	aim:   i32 `purr:"absolute"`,
-	guess: i32,
+@(singleton)
+Match :: struct {
+	rounds, left: i32,
+	random:       sim.Random,
+}
+
+@(input)
+Controls :: struct {
+	walk:                    bool,
+	press:                   bool `purr:"once"`,
+	aim:                     i32 `purr:"absolute"`,
+	guess:                   i32,
 	devices, odin_all, self: i32, // Names that the frontend has uses for
 }
 
@@ -44,12 +66,28 @@ sample :: proc(controls: ^Controls, devices: sim.Devices) {
 
 // Another player's input that isn't here yet
 @(extrapolate)
-guess :: proc(controls: ^Controls) { controls.guess += 1 }
+guess :: proc(controls: ^Controls) {controls.guess += 1}
 
-// The same step of a player's walk, told again with another value when the ticks before it are found to have been otherwise
-@(event, shown) Stepped :: struct { self: sim.Entity, line: i32, at: i32 }
-@(event) Stepped_Plain :: struct { self: sim.Entity, line: i32, at: i32 }
-@(event) Round :: struct { number: i32 }
+// The same step of a player's walk, told again with another value when the ticks before it are found to have been
+// otherwise
+@(event, shown)
+Stepped :: struct {
+	self: sim.Entity,
+	line: i32,
+	at:   i32,
+}
+
+@(event)
+Stepped_Plain :: struct {
+	self: sim.Entity,
+	line: i32,
+	at:   i32,
+}
+
+@(event)
+Round :: struct {
+	number: i32,
+}
 
 @(on)
 begin :: proc(_: sim.Early_Spawned, _: sim.With(Main), match: ^Match) {}
@@ -60,14 +98,25 @@ join :: proc(joined: sim.Player_Joined, match: ^Match) {
 	seen: sim.Visibility
 	sim.restrict(&seen, mine, Purse)
 	sim.spawn(Player{number = joined.player}, Purse{100}, sim.Owner{joined.player}, seen) // SECRET
-	sim.spawn(Hand{card = sim.next_int(&match.random, 1, 1000)}, sim.Owner{joined.player}, sim.Visibility{sim.create_group(mine)}) // SECRET
+	sim.spawn(
+		Hand{card = sim.next_int(&match.random, 1, 1000)},
+		sim.Owner{joined.player},
+		sim.Visibility{sim.create_group(mine)}, // SECRET
+	)
 }
 
-@(row) Owned_Row :: struct { entity: sim.Entity, owner: sim.Owner }
+@(row)
+Owned_Row :: struct {
+	entity: sim.Entity,
+	owner:  sim.Owner,
+}
+
 @(on)
 leave :: proc(left: sim.Player_Left, owned: []Owned_Row, match: ^Match) {
 	match.left += 1
-	for row in owned do if row.owner.player == left.player do sim.destroy(row.entity)
+	for row in owned {
+		if row.owner.player == left.player do sim.destroy(row.entity)
+	}
 }
 
 @(system)
@@ -79,7 +128,10 @@ walk :: proc(entity: sim.Self, controls: Controls, player: ^Player, time: sim.Ti
 	if sim.went_down(controls.walk) do player.starts += 1
 	if sim.went_up(controls.walk) do player.stops += 1
 	player.aim = controls.aim
-	if controls.walk { player.held += 1; player.at += 3 }
+	if controls.walk {
+		player.held += 1
+		player.at += 3
+	}
 	if time.tick % 20 != 0 do return
 	sim.send(Stepped{entity, i32(time.tick), player.at})
 	sim.send(Stepped_Plain{entity, i32(time.tick), player.at})
@@ -93,4 +145,4 @@ count_rounds :: proc(match: ^Match, time: sim.Time) {
 }
 
 @(on, each)
-everyone_hears :: proc(round: Round, player: ^Player) { player.told += round.number }
+everyone_hears :: proc(round: Round, player: ^Player) {player.told += round.number}

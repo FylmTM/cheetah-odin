@@ -3,8 +3,16 @@ package more
 
 import "cheetah:sim"
 
-Mode :: enum { Casual, Ranked, Custom = 7 }
-Limits :: struct { min, max: i32 }
+Mode :: enum {
+	Casual,
+	Ranked,
+	Custom = 7,
+}
+
+Limits :: struct {
+	min, max: i32,
+}
+
 Lobby :: struct {
 	id, name:    string,
 	players:     i32,
@@ -26,7 +34,13 @@ Lobby :: struct {
 	by_mode:     map[Mode]i32,
 }
 
-@(singleton) Words :: struct { written, again, report, bare, list: string, refused, taken: i32, lobby: Lobby, back: string }
+@(singleton)
+Words :: struct {
+	written, again, report, bare, list: string,
+	refused, taken:                     i32,
+	lobby:                              Lobby,
+	back:                               string,
+}
 
 TEXT :: ` { "name" : "Lobby \"one\"", "id":"a1", "players": 3 , "tags":["fast","","new\nline"], "maxPlayers":16,"open":true,
 	"rating":0.1,"created":-9007199254740993,"flags":255,"grade":"é","mode":"Custom","limits":{"max":5},"scores":[1,2,3],
@@ -34,8 +48,11 @@ TEXT :: ` { "name" : "Lobby \"one\"", "id":"a1", "players": 3 , "tags":["fast","
 	"by_mode":{"Ranked":5}}`
 
 reads :: proc(words: ^Words, text: string) {
-	if _, ok := sim.read_json(text, Lobby).?; ok do words.taken += 1
-	else do words.refused += 1
+	if _, ok := sim.read_json(text, Lobby).?; ok {
+		words.taken += 1
+	} else {
+		words.refused += 1
+	}
 }
 
 @(system)
@@ -44,10 +61,13 @@ json :: proc(words: ^Words, time: sim.Time) {
 	lobby := sim.read_json(TEXT, Lobby).? or_else Lobby{id = "failed"}
 	words.written = sim.write_json(lobby)
 	if again, ok := sim.read_json(sim.to_bytes(words.written), Lobby).?; ok do words.again = sim.write_json(again)
-	words.lobby = sim.read_json(words.written, Lobby).? or_else Lobby{} // Its own: `words.lobby = lobby` would share the lists
+	// Its own: `words.lobby = lobby` would share the lists
+	words.lobby = sim.read_json(words.written, Lobby).? or_else Lobby{}
 	bare := sim.read_json("{}", Lobby).? or_else Lobby{id = "failed"}
 	words.bare = sim.write_json(bare)
-	for text in ([]string{"", "null", "[]", "{", "{\"players\":\"3\"}", "{\"players\":3.5}", "{\"players\":2147483648}", "{\"flags\":256}", "{\"mode\":\"Nope\"}", "{\"id\":\"a\",}"}) do reads(words, text)
+	for text in ([]string{"", "null", "[]", "{", "{\"players\":\"3\"}", "{\"players\":3.5}", "{\"players\":2147483648}", "{\"flags\":256}", "{\"mode\":\"Nope\"}", "{\"id\":\"a\",}"}) {
+		reads(words, text)
+	}
 	for text in ([]string{"{}", "{\"players\":3.0}", "{\"mode\":7}", "{\"what\":[]}"}) do reads(words, text)
 	list := sim.read_json("[{\"min\":4},{\"max\":2}]", [dynamic]Limits).? or_else [dynamic]Limits{}
 	words.list = sim.write_json(list)
@@ -73,13 +93,22 @@ report :: proc() -> string {
 		text = sim.format("%s%d", text, len(pieces))
 		for p in pieces do text = sim.format("%s[%s]", text, p)
 	}
-	text = sim.format("%s %d %d %d", text, len(sim.split("abc", "")), len(sim.split("one--two--", "--")), len(sim.split("aaa", "aa")))
+	text = sim.format(
+		"%s %d %d %d",
+		text,
+		len(sim.split("abc", "")),
+		len(sim.split("one--two--", "--")),
+		len(sim.split("aaa", "aa")),
+	)
 	for s in ([]string{" a b\t\n", "", "  ", "é ", "\r\nx"}) do text = sim.format("%s<%s>", text, sim.trim(s))
 	for b in ([][3]u8{{0x41, 0x42, 0x43}, {0xE2, 0x82, 0xAC}, {0xC3, 0x41, 0x41}, {0xED, 0xA0, 0x80}, {0xE0, 0x80, 0x80}, {0xFF, 0x20, 0x20}}) {
 		bytes: [dynamic]u8
 		for i in 0 ..< 3 do append(&bytes, b[i])
-		if s, ok := sim.from_bytes(bytes).?; ok do text = sim.format("%s{{%s %d}}", text, s, len(sim.to_bytes(s)))
-		else do text = sim.format("%s{{no}}", text)
+		if s, ok := sim.from_bytes(bytes).?; ok {
+			text = sim.format("%s{{%s %d}}", text, s, len(sim.to_bytes(s)))
+		} else {
+			text = sim.format("%s{{no}}", text)
+		}
 	}
 	return text
 }
