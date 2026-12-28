@@ -1,6 +1,7 @@
 // Cheetah's engine, compiled once instead of for each game. Cheetah's compiler builds its engine and its physics from C
 // into every game's own folder, and that takes nearly all of the time that a first build does. They're the same for all
-// games, so they're kept beside the SDK, and lent to a game that has none that fits.
+// games, so they're kept beside the SDK, and lent to a game that has none that fits. A library that's built without an
+// option doesn't need any of this: the engine for it comes compiled with the SDK.
 //
 // A mistake here can only cost time: what's lent has the stamp that Cheetah's compiler made it with, and what doesn't
 // go with this SDK and these flags it compiles anew.

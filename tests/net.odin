@@ -297,7 +297,7 @@ build_player :: proc(t: ^testing.T, r: ^build.Rules) {
 		t,
 		r,
 		build.check_native(r, fmt.aprintf("%s/player", r.collections["game"])) &&
-		build.compile(r, {dev = true}, fmt.aprintf("%s/match", r.out)),
+		build.compile(r, QUICK, fmt.aprintf("%s/match", r.out)),
 	)
 	odin(t, r, "build", "player", fmt.aprintf("-out:%s/player%s", r.out, EXE))
 }

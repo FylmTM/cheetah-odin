@@ -21,7 +21,7 @@ places :: proc(t: ^testing.T) {
 	r.out = fmt.aprintf("%s/out", folder)
 	fine(t, &r, build.open(&r) && build.translate(&r))
 	work, to := fmt.aprintf("%s/work", folder), fmt.aprintf("%s/match", folder)
-	fine(t, &r, build.compile(&r, {dev = true, work = work}))
+	fine(t, &r, build.compile(&r, {optimization = .O0, dev = true, work = work}))
 	files, ok := build.files_to_place(&r, work, to)
 	fine(t, &r, ok)
 	is_library :: proc(path: string) -> bool {
@@ -68,25 +68,30 @@ options :: proc(t: ^testing.T) {
 		optimization: build.Optimization,
 		dev:          bool,
 	} {
+		{"", .Debug, true},
 		{"-O0", .O0, true},
 		{"-O1", .O1, true},
 		{"-O2", .O2, true},
 		{"-O3", .O3, true},
-		{"--no-dev", .O0, false},
+		{"--no-dev", .Debug, false},
 		{"--release", .Release, false},
 		{"--distribution", .Distribution, false},
 	}
 	for c in cases {
-		settings, wrong := command_.build_settings({c.option})
+		settings, wrong := command_.build_settings({c.option} if c.option != "" else {})
 		testing.expect_value(t, wrong, "")
 		testing.expect_value(t, settings, build.Settings{optimization = c.optimization, dev = c.dev})
 	}
 	for dev in ([]bool{true, false}) {
 		into := "-into:.out/options/with" if dev else "-into:.out/options/without"
+		os.remove_all(fmt.aprintf("%s/more/%s", GAMES, into[len("-into:"):]))
 		line := make([dynamic]string)
 		append(&line, "build", "sim", "-collection:game=.", into)
 		if !dev do append(&line, "--no-dev")
 		cheetah(t, ..line[:], dir = GAMES + "/more")
+		// Cheetah's compiler writes this only when it takes the engine that comes with the SDK, and compiles none
+		taken := fmt.aprintf("%s/more/%s/purr/.purr/native-debug/editor-engine.check", GAMES, into[len("-into:"):])
+		if os.get_env("CHEETAH_SDK", context.allocator) == "" do testing.expect(t, os.exists(taken), taken)
 		sync.guard(&one_match)
 		m: match.Match
 		folder := fmt.aprintf("%s/more/%s/match", GAMES, into[len("-into:"):])
@@ -99,25 +104,25 @@ options :: proc(t: ^testing.T) {
 }
 
 // Cheetah's engine is compiled for the first game, and the next one gets it without a compiler. What doesn't go with the
-// SDK is made anew. No other test builds at -O1, as this one spoils what's kept for it
+// SDK is made anew. No other test builds with these options, as this one spoils what's kept for them
 @(test)
 engine_kept :: proc(t: ^testing.T) {
 	context.allocator = kept()
 	if os.get_env("CHEETAH_SDK", context.allocator) != "" do return // Of that one nothing is kept
-	MADE :: "/purr/.purr/native-debug-O1/engine"
+	MADE :: "native-release-O0/engine"
 	MARK :: "after the end of an object, where no linker looks"
 	run_in :: proc(t: ^testing.T, name: string) -> (engine: string) {
 		r, _ := rules_of(t, "", GAMES + "/small")
 		r.out = fmt.aprintf("%s/small/.out/engine/%s", GAMES, name)
 		os.remove_all(r.out)
 		fine(t, &r, build.open(&r) && build.translate(&r))
-		play(t, &r, "--frames", "2", "-O1")
-		return fmt.aprintf("%s%s", r.out, MADE)
+		play(t, &r, "--frames", "2", "--release", "-O0")
+		return fmt.aprintf("%s/purr/.purr/%s", r.out, MADE)
 	}
 	is_marked :: proc(t: ^testing.T, engine: string) -> bool {
 		return strings.has_suffix(read(t, fmt.aprintf("%s/log.c.o", engine)), MARK)
 	}
-	shared := slashes(fmt.aprintf("%s/.out/sdk/engine-%s/native-debug-O1/engine", ROOT, build.SDK))
+	shared := slashes(fmt.aprintf("%s/.out/sdk/engine-%s/%s", ROOT, build.SDK, MADE))
 	os.remove_all(shared)
 	first := run_in(t, "first")
 	stamp := read(t, fmt.aprintf("%s/stamp", first))

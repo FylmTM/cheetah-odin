@@ -24,7 +24,7 @@ Commits go directly to `main`. No branches, pull requests or releases.
 2. For anything larger than a fix, let another model review it before that, without your opinion of it. Check its findings against the code.
 3. Then fetch, and rebase on `origin/main`: others push there too, also from the submodule in `../shards-odin`. Leave that checkout alone.
 4. Run [all tests](tests/README.md) on the result, and push once they pass. If you have to rebase again, test again.
-5. CI runs them on Windows, macOS and Linux after the push. Look at the result. A red `main` is the next thing to fix.
+5. CI runs them on Windows and Linux after the push, and not on macOS. So if step 4 wasn't on a Mac, say so. Look at the result. A red `main` is the next thing to fix.
 
 A commit's first line says what it does for the reader, as in `git log`: "Take new builds sooner, and name systems as Odin does". Below it is a list
 if there's more to say.

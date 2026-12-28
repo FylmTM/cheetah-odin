@@ -1,4 +1,5 @@
-# The whole suite on each system that a match runs on.
+# The whole suite on Windows and Linux. Not on macOS: GitHub often has no machine of those for a free account, and a push would
+# wait for one. Whoever pushes runs it there (AGENTS.md).
 name: tests
 
 on:
@@ -24,7 +25,6 @@ jobs:
       matrix:
         include:
           - { os: windows-2025, odin: windows-amd64 }
-          - { os: macos-15, odin: macos-arm64 }
           - { os: ubuntu-24.04, odin: linux-amd64 }
     name: ${{ matrix.odin }}
     runs-on: ${{ matrix.os }}
@@ -65,7 +65,7 @@ jobs:
           key: sdk-${{ matrix.odin }}-${{ hashFiles('build/sdk.odin', 'build/tools.odin') }}
 
       - name: Tests
-        # Only Linux gets a window: the other machines have no OpenGL
+        # Only Linux gets a window: the Windows machine has no OpenGL
         env:
           CHEETAH_NO_WINDOW: ${{ runner.os != 'Linux' && 'yes' || '' }}
         # Several of the tests wait for a match that runs in real time, so there are more at once than processors
@@ -73,4 +73,4 @@ jobs:
           odin version
           screen=
           if [ "$RUNNER_OS" = Linux ]; then screen="xvfb-run -a"; fi
-          $screen ./cheetah odin test tests -debug -define:ODIN_TEST_THREADS=8
+          $screen ./cheetah odin test tests -debug -define:ODIN_TEST_THREADS=8 -define:ODIN_TEST_LOG_STATE_CHANGES=true

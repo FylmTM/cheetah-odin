@@ -13,7 +13,8 @@ USAGE :: `usage: cheetah <command> [<rules>] [options]
 <rules> is the folder of the Odin package with the rules: the folder rules here, if none is given.
 
   build [<rules>]                Build the rules as a library, for match.start: .out/match
-      --release                  Optimized. -O0 to -O3 say how far. Without any it's -O0
+      --release                  Optimized. -O0 to -O3 say how far, for the rules and Cheetah's engine. Without any, the rules
+                                 aren't and the engine is
       --distribution             For others: optimized, with no paths of this machine in it
       --no-dev                   Without what's marked @(…, dev). So are --release and --distribution
   odin <run|build|test> <package> [options]

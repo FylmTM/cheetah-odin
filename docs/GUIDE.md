@@ -38,7 +38,8 @@ The first `cheetah` command builds itself and downloads Cheetah's SDK, about 100
 into `.out/sdk` in this repository. It checks the download against a known SHA-256. The command builds itself again when
 its sources change, for example after a `git pull`, and downloads another SDK when this repository asks for another version.
 
-- The first build or run with a new optimization level compiles Cheetah's engine, which takes a few seconds. It's kept in
+- `cheetah build` uses the engine that comes compiled with the SDK. The first `cheetah run`, `profile` or `server`, and the
+  first build with `--release` or `--distribution`, compile Cheetah's engine, which takes some seconds. It's kept in
   `.out/sdk` too, for all of your projects.
 - To remove everything that was downloaded or built, delete the `.out` folder.
 - To use an SDK that you have already, set `CHEETAH_SDK` to its folder, the one with `bin` and `include` in it.
@@ -729,6 +730,10 @@ for compiler flags.
 | `-define:ODIN_TEST_THREADS=<n>` | `test` runs one test after another. `0` uses every core |
 
 Unlike plain `odin run`, `cheetah odin run` keeps the program, so you can start it again.
+
+**`cheetah build`** without an option builds the rules in little time and takes Cheetah's engine as it comes with the SDK,
+optimized. With `-O0` neither is optimized: a match runs about four times slower in the example, and a build after a change
+to a component's fields takes half the time.
 
 **Everywhere:** `-collection:name=folder` adds an import collection. `-into:folder` puts everything that's made in another
 folder than `.out`. Use the same `-into` for the rules and the program.

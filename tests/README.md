@@ -12,9 +12,10 @@ cheetah odin test tests -debug -define:ODIN_TEST_THREADS=0
 cheetah odin test tests -debug "-define:ODIN_TEST_NAMES=tests.docs,tests.features"
 ```
 
-[GitHub Actions](../.github/workflows/tests.yml) runs the suite on Windows, macOS and Linux. On Linux the test `example`
+[GitHub Actions](../.github/workflows/tests.yml) runs the suite on Windows and Linux. macOS is only tested by
+whoever has a Mac, as GitHub's machines for it are often taken. On Linux the test `example`
 needs a display, and `xvfb-run -a` in front of the command gives it one. Where no window can be opened at all, as on GitHub's
-Windows and macOS machines, `CHEETAH_NO_WINDOW=yes` leaves out starting the example's program. The test `features` needs .NET 8 or newer to check
+Windows machine, `CHEETAH_NO_WINDOW=yes` leaves out starting the example's program. The test `features` needs .NET 8 or newer to check
 the C#. Without it, it says so and checks the rest.
 
 Most tests build small games under `games/`. Look in each game's `.out` folder for generated code and binaries.
@@ -40,7 +41,7 @@ Most tests build small games under `games/`. Look in each game's `.out` folder f
 | `command` | Exercises the command line and checks error messages |
 | `settings` | Checks the Purr generated for each setting |
 | `updated` | Builds the command with the launcher of the system and lets it rebuild itself after a source change |
-| `options` | Checks which build options keep `dev` declarations |
+| `options` | Checks what the build options mean, and that a build without any takes the engine that comes with the SDK |
 | `engine_kept` | Checks that Cheetah's engine is compiled once and not for each game, and again when it doesn't go with the SDK |
 | `places` | Checks how a build installs its files: the library comes last, and unchanged files stay as they are |
 | `letters` | Tests Unicode paths and reloading after several builds |

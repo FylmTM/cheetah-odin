@@ -7,7 +7,10 @@ import "core:os"
 import "core:strings"
 
 Optimization :: enum {
-	O0, // Builds in the least time
+	// Builds in the least time: the rules as they're written, and Cheetah's engine and physics as they come with the SDK,
+	// compiled and optimized
+	Debug,
+	O0, // From here on it's the level for the rules and the engine, which is mostly compiled for it
 	O1,
 	O2,
 	O3,
@@ -17,6 +20,7 @@ Optimization :: enum {
 
 @(private)
 FLAGS := [Optimization]string {
+	.Debug        = "",
 	.O0           = "-O0",
 	.O1           = "-O1",
 	.O2           = "-O2",
@@ -56,7 +60,8 @@ compile :: proc(r: ^Rules, settings: Settings, to := "") -> bool {
 	}
 	os.make_directory_all(work)
 	line := make([dynamic]string)
-	append(&line, r.purr, "unity", source, "-o", work, FLAGS[settings.optimization])
+	append(&line, r.purr, "unity", source, "-o", work)
+	if flag := FLAGS[settings.optimization]; flag != "" do append(&line, flag)
 	if settings.dev do append(&line, "--dev")
 	lend_engine(r, source, line[:], .Library)
 	take_purr(r, run(line[:], r.out)) or_return

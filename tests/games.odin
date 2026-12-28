@@ -29,7 +29,7 @@ more :: proc(t: ^testing.T) {
 packages :: proc(t: ^testing.T) {
 	context.allocator = kept()
 	r, _ := rules_of(t, "packages")
-	for level in ([]string{"-O0", "-O2"}) {
+	for level in ([]string{"-O0", "--release"}) {
 		same_lines(
 			t,
 			sorted(play(t, &r, "--frames", "200", level)),

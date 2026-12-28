@@ -126,7 +126,7 @@ example :: proc(t: ^testing.T) {
 	}
 
 	into := "-into:.out/tested"
-	cheetah(t, "build", "example/rules", into, dir = ROOT)
+	cheetah(t, "build", "example/rules", "-O0", into, dir = ROOT)
 	cheetah(t, "odin", "test", "example/tests", "-vet", into, dir = ROOT)
 	cheetah(t, "odin", "build", "example", "-vet", into, dir = ROOT)
 	if os.get_env("CHEETAH_NO_WINDOW", context.allocator) != "" {

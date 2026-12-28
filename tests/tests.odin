@@ -17,6 +17,13 @@ import "core:testing"
 GAMES :: #directory + "games"
 EXE :: build.EXE
 
+// How the tests build their games. For a game that's built once this takes the least work: without -O0 its matches run faster,
+// and Cheetah optimizes much of the C that it writes for it
+QUICK :: build.Settings {
+	optimization = .O0,
+	dev          = true,
+}
+
 // Rules in tests/games, translated
 rules_of :: proc(t: ^testing.T, game: string, folder := "", loc := #caller_location) -> (r: build.Rules, ok: bool) {
 	at := folder if folder != "" else fmt.aprintf("%s/%s", GAMES, game)
@@ -147,7 +154,7 @@ build_native :: proc(t: ^testing.T, r: ^build.Rules) -> (program: string) {
 game_tests :: proc(
 	t: ^testing.T,
 	r: ^build.Rules,
-	settings := build.Settings{dev = true},
+	settings := QUICK,
 	misreads := false,
 	more: []string = nil,
 	loc := #caller_location,

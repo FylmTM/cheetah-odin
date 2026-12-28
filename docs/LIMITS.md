@@ -776,10 +776,11 @@ or `-o:speed`.
 **Not refused.** Development libraries can contain local paths.
 Use `--distribution` for shipped rules and follow the [packaging instructions](GUIDE.md#give-it-to-others).
 
-### Replacing the SDK while a match is running
+### Replacing Cheetah's engine while a match is running
 
-**Not refused before the file operation.** Windows can lock `purr_embed.dll` while it is loaded.
-Stop running matches before updating the SDK. Rebuilding just the rules works because each changed library gets a new filename.
+**Not refused before the file operation.** On Windows, a running match locks `purr_embed.dll`, which has Cheetah's engine in
+it. Another SDK brings another one, and so does a build with another option, such as `--release` or `-O0`. Stop running
+matches before either. Rebuilding the rules with the same options works, because each changed library gets a new filename.
 
 ### Choosing paths for tools and packages
 

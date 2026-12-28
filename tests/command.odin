@@ -69,7 +69,7 @@ command :: proc(t: ^testing.T) {
 	says(t, folder, "60 ticks, ", "profile", "sim", "--frames", "120") // The first 60 frames are left out
 	says(t, folder, "1140 ticks, ", "profile", "sim")
 	says(t, folder, "tick", "schedule", "sim")
-	says(t, folder, "", "server", "sim")
+	says(t, folder, "", "server", "sim", "-O0") // Compiled in less time
 	testing.expect(t, os.is_dir(GAMES + "/small/.out/server"))
 	says(t, folder, "usage: cheetah", "help")
 	says(t, folder, "has no command nonsense", "nonsense", fails = true)
@@ -121,7 +121,7 @@ command :: proc(t: ^testing.T) {
 	// A native package that uses the rules, by `cheetah odin`: it finds the match that was built into the same folder
 	write(t, folder + "/.out/uses/uses_test.odin", USES)
 	more := []string{"-into:.out/command", "-collection:game=."}
-	cheetah(t, "build", "sim", more[0], more[1], dir = folder)
+	cheetah(t, "build", "sim", "-O0", more[0], more[1], dir = folder)
 	says(t, folder, "The test was successful", "odin", "test", ".out/uses", more[0], more[1])
 }
 
@@ -233,7 +233,7 @@ import "cheetah:sim"
 			),
 		)
 		r, _ := rules_of(t, "", folder)
-		fine(t, &r, build.compile(&r, {dev = true}, fmt.aprintf("%s/match", r.out)))
+		fine(t, &r, build.compile(&r, QUICK, fmt.aprintf("%s/match", r.out)))
 		return r
 	}
 	r := number(t, folder, 1)

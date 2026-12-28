@@ -15,7 +15,7 @@ language :: proc(t: ^testing.T) {
 	context.allocator = kept()
 	r, _ := rules_of(t, "language")
 	native := lines_of(run(t, build_native(t, &r)))
-	for level in ([]string{"-O0", "-O2"}) do same_lines(t, play(t, &r, "--frames", "2", level), native, level)
+	for level in ([]string{"-O0", "--release"}) do same_lines(t, play(t, &r, "--frames", "2", level), native, level)
 	// Both run the same list, so what's no longer in it is missed on both sides: how many of each part there are is
 	// written down
 	parts := make([dynamic]string)
@@ -39,7 +39,7 @@ maths :: proc(t: ^testing.T) {
 	context.allocator = kept()
 	r, _ := rules_of(t, "maths")
 	native := lines_of(run(t, build_native(t, &r)))
-	for level in ([]string{"-O0", "-O2"}) do same_lines(t, play(t, &r, "--frames", "2", level), native, level)
+	for level in ([]string{"-O0", "--release"}) do same_lines(t, play(t, &r, "--frames", "2", level), native, level)
 	names := make([]string, len(native))
 	for l, i in native do names[i] = l[:strings.index(l, " = ")]
 	same_lines(t, names, lines_of(read(t, GAMES + "/maths/functions.txt")), "functions.txt")
@@ -51,7 +51,7 @@ roles :: proc(t: ^testing.T) {
 	context.allocator = kept()
 	r, _ := rules_of(t, "roles")
 	wanted := lines_of(read(t, GAMES + "/roles/expected.txt"))
-	for level in ([]string{"-O0", "-O2"}) {
+	for level in ([]string{"-O0", "--release"}) {
 		stored := fmt.aprintf("%s/stored", r.out)
 		os.remove_all(stored)
 		same_lines(t, sorted(play(t, &r, "--frames", "16", "--data-dir", stored, level)), wanted, level)
