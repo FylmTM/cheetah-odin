@@ -1,3 +1,4 @@
+// Scenes, files, prefabs with others under them, and tasks that wait for each other.
 package roles
 
 import "cheetah:sim"

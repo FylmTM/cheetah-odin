@@ -1,3 +1,4 @@
+// A second file of the package, whose mistake is found as well.
 package view
 
 import game "game:sim"

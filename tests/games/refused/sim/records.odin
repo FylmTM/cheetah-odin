@@ -1,8 +1,7 @@
+// Constants with slices in them, and files
 package refused
 
 import "cheetah:sim"
-
-// Constants with slices in them, and files
 
 Step :: struct {
 	name: string,

@@ -1,25 +1,26 @@
 # Guide
 
-First you play the example. Then you write a small game of your own: its rules, its program and its test. After that comes
-all else that rules can do, with code from [the example](example/README.md).
+Start with the [example](example/README.md), then build **Coins**, a small multiplayer game with a headless test.
+The rest of the guide uses excerpts from the example. See [Limits](README.md#limits) for unsupported Odin
+features and differences between native code and a match.
 
-- **Start:** [Install](#install) · [The example](#the-example) · [How it fits together](#how-it-fits-together) ·
+- **Start** [Install](#install) · [The example](#the-example) · [How it fits together](#how-it-fits-together) ·
   [A game of your own](#a-game-of-your-own)
-- **Rules:** [State and entities](#state-and-entities) · [Systems and queries](#systems-and-queries) ·
+- **Rules** [State and entities](#state-and-entities) · [Systems and queries](#systems-and-queries) ·
   [Change entities](#change-entities) · [Input](#input) · [Commands](#commands) · [Events](#events) · [Tasks](#tasks) ·
   [Scenes](#scenes) · [Prefabs](#prefabs) · [Lists, maps and text](#lists-maps-and-text) ·
   [Secrets, packages and the end](#secrets-packages-and-the-end)
-- **Around them:** [Your program](#your-program) · [Tests](#tests) · [While you develop](#while-you-develop) ·
+- **Program** [Your program](#your-program) · [Tests](#tests) · [While you develop](#while-you-develop) ·
   [Multiplayer](#multiplayer) · [Give it to others](#give-it-to-others)
-- **Look up:** [Your own build tool](#your-own-build-tool) · [The `cheetah` command](#the-cheetah-command) ·
+- **Reference** [Your own build tool](#your-own-build-tool) · [The `cheetah` command](#the-cheetah-command) ·
   [Editor setup](#editor-setup)
 
 ## Install
 
-It runs on Windows only so far. You need Odin dev-2026-12 on your `PATH`, and Cheetah's SDK 0.54.0.
+Use Windows x64 with Odin dev-2026-12 or newer on your `PATH` and Cheetah's SDK 0.54.0.
+Run `odin version` to check which compiler PowerShell finds.
 
-These PowerShell lines put the SDK (about 108 MB) where Cheetah's own installer puts it. If you have Cheetah's Unity,
-Godot or web package of that version, it's already there.
+If you already have this SDK, skip the download. Otherwise, run these commands in PowerShell.
 
 ```powershell
 $zip = "$env:TEMP\purr-windows-x64.zip"
@@ -27,16 +28,25 @@ Invoke-WebRequest https://github.com/PurrNet/Cheetah/releases/download/v0.54.0/p
 Expand-Archive $zip "$env:LOCALAPPDATA\PurrNet\Cheetah\purr\0.54.0-63979c6d9872"
 ```
 
-To keep it somewhere else, set `CHEETAH_SDK` to the folder that contains `bin\purr.exe`.
+The build tool searches `$env:LOCALAPPDATA\PurrNet\Cheetah\purr` for a folder with the matching `VERSION`
+and `include\purr\embed.h`. For a custom installation, set `$env:CHEETAH_SDK` to the SDK root containing `bin\purr.exe`.
 
-Then add this repository to the `PATH` of this PowerShell session, from its root. The command `cheetah` in it builds
-itself the first time you use it. After you update this repository, delete `.build\cheetah.exe`, and it does so again.
+From the root of this repository, add the command to the current session's search path.
 
 ```powershell
 $env:Path = "$PWD;$env:Path"
 ```
 
-Each new terminal needs that line again, unless you add the folder to your `PATH` in Windows' settings.
+Repeat this step in each terminal, or add the repository to your Windows `PATH`. From the repository root
+you can also use `.\cheetah.cmd` in place of `cheetah`. The script builds `.build\cheetah.exe` on first use.
+The command rebuilds itself when its sources change, for example after you update this repository.
+
+Git Bash works too. There, `cheetah` is a shell script with the same arguments.
+
+```bash
+export PATH="$PWD:$PATH"
+cheetah build example/rules
+```
 
 ## The example
 
@@ -45,33 +55,28 @@ cheetah build example/rules
 cheetah odin run example -out:.build/example.exe
 ```
 
-Walk with WASD and look at the stations: each one shows something else, and says which keys it knows. F1 lists the others.
-
-Now change `SPEED :: 6` in `example/rules/game.odin`, and run the first line again in a second terminal. The game goes on
-with the new speed, without a restart.
+Move with WASD. Press F1 for controls. In `example/rules/game.odin`, change `SPEED :: 6` and save.
+Run `cheetah build example/rules` in a second terminal from the same directory. The running match picks up the new speed.
 
 ## How it fits together
 
-| | |
-|---|---|
-| **Rules** | An Odin package that says what the game is. They use `cheetah:sim`, and know nothing of windows or networks |
-| **Match** | One session of the game. A **tick** moves its rules one step on |
-| **Your program** | It runs a match with `cheetah:match`, reads it each frame, and draws it with whatever you like. To change something, it sends input or a command |
+- **Rules** are an Odin package that imports `cheetah:sim`. They define the game state and how it changes.
+- A **match** is one session of the game. A **tick** advances the simulation by one step.
+- **Your program** runs the match with `cheetah:match`. Each frame it supplies input, reads the state and draws it.
+  It can also send commands for one-off actions.
 
-Every machine runs the same rules. When another player's input isn't there yet, Cheetah guesses it: that's **prediction**.
-When the guess was wrong, Cheetah goes back to that tick and runs the rules again. That's **rollback**, and you write nothing
-for it.
+With the default networking settings, a guest runs ahead of the server and guesses missing input.
+That's **prediction**. If the server's result differs, Cheetah restores an earlier state and runs the ticks
+again with the correction. That's **rollback**. Keep drawing, sound and other side effects in your program.
 
-`cheetah build` makes a library of the rules, which the match runs. Your program and your tests import the same package as
-ordinary Odin: they share its types and constants, and can call helpers that don't touch the match.
-
-Everything that's made goes into `.build` in the folder you're in. You can delete it.
-
-[DESIGN.md](DESIGN.md) says more about how this works.
+`cheetah build` compiles the rules into a match library. Your program and tests import the rules as ordinary Odin
+to share types, constants and helpers. The default output directory is `.build` under the current directory.
+See [Design](DESIGN.md) for the compilation and reload process.
 
 ## A game of your own
 
-It has three files. Make a folder for it anywhere, and put this into `rules/rules.odin`:
+Create a project folder anywhere. Run the commands below from that folder.
+Create `rules/rules.odin` with the following code. Each player moves with WASD and collects nearby coins.
 
 ```odin rules/rules.odin
 package rules
@@ -148,7 +153,7 @@ collect :: proc(self: sim.Self, coin: Coin, players: []Player_Row, world: ^sim.W
 }
 ```
 
-This is `main.odin`, the program. It draws with raylib, which comes with Odin:
+Create `main.odin` in the project root. It uses Odin's bundled raylib package to draw the match.
 
 ```odin main.odin
 package main
@@ -196,7 +201,7 @@ main :: proc() {
 }
 ```
 
-And `tests/tests.odin` plays it without a window:
+Create `tests/tests.odin`. This test holds D for one second and checks how many coins the player collected.
 
 ```odin tests/tests.odin
 package tests
@@ -224,7 +229,7 @@ coins_are_collected :: proc(t: ^testing.T) {
 }
 ```
 
-In that folder:
+Build the rules first. Then run the test and launch the game.
 
 ```powershell
 cheetah build rules
@@ -232,9 +237,10 @@ cheetah odin test tests -out:.build/tests.exe
 cheetah odin run . -out:.build/coins.exe
 ```
 
-`cheetah odin` is Odin with the flags that such a package needs. Everything after the package is Odin's own.
+`cheetah odin` adds the compiler and linker flags for Cheetah. With `cheetah odin run`, pass program arguments
+after `--`. Rebuild the rules after editing them. Rebuild the program too if the types it reads have changed.
 
-For a second player, start two copies, each in a terminal of its own:
+For two players on this computer, close the first game and run one command per terminal.
 
 ```powershell
 .build\coins.exe --host 7777
@@ -243,8 +249,9 @@ For a second player, start two copies, each in a terminal of its own:
 
 ## State and entities
 
-Everything that a match remembers is in components and singletons. A component belongs to an entity, a singleton exists
-once in the match. Rules can't change package variables.
+An **entity** is an ID with a collection of **components**. Each `@(component)` holds one aspect of an entity,
+such as a player's score or a body's velocity. A `@(singleton)` holds state shared across the match,
+such as the current round. Rules can't change package variables.
 
 ```odin
 @(component)
@@ -269,25 +276,26 @@ PLAYER :: Player {
 - `@(initial)` names a constant with the initial values of a type. A singleton starts as its constant.
 - Fields can be numbers, bools, strings, enums, `bit_set`s, vectors, matrices, structs, fixed arrays, lists, maps, `Maybe`,
   unions, `sim.Entity`, and `sim.Set`, `sim.Grid2`, `sim.Grid3`, `sim.Random` and `sim.Task`. Pointers can't be stored.
-- `sim.Ref(Arm)` is an entity that should have an `Arm`. Nothing enforces it: `sim.try_get` tells.
-- [`sim.Settings`](cheetah/sim/sim.odin) has all of Cheetah's settings.
+- `sim.Ref(Arm)` stores an entity ID. Use `sim.try_get` to check that the entity still has an `Arm`.
+- [`sim.Settings`](packages/sim/sim.odin) lists the supported settings. A zero value selects Cheetah's default.
 
-A tag says more about a field. Several go together with commas: `purr:"min=0,max=10"`.
+Use `purr` tags to describe fields. Separate multiple tags with commas, as in `purr:"min=0,max=10"`.
 
-| Tag | What it does |
+| Tag | Effect |
 |---|---|
-| `position`, `rotation` | Your program sees it moving smoothly, and corrections eased. Call `sim.snap(entity)` when it jumps |
-| `snap` | Your program sees the value of the tick. Without it, every `f32` is interpolated |
-| `min=0`, `max=10`, `clamp=-1..1` | Limits what players send, in an input or in a struct inside one or inside a command. Not for `u64` and `uint` |
-| `absolute`, `once` | How to guess another player's input: keep the last value (aiming), or never repeat it (a press) |
-| `required` | Building fails if a prefab leaves this `sim.Entity` empty. What code spawns or loads isn't checked |
-| `json=name` | Its name in JSON |
-| `result` | This field of a singleton is part of the match's result |
+| `position`, `rotation` | Smooth prediction corrections in the view. Call `sim.snap(entity)` for a teleport |
+| `snap` | Show the tick value without interpolating between ticks |
+| `min=0`, `max=10`, `clamp=-1..1` | Limit incoming values on input fields and plain struct fields in inputs or commands. Excludes `u64` and `uint` |
+| `absolute`, `once` | When predicting remote input, keep the last value (aim) or clear it immediately (a button press) |
+| `required` | Require an entity reference in a prefab. This check doesn't cover runtime spawns |
+| `json=name` | Use `name` as the JSON field name |
+| `result` | Include a singleton field in the match result |
 
 ## Systems and queries
 
-A `@(system)` runs every tick. Its parameters say what it needs, and Cheetah works out what can run at the same time.
-This one runs once for each entity that has a `Player`, a `box2d.Body` and an owner whose input it gets:
+Cheetah schedules systems based on the data they read and write. By default a system runs every tick.
+This one runs for each entity with both `Player` and `box2d.Body`. The pointers let it modify those components.
+The two input parameters supply the owner's controls and aim.
 
 ```odin
 @(system, before = box2d.Physics_Stages.Step)
@@ -301,30 +309,32 @@ walk :: proc(player: ^Player, body: ^box2d.Body, controls: Controls, look: Look)
 |---|---|
 | `player: Player`, `player: ^Player` | A component, to read or to change |
 | `game: Game`, `game: ^Game` | A singleton. A system with neither a component nor a filter such as `sim.With` runs once per tick |
-| `birds: []Bird_Row` | All entities that have what the fields of that `@(row)` struct name. Rows are read-only |
+| `birds: []Bird_Row` | A read-only query over entities matching the components and filters in `@(row) Bird_Row` |
 | `_: sim.With(C)`, `_: sim.Without(C)` | Only entities with `C`, or without it. Works in rows too |
 | `controls: Controls` | The input of the player who owns the entity |
 | `self: sim.Self` | The entity it runs for |
-| `time: sim.Time` | `dt`, `t`, `tick`, `tick_rate` |
+| `time: sim.Time` | `tick` and `tick_rate`, unscaled `dt` and `t`, and scaled `delta` and `now` |
 | `world: sim.World`, `world: ^sim.World` | Any entity's components, to read or to change |
-| `before: sim.Previous(C)`, in a row only | `C` as it was at the start of the tick. For one entity: `sim.get_previous(world, entity, C)` |
+| `before: sim.Previous(C)` (row field only) | `C` at the start of the tick. For a specific entity use `sim.get_previous(world, entity, C)` |
 | `_: sim.In(Cave)`, `_: sim.Not_In(Cave)` | Only what belongs to a loaded scene `Cave`, or doesn't. `Main` isn't a loaded scene |
+| `screen: sim.View_Time` | The time the player saw, for [lag compensation](example/rules/range.odin). Set `max_rewind` in the settings |
 | `speed: ^sim.Time_Scale` | The speed of the match, for `sim.set_time_scale` |
 
-**Order.** Say what matters with `after = walk` or `before = {walk, use}`. `stage = Stage.Last` uses an enum of yours,
-whose values run in order. Otherwise, systems that touch the same data run in the order they're written, file by file. Look
-at the result with `cheetah schedule`.
+**Order and timing.** Use `after = walk` or `before = {walk, use}` to specify dependencies.
+Use an enum to group systems into ordered stages, as in `stage = Stage.Last`.
+Run `cheetah schedule rules` to inspect the result. A system marked `@(system, fixed)` follows scaled game time.
+At half speed it runs half as often. See [clock.odin](example/rules/clock.odin).
 
-**Big loops.** `for row in sim.indexed(rows)` finds near rows through an index, if the loop starts by skipping what's far
-away. `sim.parallel(rows)` uses several threads. Building fails if the result could depend on the order.
-[flock.odin](example/rules/flock.odin) has both.
+**Large queries.** Use `sim.indexed(rows)` when the loop starts by rejecting distant rows.
+Use `sim.parallel(rows)` to split work across threads. Cheetah rejects loops with conflicting accesses.
+See [flock.odin](example/rules/flock.odin) for both patterns.
 
-**Maths.** Use `sim.sqrt`, `sim.sin`, `sim.normalize` and [the others](cheetah/sim/math.odin) instead of `core:math`. They
-give the same bits on every machine.
+**Math.** Use `sim.sqrt`, `sim.sin`, `sim.normalize` and the [other math functions](packages/sim/math.odin)
+in shared helpers. They use Cheetah's implementation in both the match and native Odin.
 
 ## Change entities
 
-`sim.edit` changes a component of any entity. It goes into the initializer of an `if`.
+Use `sim.edit` in an `if` initializer to change another entity's component. The body runs only if the component exists.
 
 ```odin
 add_score :: proc(world: ^sim.World, who: sim.Entity, points: i32) {
@@ -340,7 +350,7 @@ add_score :: proc(world: ^sim.World, who: sim.Entity, points: i32) {
 
 ## Input
 
-Input is for what goes on all the time, such as moving. Each player's machine fills it once per tick in `@(sample)`.
+Use input for continuous actions such as movement. A `@(sample)` procedure reads local devices into an input struct.
 
 ```odin
 @(input)
@@ -362,17 +372,20 @@ sanitize :: proc(controls: ^Controls) {
 guess :: proc(controls: ^Controls) {controls.move *= 0.95}
 ```
 
-- In `sample`, `pressed` is true while a key is held, and `down` when it just went down.
-- A system gets the input of the entity's owner: that's its `sim.Owner`. An entity without one gets the host's input. Add
-  `_: sim.With(sim.Owner)` if that matters.
-- Without `@(extrapolate)`, missing input is guessed as a repeat of the last one, for 0.15 seconds.
-- Your program can take part too: `match.set_input(&m, rules.Look{at = …})` sets what only it knows, such as where in the
-  world the mouse is.
-- A game can have several `@(input)` types, each with its own `@(sample)`.
+- In `@(sample)`, `pressed` means down at any point since the last tick. `down` marks a new press.
+  See [game.odin](example/rules/game.odin).
+- A system reads input from the player named by `sim.Owner`. Without an owner it gets the host's input.
+  Add `_: sim.With(sim.Owner)` to skip unowned entities.
+- Use `@(sanitize)` to enforce constraints such as maximum movement speed.
+- By default a guest repeats ordinary remote input for up to 0.15 seconds. Use `@(extrapolate)` to customize
+  prediction. The server can keep using the last sample longer. A late press can miss a tick entirely.
+- You can define several input types. For values only your program knows, such as the mouse position in
+  world coordinates, call `match.set_input(&m, rules.Look{at = …})` before `match.frame`. This value persists until replaced
+  and supplies the starting value for `@(sample)`.
 
 ## Commands
 
-A command is for what happens once and has to arrive, such as buying something.
+Use a command for a one-off request that needs reliable delivery, such as buying an item or changing a name.
 
 ```odin
 @(command)
@@ -381,26 +394,29 @@ rename :: proc(name: string, player: ^Player, _: sim.Owned) {
 }
 ```
 
-Whoever calls it sends the `name`. The other parameters come from the match, as in a system. This command takes a component,
-so it's sent to an entity. `cheetah` writes a typed procedure for it into the package `gen:commands`, for your program:
+`cheetah build` generates a typed procedure in `gen:commands`. Import `"gen:commands"` in your program.
+Here `m` is a pointer to the match. The caller supplies the target entity and the name.
+Cheetah looks up the component and checks ownership.
 
 ```odin
-			commands.rename(m, mine.entity, s.name)
+			if commands.rename(m, mine.entity, s.name) do s.name = "" // Else it's tried again with the next frame
 ```
 
-**Anyone can send any command with any values.** So check them:
+**Validate each request in the rules.** A client can submit values your UI would never offer.
 
-- `_: sim.Owned` only lets players send it to their own entities.
-- `sender: sim.Sender` says who sent it. `_: sim.Sender` says that anyone may. Building fails if a command says nothing
-  about its sender.
-- Check the values. A number could be a million.
+- `_: sim.Owned` restricts the command to the sender's entities. `_: sim.Without(sim.Owned)` excludes them.
+- Use `sender: sim.Sender` to check permissions yourself, or `_: sim.Sender` to allow any sender.
+  The compiler rejects commands without a sender or ownership declaration.
+- If the generated procedure returns `false`, check `m.messages` and `match.refused(m)`
+  for the reason. A successful send doesn't guarantee that the rules will accept the action.
 
-`@(command, dev)` only exists while you develop. It's for cheats and tools. `@(command, channel = Channel.Talk)` arrives in
-order with the others of that channel, `unordered` in any order, and nobody but the match's own machine is sent a `secret` one.
+Commands on the same ordered channel arrive in order. Select one with `channel = Channel.Talk`.
+Use `unordered` when order doesn't matter, `secret` to keep the payload from other guests, and
+`dev` for development-only commands.
 
 ## Events
 
-An event tells what happened. Your program hears it, and so do `@(on)` procedures in the rules.
+Events report what happened. Rules react with `@(on)` handlers. Your program reads events with `match.events`.
 
 ```odin
 // Somebody pressed E or R at a station. The files of the stations hear it with @(on)
@@ -417,11 +433,12 @@ use_carts :: proc(used: Used, carts: ^Cart_Orders) {
 	if used.station != .Carts do return
 ```
 
-- `sim.send(event)` tells everyone. `sim.send_to(entity, event)` runs the handlers for that entity. With `@(on, each)` a
-  handler runs once for every entity that has its components.
-- Cheetah sends `sim.Player_Joined`, `sim.Player_Left`, `sim.Early_Spawned`, `sim.Spawned` and `sim.Destroyed` itself.
-- `@(on, field = "health")` with a parameter `change: sim.Changed(Target, i32)` hears that a field changed. It has the `old`
-  and the new `value`.
+- `sim.send(event)` broadcasts an event. `sim.send_to(entity, event)` targets a single entity.
+  Use `@(on, each)` to handle a broadcast once per matching entity.
+- Cheetah emits lifecycle events including `sim.Player_Joined`, `sim.Player_Left`, `sim.Early_Spawned`,
+  `sim.Spawned` and `sim.Destroyed`.
+- To watch a field, use `@(on, field = "health")` with `change: sim.Changed(Target, i32)`.
+  Compare `change.old` with `change.value`. See [range.odin](example/rules/range.odin).
 
 ## Tasks
 
@@ -440,14 +457,15 @@ light_show :: proc(lights: ^Lights, rounds: i32) {
 }
 ```
 
-- `sim.start(light_show, lights, 3)` starts it, and gives a `sim.Task` to keep. `sim.cancel(&task)` ends it,
-  `sim.is_running(task)` asks whether it runs, and `sim.await(task)` waits for it in another task.
-- **A task ends with its entity:** the one whose component it takes, or that the handler runs for that started it.
-- After a wait, components and singletons have their **new** values. Copy what you want to remember into a local variable.
+- `sim.start(light_show, lights, 3)` returns a `sim.Task` handle. Use `sim.is_running(task)` to check its status
+  or `sim.cancel(&task)` to stop it.
+- `sim.await(task)` suspends the calling task until the other finishes. Read the
+  [cancellation and lifetime rules](README.md#tasks-and-scenes) before waiting.
+- After a wait, components and singletons reflect the current tick. Copy any values you need into locals first.
 
 ## Scenes
 
-The match starts in `Main`. Other scenes are loaded and unloaded while it goes on, with everything they spawned.
+The match starts in `Main`. You can load additional scenes during play. Unloading a scene removes its entities.
 
 ```odin
 @(scene)
@@ -456,14 +474,14 @@ Cave :: struct {
 }
 ```
 
-- `sim.load_scene(Cave{depth = 1})` gives an entity that stands for the scene, for `sim.unload_scene`. `sim.switch_scene`
-  loads one in place of all the others. `sim.keep_loaded(entity)` lets an entity outlive its scene.
-- `@(on) fill_cave :: proc(_: sim.Early_Spawned, cave: Cave)` spawns what's in it.
-- `@(prepare) dig :: proc(cave: Cave, caves: ^Caves)` is for slow work, such as generating a level. It runs on a thread of its
-  own. The match waits for it, but your window doesn't. It can fill singletons, spawn and send events.
-  [cave.odin](example/rules/cave.odin) has all of these.
+- `sim.load_scene(Cave{depth = 1})` returns the scene entity. Pass it to `sim.unload_scene` to remove the scene.
+  `sim.switch_scene` replaces the other loaded scenes. Use `sim.keep_loaded(entity)` to let an entity outlive its scene.
+- Handle `sim.Early_Spawned` with a `cave: Cave` parameter to populate the scene.
+- Use `@(prepare)` for expensive work such as level generation. It runs on a worker thread while the simulation
+  waits and the window keeps updating. It can populate singletons, spawn entities and send events.
+  See [cave.odin](example/rules/cave.odin).
 
-**Level data** can be a constant table, or a file: `#load("level.bin")` or `#load("board.json", string)`.
+For level data, use a constant table or embed a file with `#load("level.bin")` or `#load("board.json", string)`.
 
 ## Prefabs
 
@@ -481,62 +499,61 @@ Coal_Cart :: struct {
 }
 ```
 
-- `sim.spawn_prefab(Coal_Cart, Cargo{name = "gold"})` spawns one, here with another `Cargo` than its `@(initial)` constant has.
-- **Choose one at run time.** `sim.Prefab(Cargo)` holds any prefab with a `Cargo`, or none, which is `{}`.
-  `sim.prefab(Coal_Cart, Cargo)` is such a value, and `sim.spawn_chosen` spawns it. In your program it's
-  `match.prefab(&m, rules.Coal_Cart, rules.Cargo)`.
+- `purr:"crane=crane"` connects the `Arm.crane` entity reference to the child prefab named `crane`.
+- `sim.spawn_prefab(Coal_Cart, Cargo{name = "gold"})` overrides the prefab's initial `Cargo`.
+- To choose at runtime, store `sim.prefab(Coal_Cart, Cargo)` in a `sim.Prefab(Cargo)` and call `sim.spawn_chosen`.
+  Any prefab with a `Cargo` component fits. The zero value `{}` means no selection.
+  In your program, use `match.prefab(&m, rules.Coal_Cart, rules.Cargo)`.
 
 ## Lists, maps and text
 
-- Lists and maps work as in Odin, with `append`, `inject_at`, `ordered_remove`, `pop`, `len`, `in` and `delete_key`. You
-  don't free anything: the match manages their memory.
-- `sim.clone(list)` makes a copy, and `p := &list` lets you work with the same one. Plain `a := b` is refused where both
-  would share memory.
-- Pass a list to a `[]T` parameter as `list[:]`. Only whole lists can be passed.
-- Text is counted in characters, not bytes. Use `sim.char_count`, `sim.char_at` and `sim.substring` instead of `len` and
-  indices.
-- `sim.sort(&list, less)` keeps equal elements in order.
-- A map's keys can be whole numbers, enums, runes, `[2]i32` to `[4]i32`, strings, entities and player IDs. Loops
-  visit them in the order they were added, the same on every machine.
-- `sim.grid2(64, 64, u8)` makes a grid, for `sim.cell(grid, at)` and `sim.set_cell(&grid, at, value)`.
-- `sim.format("%s has %d", name, gold)`, `sim.split`, `sim.parse_i32` and more are in [text.odin](cheetah/sim/text.odin), with
-  `sim.write_json(value)` and `sim.read_json(text, Type)` for plain structs, lists, sets and maps.
-- For random numbers, keep a `random: sim.Random` in a singleton: `sim.next_float(&game.random, -1, 1)`.
+- Use Odin operations such as `append`, `ordered_remove`, `pop`, `len`, `in` and `delete_key`.
+  The match manages storage. Use `sim.clone(list)` for an independent copy or `p := &list` to share it.
+- Pass a whole list or array to a `[]T` parameter with `list[:]`. Pass indices separately for a subrange.
+- `sim.sort(&list, less)` keeps equal elements in order. Map iteration follows insertion order.
+- Create a grid with `sim.grid2(64, 64, u8)`. Read with `sim.cell(grid, at)` and write with
+  `sim.set_cell(&grid, at, value)`. See [collections.odin](packages/sim/collections.odin).
+- Use `sim.char_count`, `sim.char_at` and `sim.substring` to work in Unicode code points.
+  [text.odin](packages/sim/text.odin) also defines `sim.format`, `sim.split` and numeric parsers.
+- `sim.write_json(value)` serializes plain structs, lists, sets and maps. `sim.read_json(text, Type)` returns
+  a `Maybe(Type)`. See [type restrictions](README.md#lists-maps-and-values).
+- Store `random: sim.Random` in a singleton and draw values with `sim.next_float(&game.random, -1, 1)`.
 
 ## Secrets, packages and the end
 
-- **Secrets.** Give an entity a `sim.Visibility{group}`, and only that group's players receive it.
-  `sim.create_group(sim.only(player))` makes a group. `sim.restrict` hides a single component. What a player isn't sent can't
-  be found in their machine's memory either. See [cards.odin](example/rules/cards.odin).
-- **Packages.** `import "cheetah:box2d"`, and so on: `box3d`, `navigation`, `geometry`, `chunks`, `vehicles`, `statemachines`,
-  `behaviortrees`, `cornerculling`, `animator`. For another Purr package, `cheetah bind path\to\package` generates the Odin
-  side, and says what it had to leave out.
-- **The end.** `sim.finish_match()` ends the match. The fields tagged `purr:"result"` are its result. Your program can still
-  read them then, when `match.status(&m).state` is `.None`.
-- **Saving.** Cheetah's `sim.save` and `sim.load` don't work in your program's match yet: [limits](README.md#matches-in-your-program).
+- **Visibility.** Create a group with `sim.create_group(sim.only(player))`. Give an entity `sim.Visibility{group}`
+  to limit which guests receive it. Use `sim.restrict` to hide one component. The host still has the full state.
+  See [cards.odin](example/rules/cards.odin).
+- **Packages.** Import `"cheetah:box2d"` or another SDK binding from [packages/](packages/).
+  For a custom Purr package, supply both paths, for example `cheetah bind ./physics ./bindings/physics`.
+  The command reports how many functions it skipped.
+- **Results.** `sim.finish_match()` ends the match. Your program can still read singleton fields tagged
+  `purr:"result"` when `match.status(&m).state` is `.None`.
+- **Saving.** Check the [embedded match limits](README.md#matches-in-your-program) before using `sim.save` or `sim.load`.
 
 ## Your program
 
-`cheetah:match` opens no window, plays no sound and draws nothing. It needs three things from your program:
+Your program owns the window, rendering and audio. Run one match per process at a time.
 
-| | |
+| Call | When to use it |
 |---|---|
-| `match.start(&m, folder, args)` | Loads the library that `cheetah build` made, and starts a match. `match.FOLDER` is `.build/match`, from the folder the program runs in. `args` are Cheetah's own, such as `--host 7777` |
-| `match.frame(&m, seconds, &input, size)` | Once per frame, with how long the last one took and what the devices did. It runs as many ticks as are due |
-| `match.stop(&m)` | Ends it. A program can run one match at a time |
+| `match.start(&m, folder, args)` | Load the rules and start a match. `match.FOLDER` defaults to `.build/match` relative to the working directory. Check the returned error message and success flag |
+| `match.frame(&m, seconds, &input, size)` | Once per frame, pass elapsed seconds, device state and window size. Cheetah advances the simulation |
+| `match.stop(&m)` | Release the match before starting another or exiting |
 
-A `match.Input` is plain data. Fill it from raylib as [devices.odin](example/devices.odin) does, or from SDL3's events, a script
-or a test. After the frame, read the match in the types of the rules:
+Fill `match.Input` from your devices or a test script. See [devices.odin](example/devices.odin) for a raylib adapter.
+After each frame, read the match using the types from your rules.
 
 ```odin
 	for plate in match.rows(m, rules.Plate) {
 		if body, ok := match.get(m, plate.entity, box2d.Body); ok {
 ```
 
-- `match.rows` gives all entities with a component: its fields, the `entity`, and `mine`, if this machine's player owns it.
-  `match.get` reads another component of an entity, and `match.singleton` a singleton.
-- **What you read is predicted**, and can turn out wrong. An event can be heard again, or never have happened. Pass
-  `.Verified` for what's certain, a little later: for scores, counts and saves.
+- `match.rows` returns a component's fields plus `entity`, `place` and `mine`. The last tells you whether
+  the local player owns the entity. If a component uses one of those field names, use `match.values` instead.
+- `match.get` reads a component by entity ID. `match.singleton` reads shared state. Both return a success flag.
+- Reads default to **predicted** state. Use it for immediate feedback. Pass `.Verified` for confirmed state
+  or events before doing anything irreversible, such as saving a score.
 
 ```odin
 	// An event is there twice: as this machine guessed it, at once, and once more when it's certain
@@ -546,53 +563,45 @@ or a test. After the frame, read the match in the types of the rules:
 	}
 ```
 
-- Strings and lists from the match are valid until the next frame. Copy what you keep.
-- They're allocated with the temporary allocator: call `free_all(context.temp_allocator)` once per frame.
-- `m.messages` has what Cheetah said, and `m.problems` counts faults. They're printed too, unless `m.quiet` is set.
-
-`match.poke(&m, value, entity)` writes a component from outside, for tests and for an editor of your own. `m.layout` describes
-every type of the match, so that an inspector can show whatever there is.
+- Match rows and their nested data use a match-owned arena that resets each frame. Copy any data you need to keep,
+  including strings and lists. Clear Odin's temporary allocator separately with `free_all(context.temp_allocator)`.
+- Check `m.messages` for diagnostics and `m.problems` for the error count. Set `m.quiet` to suppress printing.
+- For an inspector, use `m.layout` to examine the schema and `match.poke` to edit values.
 
 ## Tests
 
-A test can call a helper, or start a match and play it, as in [a game of your own](#a-game-of-your-own). No window opens.
+Test pure helpers directly or run a headless match as in [Coins](#a-game-of-your-own).
+Build the example rules first with `cheetah build example/rules`. Run match tests serially.
 
 ```powershell
 cheetah odin test example/tests -out:.build/example-tests.exe -define:ODIN_TEST_THREADS=1
 ```
 
-- A program runs one match at a time, so tests that start one run one after the other: `ODIN_TEST_THREADS=1`.
-- `match.run_ticks(&m, 60, &input)` runs as many ticks as you say, without waiting.
-- `match.poke(&m, value, entity)` sets a component, to begin a test in a certain situation.
-- `match.save_checkpoint(&m, folder, "boss")` and `match.load_checkpoint` begin one in the middle of a game.
-- `match.check_desync(&m)` runs every tick twice from then on. What differs is counted in `m.problems`.
-- Call `match.keep(&m, 10)` first to record the match. Then `match.recording(&m)` gives the recording, and
-  `match.check_recording(&m, data)` plays it and compares every tick.
+- `match.run_ticks(&m, 60, &input)` advances a local match with the same input without pacing it in real time.
+  On a guest, network synchronization determines how far it advances.
+- `match.poke(&m, value, entity)` sets up a component. Use `match.save_checkpoint(&m, folder, "boss")` and
+  `match.load_checkpoint` to repeat a scenario.
+- `match.check_desync(&m)` replays ticks locally on the host. A guest compares its state with the server's.
+  Check `m.problems` for differences.
+- Call `match.keep(&m, 10)` to enable recording. Retrieve the bytes with `match.recording(&m)`
+  and verify the replay with `match.check_recording(&m, data)`.
 
 ## While you develop
 
-**New rules in a running match.** `cheetah build` puts a new library beside the last one, and the match takes it in its next
-frame. If components have changed, Cheetah moves the match to the new types: fields that still exist keep their values.
-If your program was built with other types than that, it says so, and has nothing to show until it's built again.
+**Reloading.** Rebuild the rules in the same output folder. The match checks periodically for new builds.
+Call `match.take_build(&m)` to request a check for the next frame. Cheetah migrates state to the new types.
+If the program reports a type mismatch, rebuild it against the updated rules.
 
-**Faster changes.** Windows' antivirus reads each new library before a match can load it. In a PowerShell that runs as
-administrator, you can exclude the folder that has your projects in it. Nothing in there is scanned any more, so don't
-download into it:
+**Console.** In a development build of the example, `match.console(&m, "give 100")` invokes a `dev` command.
+Try `help` for available commands and `entities` to list entities. Use `match.ask_console` for completion.
 
-```powershell
-Add-MpPreference -ExclusionPath 'C:\path\to\my\games'
-```
+**Time travel.** `match.keep(&m, 10)` keeps ten seconds of history. Use `match.pause`, `match.step` and `match.show`
+to inspect it. `match.continue_from_here` discards later ticks. Use `match.save_recording` and `match.replay`
+to save and play a recording. See [tools.odin](example/tools.odin).
 
-**Console.** `match.console(&m, "give 100")` runs a line, and `match.ask_console` completes one. `help` lists what it knows, and
-`entities` what's in the match. It also runs your commands, if they are marked `@(command, dev)`.
-
-**Time travel.** `match.keep(&m, 10)` keeps the last ten seconds. Then `match.pause`, `match.step`, `match.show` and
-`match.continue_from_here` stop the match and go back in it. `match.save_recording` keeps it in a file, and `match.replay` shows
-that. [tools.odin](example/tools.odin) has a console and keys for all of this: about 200 lines to copy.
-
-**Without your program.** Cheetah has a runner of its own, without a window. The first line simulates a bad connection between
-two players and records the match. The second plays the recording, and checks that every tick comes out the same. The third
-shows where the time goes.
+**Headless runner.** These commands simulate a poor connection, replay the host's recording to check each tick,
+then profile the rules. Runner recordings and [embedded recordings](README.md#multiplayer-and-recordings)
+use different replay commands.
 
 ```powershell
 cheetah run example/rules --players 2 --latency 100 --loss 5 --frames 3600 --record-match .build/two.rec
@@ -602,49 +611,54 @@ cheetah profile example/rules
 
 ## Multiplayer
 
-The rules say nothing about the network. What your program gives to `match.start` does:
+Pass connection options to `match.start` through `args`.
 
-| | |
+| Option | Effect |
 |---|---|
-| `--host 7777` | Others can join, at this port |
-| `--connect 127.0.0.1:7777` | Joins one |
-| `--latency 100`, `--jitter 20`, `--loss 5` | Simulates a bad connection |
-| `--seed 7` | The match's random numbers |
+| `--host 7777` | Open a match on UDP port 7777 |
+| `--connect 127.0.0.1:7777` | Join the local host |
+| `--latency 100`, `--jitter 20`, `--loss 5` | Simulate latency and jitter in milliseconds and packet loss in percent |
+| `--seed 7` | Set the random seed |
 
-While the match runs, `match.request(&m, .Open, number = 7777)`, `.Close`, `.Leave` and
-`match.request(&m, .Connect, "127.0.0.1", 7777)` do the same. `match.status(&m)` says how the connection does.
+During play, call `match.request(&m, .Open, number = 7777)` or
+`match.request(&m, .Connect, "127.0.0.1", 7777)`. Use `.Close` to stop accepting players or `.Leave` to leave.
+Check `match.status(&m)` for connection state.
 
-**The firewall.** A program that hosts takes players from everywhere, so Windows asks the user about it. After
-`match.only_this_machine()` it only takes them from this machine, and nobody is asked. `match.stays_here(args)` says whether
-that would do.
+**Local play.** Both examples call `match.only_this_machine()` before starting when `match.stays_here(args)`
+returns true. That includes `--host`, so by default only local players can join. To host over a network,
+omit that call on the host or set `$env:PURR_HIDDEN = "0"` before launching. Windows may ask for firewall access.
 
-A dedicated server has no player and no window, and runs many matches:
+**Dedicated server.** A server can run multiple matches without a local player. The following commands build
+and start a server that accepts anonymous players.
 
 ```powershell
 cheetah server example/rules
 .build\server\server.exe --anonymous --udp-only --port 7777
 ```
 
-`--anonymous` lets anyone in. Players start a new match with `--connect <address>:7777/0`. The first one's
-`match.status(&m).room_bytes` then has the address by which others join it.
+Use `--connect <address>:7777/0` to create a match. On the first client, assign
+`status := match.status(&m)` and use `match.text_of(status.room_bytes[:])` to get the address and
+match number for other players.
 
 ## Give it to others
 
+From the Coins project root, choose a fresh output folder to avoid shipping older development DLLs.
+
 ```powershell
-cheetah build rules --distribution
-cheetah odin build . -out:.build/coins.exe -o:speed -subsystem:windows
+cheetah build rules --distribution -into:.build/ship
+cheetah odin build . -into:.build/ship -out:.build/ship/coins.exe -define:CHEETAH_MATCH=match -o:speed -subsystem:windows
 ```
 
-`--distribution` optimizes the rules, leaves out what's marked `dev`, and keeps the paths of your machine out of them. Your
-program needs `.build\match` at the path that it gives to `match.start`: copy the folder, and give a path beside the program.
-Build into an empty folder, with `-into:`, so that no older libraries are in it.
+`--distribution` optimizes the rules, omits `dev` declarations and strips local build paths from the rules.
+Distribute `coins.exe` and the entire `match` subfolder together. The define changes `match.FOLDER` to `match`.
+Launch from the folder containing the executable, or resolve the library path in your program.
 
-Add the licenses of Cheetah, Odin and what else you use: [NOTICE.md](NOTICE.md) has Cheetah's.
+Include the applicable licenses for Cheetah, Odin and your other dependencies. See [NOTICE.md](NOTICE.md).
 
 ## Your own build tool
 
-The command is a thin layer over the package `build/`, which your own tool can import. It prints nothing, and gives you the
-messages with their places:
+Import [build/](build/rules.odin) to run the same steps as the command line. The package collects diagnostics in
+`r.messages`. The [settings](build/compile.odin) passed to `compile` choose development code and optimization. Adjust the import below to point from `tool/` to this repository's `build/` directory.
 
 ```odin tool/main.odin
 package tool
@@ -667,20 +681,20 @@ main :: proc() {
 }
 ```
 
-| | |
+| Step | Purpose |
 |---|---|
 | `open` | Finds Odin, Cheetah's SDK and this repository. Call it first |
-| `translate` | Rules to Purr, and the package `gen:commands`. Then `r.packages` and `r.loads` are the folders and files that the rules are made of, to watch for changes |
-| `check` | What Cheetah has against the rules, without building them |
-| `check_native` | Whether a package of yours only reads the match in ways that work |
+| `translate` | Generate Purr and `gen:commands`. Watch `r.packages` and `r.loads` for source and asset changes |
+| `check` | Check the generated Purr without compiling a library |
+| `check_native` | Check native code for unsupported match access |
 | `compile` | Builds the library, and puts it where `match.start` finds it |
-| `files_to_place`, `place` | The second half of that, for a tool that has more to swap in at the same moment |
-| `library_number`, `names_of` | Which library a match takes next, and whether two have the same types |
+| `files_to_place`, `place` | List and install files after calling `compile` without a destination |
+| `library_number`, `names_of` | Get the latest library number and the name mapping for a library |
 | `native_objects`, `odin_flags`, `program_flags` | What Odin needs to build a program that runs a match |
-| `run_rules`, `server`, `bind` | What the commands of these names do |
+| `run_rules`, `server`, `bind` | Run rules, build a server or generate package bindings |
 
-The import is the path to `build/` from your tool, or a collection of yours. `cheetah odin run tool -debug` builds and runs it.
-Give it `-debug` or `-o:speed`: at its usual level Odin dev-2026-12 fails on this package.
+Run `cheetah odin run tool -debug` from the project root. See [build limits](README.md#building)
+for compiler flags.
 
 ## The `cheetah` command
 
@@ -688,25 +702,26 @@ Give it `-debug` or `-o:speed`: at its usual level Odin dev-2026-12 fails on thi
 
 | Command | What it does |
 |---|---|
-| `check <rules> [<package>...]` | Checks the rules, and that packages which use them fit |
-| `build <rules>` | Builds them for `match.start`. `--release` optimizes, `--distribution` is for others |
-| `odin <arguments>` | Runs Odin with the flags that a package needs which uses the rules or `cheetah:match` |
+| `check <rules> [<package>...]` | Checks rules and optionally their use in native packages |
+| `build <rules>` | Builds a match library. `--no-dev` removes development code, `--release` also optimizes, and `--distribution` also strips local paths |
+| `odin <arguments>` | Runs Odin with Cheetah's compiler and linker flags |
 | `run <rules>` | Runs the rules alone, with simulated players and connections |
 | `profile <rules>` | Measures the time each system takes |
 | `server <rules>` | Builds a dedicated server |
 | `schedule <rules>` | Shows what runs together, and why other systems wait |
-| `replay <file>...` | Plays what `match.save_recording` kept, and checks every tick. Compares several with each other |
-| `bind <package> [<folder>]` | Generates Odin declarations for a Purr package |
+| `replay <file>...` | Verifies embedded recordings tick by tick and compares multiple recordings |
+| `bind <package> [<folder>]` | Generates Odin bindings. The output folder is required for custom packages |
 
-`-collection:name=folder` adds a collection that your packages import from, and `-into:folder` makes everything there instead
-of in `.build`.
+`-collection:name=folder` adds an import collection. `-into:folder` changes the default build directory.
+Use the same `-into` for the rules and program. Set `-out:` and `-define:CHEETAH_MATCH=` separately
+for the executable and its runtime library path.
 
 ## Editor setup
 
-Odin's language server (ols) reads `ols.json` in the folder you open. The one here works as it is, in VS Code with the
-extension [Odin Language](https://marketplace.visualstudio.com/items?itemName=DanielGavin.ols), once `cheetah build example/rules`
-has made `gen:commands`. It takes the `odin` from your `PATH`. If that's another version, add the path of dev-2026-12's:
-`"odin_command": "C:/odin/odin.exe"`.
+Open the repository root in an editor with the [Odin language server](https://github.com/DanielGavin/ols).
+Run `cheetah build example/rules` to generate `gen:commands`. The repository includes
+[ols.json](ols.json) for the language server and [odinfmt.json](odinfmt.json) for formatting.
 
-For a project of your own, copy it and change the two collections: `cheetah` is the folder `cheetah` of this repository, and
-`gen` your project's `.build/gen`. `odinfmt.json` says how the code here is formatted.
+For your own project, copy `ols.json` and update both collections. Point `cheetah` at this repository's
+`packages/` folder and `gen` at your project's `.build/gen`. Replace the example and test paths in
+`profiles[].checker_path` with the packages in your project.

@@ -1,9 +1,8 @@
 #+feature dynamic-literals
+// Constants, scopes, `when` and generics whose constants matter
 package language
 
 import "cheetah:sim"
-
-// Constants, scopes, `when` and generics whose constants matter: the fifth review's
 
 // Which of a group is called
 by_array :: proc(x: [$N]$T) -> i32 {return 1}

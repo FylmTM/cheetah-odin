@@ -1,3 +1,5 @@
+// The language: what rules do in a match is what the same code does natively, and what can't be is refused with the
+// expected text.
 package tests
 
 import "../build"
@@ -106,7 +108,7 @@ loops :: proc(t: ^testing.T) {
 @(test)
 refused :: proc(t: ^testing.T) {
 	context.allocator = kept()
-	for game in ([]string{"refused", "rejected", "rejected_order"}) {
+	for game in ([]string{"refused", "refused_commands", "rejected", "rejected_order"}) {
 		r := build.Rules {
 			folder = fmt.aprintf("%s/%s/sim", GAMES, game),
 			out    = fmt.aprintf("%s/%s/.build", GAMES, game),
@@ -131,29 +133,42 @@ misread :: proc(t: ^testing.T) {
 	marked_errors(t, &r, GAMES + "/misread/native")
 }
 
+// Each mark is said at its line and nothing else is anywhere: one mistake is one message, unless the line has two marks
 marked_errors :: proc(t: ^testing.T, r: ^build.Rules, folder: string) {
 	wanted: map[string]string
 	read_marks(t, slashes(folder), &wanted)
 	testing.expect(t, len(wanted) > 0, "nothing is marked")
 	found: map[string]string
 	for m in r.messages {
-		if m.severity == .Error {
-			place := fmt.aprintf("%s:%d", m.file, m.line)
-			found[place] = fmt.aprintf("%s%s\n", found[place], m.text)
-			if place not_in wanted do testing.expectf(t, false, "not wanted: %s", build.message_text(m))
+		if m.severity != .Error do continue
+		place := fmt.aprintf("%s:%d", m.file, m.line)
+		found[place] = fmt.aprintf("%s%s\n", found[place], m.text)
+		is_wanted := false
+		for text in marks_of(wanted[place]) do is_wanted |= strings.contains(m.text, text)
+		if !is_wanted do testing.expectf(t, false, "not wanted: %s", build.message_text(m))
+	}
+	for place, marks in wanted {
+		for text in marks_of(marks) {
+			testing.expectf(
+				t,
+				strings.contains(found[place], text),
+				"%s: wanted `%s`, and got `%s`",
+				place,
+				text,
+				found[place],
+			)
 		}
 	}
-	for place, text in wanted {
-		testing.expectf(
-			t,
-			strings.contains(found[place], text),
-			"%s: wanted `%s`, and got `%s`",
-			place,
-			text,
-			found[place],
-		)
-	}
 	clear(&r.messages)
+}
+
+// `one //! two`
+marks_of :: proc(marks: string) -> []string {
+	all := make([dynamic]string)
+	for text in strings.split(marks, "//!") {
+		if strings.trim_space(text) != "" do append(&all, strings.trim_space(text))
+	}
+	return all[:]
 }
 
 read_marks :: proc(t: ^testing.T, folder: string, marks: ^map[string]string) {

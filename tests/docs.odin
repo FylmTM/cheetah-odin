@@ -1,3 +1,4 @@
+// The Markdown files: their links lead somewhere, and the code in them is the example's.
 package tests
 
 import "../build"
@@ -55,8 +56,9 @@ docs :: proc(t: ^testing.T) {
 	cheetah(t, "build", "rules", dir = folder)
 	cheetah(t, "odin", "test", "tests", "-vet", "-out:.build/tests" + EXE, dir = folder)
 	cheetah(t, "odin", "build", ".", "-vet", "-out:.build/coins" + EXE, dir = folder)
-	os.remove(GUIDE + "/.build/match/game-1.dll")
-	cheetah(t, "odin", "run", "tool", "-vet", "-debug", "-out:.build/tool" + EXE, dir = folder)
+	os.remove_all(GUIDE + "/.build/match")
+	// Without -debug: Odin optimizes then, and once crashed on the translator
+	cheetah(t, "odin", "run", "tool", "-vet", "-out:.build/tool" + EXE, dir = folder)
 	testing.expect(t, os.exists(GUIDE + "/.build/match/game-1.dll"), "the guide's tool built nothing")
 
 	guide := read(t, ROOT + "/GUIDE.md")
@@ -64,7 +66,8 @@ docs :: proc(t: ^testing.T) {
 	testing.expect(
 		t,
 		strings.contains(read(t, ROOT + "/README.md"), "Odin " + build.ODIN + " and Cheetah " + build.SDK) &&
-		strings.contains(read(t, ROOT + "/cheetah.cmd"), "LSS \"" + build.ODIN + "\""),
+		strings.contains(read(t, ROOT + "/cheetah.cmd"), "needed=" + build.ODIN) &&
+		strings.contains(read(t, ROOT + "/cheetah"), "needed=" + build.ODIN),
 	)
 	// Every test is in the list of them, and every one in the coverage is there
 	list := read(t, ROOT + "/tests/README.md")
@@ -124,4 +127,62 @@ anchor_of :: proc(heading: string) -> string {
 		}
 	}
 	return strings.to_string(b)
+}
+
+// Which packages one may import, beside Odin's own: the simulation's packages know nothing of native code, `match` knows
+// nothing of any window, and the translator nothing of either
+IMPORTS := []struct {
+	folder: string,
+	of:     []string,
+} {
+	{"packages/sim", {}},
+	{"packages/match", {"cheetah:sim"}},
+	{"compiler", {}},
+	{"build", {"../compiler", "cheetah:match"}},
+	{"command", {"../build", "cheetah:match"}},
+}
+
+// Every file says at its top what it's for, and no package imports what it has no business with
+@(test)
+sources_in_order :: proc(t: ^testing.T) {
+	context.allocator = kept()
+	for folder in ([]string{"build", "command", "compiler", "example", "packages", "tests"}) {
+		walk_sources(t, fmt.aprintf("%s/%s", slashes(ROOT), folder))
+	}
+	for rule in IMPORTS {
+		entries, _ := os.read_all_directory_by_path(fmt.aprintf("%s/%s", ROOT, rule.folder), context.allocator)
+		for e in entries {
+			if !strings.has_suffix(e.name, ".odin") do continue
+			for l in strings.split_lines(read(t, e.fullpath)) {
+				if !strings.has_prefix(l, "import ") && !strings.has_prefix(l, "foreign import ") do continue
+				path := l[strings.index_byte(l, '"') + 1:]
+				path = path[:max(strings.index_byte(path, '"'), 0)]
+				if strings.has_prefix(l, "foreign") || strings.has_prefix(path, "core:") || strings.has_prefix(path, "base:") do continue
+				testing.expectf(t, listed(rule.of, path), "%s/%s imports %s", rule.folder, e.name, path)
+			}
+		}
+	}
+}
+
+walk_sources :: proc(t: ^testing.T, folder: string) {
+	entries, _ := os.read_all_directory_by_path(folder, context.allocator)
+	for e in entries {
+		path := fmt.aprintf("%s/%s", folder, e.name)
+		if e.type == .Directory {
+			if e.name[0] != '.' do walk_sources(t, path)
+			continue
+		}
+		if !strings.has_suffix(e.name, ".odin") do continue
+		for l in strings.split_lines(read(t, path)) {
+			if strings.has_prefix(l, "#+") do continue
+			// The first line of some in tests/games is a mark for the test `refused`
+			testing.expectf(
+				t,
+				strings.has_prefix(l, "//") || strings.contains(l, "//!"),
+				"%s doesn't say what it's for",
+				path,
+			)
+			break
+		}
+	}
 }

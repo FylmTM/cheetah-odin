@@ -1,3 +1,4 @@
+// See twin_a.odin.
 package language
 twin_b :: proc() -> int {
 	local :: proc() -> int {return 2}

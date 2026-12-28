@@ -1,9 +1,8 @@
 #+feature dynamic-literals
+// Which procedure, which type and which bits: what a third look at the translator found, and what's beside it
 package language
 
 import "cheetah:sim"
-
-// Which procedure, which type and which bits: what a third look at the translator found, and what's beside it
 
 With_Default :: proc(x: i32, y: i32 = 1) -> int {return 1}
 Without_Default :: proc(x: i32) -> int {return 2}

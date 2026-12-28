@@ -16,7 +16,7 @@ SIGNS := [rules.Station][2]string {
 	.Lights = {"Lights", "E: start the show, or stop it"},
 	.Cave   = {"Cave", "E: another cave"},
 	.Carts  = {"Carts", "E: the next. 1, 2: order some. B: break one"},
-	.Paint  = {"Paint", "Your feet paint. E: save it. R: read it back"},
+	.Paint  = {"Paint", "Your feet paint. E: save it. R: read it back, in `cheetah run` alone"},
 	.Board  = {"Board", "T: write on it"},
 	.Cards  = {"Cards", "E: show yours to all, or hide it"},
 	.Clock  = {"Clock", "E: slow the match down"},
@@ -53,7 +53,19 @@ draw_world :: proc(s: ^State, m: ^match.Match) {
 	draw_paint(m)
 	draw_cave(m)
 	draw_carts(m)
+	draw_crates(m)
+	draw_targets(m)
+	for spark in s.sparks do line(spark.from, spark.to, 2, rl.GOLD if spark.hit else rl.GRAY)
+	draw_lights(m)
+	draw_clock(m)
+	draw_flock(m)
+	draw_board(m)
+	draw_guard(m)
+	draw_cards(m)
+	draw_players(m)
+}
 
+draw_crates :: proc(m: ^match.Match) {
 	for plate in match.rows(m, rules.Plate) {
 		if body, ok := match.get(m, plate.entity, box2d.Body); ok {
 			box(body.position, 2.5, 0, {70, 90, 80, 255})
@@ -75,6 +87,9 @@ draw_world :: proc(s: ^State, m: ^match.Match) {
 			)
 		}
 	}
+}
+
+draw_targets :: proc(m: ^match.Match) {
 	for target in match.rows(m, rules.Target) {
 		if body, ok := match.get(m, target.entity, box2d.Body); ok {
 			_, burns := match.get(m, target.entity, rules.Burning)
@@ -82,7 +97,9 @@ draw_world :: proc(s: ^State, m: ^match.Match) {
 			disc(body.position, 0.2 * f32(target.health), rl.RAYWHITE)
 		}
 	}
-	for spark in s.sparks do line(spark.from, spark.to, 2, rl.GOLD if spark.hit else rl.GRAY)
+}
+
+draw_lights :: proc(m: ^match.Match) {
 	for lamp in match.rows(m, rules.Lamp) {
 		disc(
 			rules.PLACES[.Lights] + {f32(lamp.number) * 1.5 - 5.25, 0},
@@ -93,6 +110,9 @@ draw_world :: proc(s: ^State, m: ^match.Match) {
 	if lights, ok := match.singleton(m, rules.Lights); ok {
 		text(fmt.tprintf("%v, round %d", lights.how, lights.rounds), rules.PLACES[.Lights] + {-1, 1.5})
 	}
+}
+
+draw_clock :: proc(m: ^match.Match) {
 	for pendulum in match.rows(m, rules.Pendulum) {
 		top := rules.PLACES[.Clock] - {0, 2}
 		end := top + {math.sin(pendulum.angle), math.cos(pendulum.angle)} * 4
@@ -102,14 +122,16 @@ draw_world :: proc(s: ^State, m: ^match.Match) {
 	if clock, ok := match.singleton(m, rules.Clock); ok {
 		text(fmt.tprintf("%d steps", clock.steps), rules.PLACES[.Clock] + {-0.6, 3.5})
 	}
+}
+
+draw_flock :: proc(m: ^match.Match) {
 	for bird in match.rows(m, rules.Bird) {
 		way := linalg.normalize0(bird.way) * 0.3
 		line(bird.at - way, bird.at + way, 4, rl.ORANGE if bird.fear > 0 else rl.SKYBLUE)
 	}
-	draw_board(m)
-	draw_guard(m)
-	draw_cards(m)
+}
 
+draw_players :: proc(m: ^match.Match) {
 	for player in match.rows(m, rules.Player) {
 		body, _ := match.get(m, player.entity, box2d.Body)
 		disc(body.position, 0.5, color_of(player.color))

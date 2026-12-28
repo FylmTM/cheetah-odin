@@ -1,9 +1,9 @@
+// What a task reads before it waits stays what it was, though the rest of the statement comes after, and what it reads
+// afterwards is new
 package roles
 
 import "cheetah:sim"
 
-// What a task reads before it waits stays what it was, though the rest of the statement comes after, and what it reads
-// afterwards is new
 @(singleton)
 Bag :: struct {
 	value: i32,
@@ -112,4 +112,34 @@ burn_down :: proc(candle: ^Candle, world: ^sim.World, time: sim.Time, _: sim.Wit
 	)
 	sim.destroy(candle.pair[0].entity)
 	if sim.has(world^, candle.wick.entity, Tin) do say(time, "candle there until the end of the tick")
+}
+
+// A field without a name can't be given, and the rest of the scene arrives all the same
+@(scene)
+Cellar :: struct {
+	_:     i32,
+	depth: i32,
+}
+
+@(on)
+fill_cellar :: proc(_: sim.Early_Spawned, cellar: Cellar) {
+	sim.print(sim.format("cellar %d deep", cellar.depth))
+}
+
+// What asks the match itself, inside other calls: of the tick before, and of its seed
+@(system)
+asks_inside :: proc(world: sim.World, who: sim.Self, sack: Sack, time: sim.Time) {
+	if time.tick != 7 do return
+	cellar := Cellar {
+		depth = 4,
+	}
+	sim.load_scene(cellar)
+	say(
+		time,
+		sim.format("lesser of two ticks %d", min(sim.get_previous(world, who, Sack).value, sack.value) - time.tick),
+	)
+	order: [dynamic]i32
+	append(&order, 3, 1, 2)
+	sim.sort(&order, proc(a, b: i32) -> bool {return a - sim.match_seed() < b - sim.match_seed()})
+	say(time, sim.format("sorted with the seed %d %d %d", order[0], order[1], order[2]))
 }

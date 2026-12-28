@@ -1,3 +1,4 @@
+// A small game that has a bit of everything. The tests of the command build it.
 package small
 
 import "cheetah:sim"

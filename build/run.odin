@@ -1,3 +1,4 @@
+// Other uses of the translated rules: running them in Cheetah's own runner, and building a dedicated server.
 package build
 
 import "core:os"

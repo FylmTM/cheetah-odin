@@ -1,3 +1,4 @@
+// Whole numbers and fractions as Odin's constants have them: exact, however large, until they get a type.
 package compiler
 
 import "core:fmt"

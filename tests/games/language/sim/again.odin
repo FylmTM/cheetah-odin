@@ -1,8 +1,7 @@
+// Cases that a review found: defer, defaults, overloads and constants of enums.
 package language
 
 import "cheetah:sim"
-
-// What the seventh review found
 
 step_on :: proc(p: ^int) -> int {
 	p^ += 1

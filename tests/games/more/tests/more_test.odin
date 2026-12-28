@@ -1,3 +1,4 @@
+// The native side of more: scenes that take time, the console, a match's end, releases and two inputs.
 package tests
 
 import "cheetah:match"

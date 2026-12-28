@@ -1,3 +1,4 @@
+// The native side of animated: a view reads what the animators show.
 package tests
 
 import "cheetah:animator"

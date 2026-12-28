@@ -49,7 +49,9 @@
 6 marked at 0.0 hp 0
 6 second at 42.0 hp 42
 6 ship false
+7 lesser of two ticks -1
 7 running true false cancelled true completed false
+7 sorted with the seed 1 2 3
 9 rate 50 before 0.120 at 5.5 stepping false rewinds 0.0 seed 0
 again in a list 0 false 1
 again in a sum 0 1
@@ -60,6 +62,7 @@ born body 10
 born body 10
 born marked 0
 cave 3 deep, cave, 4
+cellar 4 deep
 done with the loops 5
 fuse 1 burnt, true 40, 15 seen, 1 so far
 fuse 2 burnt, true 90, 12 seen, 2 so far

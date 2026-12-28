@@ -1,8 +1,7 @@
 #+feature dynamic-literals
-package language
-
 // Generics of numbers and constants, literals that go nowhere, comparisons as numbers, and names that come to be the
 // same
+package language
 
 sizes :: proc(out: ^Out) {
 	{

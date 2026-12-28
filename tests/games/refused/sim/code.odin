@@ -1,4 +1,6 @@
 #+feature dynamic-literals
+// Odin takes every line here, and a simulation takes none of those with `//!`: each has to be refused at that line,
+// with that text. The rest has to be fine.
 package refused
 
 import "cheetah:sim"
@@ -8,9 +10,6 @@ import "core:math/rand"
 import "core:slice"
 import "core:strings"
 import "core:time"
-
-// Odin takes every line here, and a simulation takes none of those with `//!`: each has to be refused at that line,
-// with that text. The rest has to be fine.
 
 counter := 0
 Cell :: struct {

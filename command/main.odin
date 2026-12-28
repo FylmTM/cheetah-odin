@@ -32,7 +32,10 @@ For all of them:
   -collection:<name>=<folder>    A collection that the rules or the native packages import from
   -into:<folder>                 Where everything that's made goes, .build without it`
 
-main :: proc() {os.exit(command(os.args[1:]))}
+main :: proc() {
+	if code, done := update(); done do os.exit(code)
+	os.exit(command(os.args[1:]))
+}
 
 command :: proc(args: []string) -> int {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
@@ -41,8 +44,11 @@ command :: proc(args: []string) -> int {
 	}
 	r: build.Rules
 	rest := make([dynamic]string)
-	for a in args[1:] {
-		if strings.has_prefix(a, "-into:") {
+	for a, i in args[1:] {
+		if a == "--" {
+			append(&rest, ..args[1 + i:]) // What comes after it is another program's
+			break
+		} else if strings.has_prefix(a, "-into:") {
 			r.out = a[len("-into:"):]
 		} else if at := strings.index_byte(a, '='); at > 0 && strings.has_prefix(a, "-collection:") {
 			r.collections[a[len("-collection:"):at]] = a[at + 1:]
@@ -92,24 +98,10 @@ command :: proc(args: []string) -> int {
 			)
 		}
 	case "build":
-		settings := build.Settings {
-			dev = true,
-		}
-		for o in options {
-			switch o {
-			case "--release":
-				settings.level, settings.dev, settings.work = o, false, fmt.aprintf("%s/work-release", r.out)
-			case "--distribution":
-				settings.distribution, settings.dev, settings.work =
-					true, false, fmt.aprintf("%s/work-distribution", r.out)
-			case "--no-dev":
-				settings.dev = false
-			case "-O0", "-O1", "-O2", "-O3":
-				settings.level = o
-			case:
-				fmt.eprintfln("cheetah build doesn't take %s", o)
-				return 2
-			}
+		settings, wrong := build_settings(options)
+		if wrong != "" {
+			fmt.eprintfln("cheetah build %s", wrong)
+			return 2
 		}
 		to := fmt.aprintf("%s/match", r.out)
 		ok = build.native_objects(&r) && build.compile(&r, settings, to)
@@ -124,6 +116,38 @@ command :: proc(args: []string) -> int {
 		return finish(&r, true, pass_on({r.purr, "schedule", fmt.aprintf("%s/purr", r.out)}, options))
 	}
 	return finish(&r, ok)
+}
+
+// The options of `cheetah build`. `wrong` is what the user hears about one that can't be
+build_settings :: proc(options: []string) -> (settings: build.Settings, wrong: string) {
+	settings.dev = true
+	optimized := "" // The option that said how far
+	for o in options {
+		if o == "--no-dev" {
+			settings.dev = false
+			continue
+		}
+		switch o {
+		case "--release":
+			settings.optimization = .Release
+		case "--distribution":
+			settings.optimization = .Distribution
+		case "-O0":
+			settings.optimization = .O0
+		case "-O1":
+			settings.optimization = .O1
+		case "-O2":
+			settings.optimization = .O2
+		case "-O3":
+			settings.optimization = .O3
+		case:
+			return {}, fmt.aprintf("doesn't take %s", o)
+		}
+		if optimized != "" && optimized != o do return {}, fmt.aprintf("takes one of %s and %s", optimized, o)
+		optimized = o
+	}
+	if settings.optimization >= .Release do settings.dev = false
+	return
 }
 
 // Says what was wrong. `code` is that of a program that ran

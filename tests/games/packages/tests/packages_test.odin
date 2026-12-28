@@ -1,3 +1,4 @@
+// The native side of packages: a component of a Purr package's is read as any other.
 package tests
 
 import "cheetah:box2d"

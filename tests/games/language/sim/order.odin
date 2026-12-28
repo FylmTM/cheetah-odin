@@ -1,9 +1,8 @@
 #+feature dynamic-literals
+// Which thing happens first, and how often. Every expression here changes something while it's worked out.
 package language
 
 import "cheetah:sim"
-
-// Which thing happens first, and how often. Every expression here changes something while it's worked out.
 
 step_up :: proc(n: ^i32) -> i32 {
 	n^ += 1

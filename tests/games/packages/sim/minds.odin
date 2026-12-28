@@ -1,3 +1,4 @@
+// State machines, behavior trees and navigation, through the bindings that `cheetah bind` makes.
 package sim_packages
 
 import "cheetah:behaviortrees"

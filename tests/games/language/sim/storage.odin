@@ -1,7 +1,6 @@
 #+feature dynamic-literals
-package language
-
 // What's the same memory and what isn't, and what's known where
+package language
 
 End :: enum i32 {
 	A = 2147483646,

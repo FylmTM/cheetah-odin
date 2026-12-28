@@ -1,6 +1,6 @@
 // The tests of the frontend, from the root of the repository:
 //
-//	odin test tests -collection:cheetah=cheetah -ignore-unknown-attributes -resource:cheetah/native/utf8.rc
+//	cheetah odin test tests -debug -out:.build/tests.exe
 //
 // Each test builds and runs rules in tests/games. See README.md for what each shows and how to run one alone.
 package tests
@@ -74,8 +74,9 @@ sorted :: proc(lines: []string) -> []string {
 same_lines :: proc(t: ^testing.T, got, wanted: []string, what: string, loc := #caller_location) -> bool {
 	wrong := 0
 	for i in 0 ..< max(len(got), len(wanted)) {
-		a, b := got[i] if i < len(got) else "nothing", wanted[i] if i < len(wanted) else "nothing"
-		if a == b do continue
+		there, asked := i < len(got), i < len(wanted)
+		a, b := got[i] if there else "nothing", wanted[i] if asked else "nothing"
+		if there == asked && a == b do continue
 		wrong += 1
 		if wrong <= 5 do testing.expectf(t, false, "%s, line %d: `%s`, and not `%s`", what, i + 1, a, b, loc = loc)
 	}

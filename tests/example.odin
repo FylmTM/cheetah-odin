@@ -1,3 +1,4 @@
+// The example: it shows every part of the API, builds, and passes its own tests.
 package tests
 
 import "core:fmt"
@@ -91,7 +92,7 @@ example :: proc(t: ^testing.T) {
 		{sources(t, ROOT + "/example"), sources(t, ROOT + "/example/rules"), sources(t, ROOT + "/example/tests")},
 	)
 	for package_ in ([]string{"sim", "match"}) {
-		for name in public_names(t, fmt.aprintf("%s/cheetah/%s", ROOT, package_)) {
+		for name in public_names(t, fmt.aprintf("%s/packages/%s", ROOT, package_)) {
 			full := fmt.aprintf("%s.%s", package_, name)
 			testing.expectf(
 				t,
@@ -101,7 +102,7 @@ example :: proc(t: ^testing.T) {
 			)
 		}
 	}
-	entries, _ := os.read_all_directory_by_path(ROOT + "/cheetah", context.allocator)
+	entries, _ := os.read_all_directory_by_path(ROOT + "/packages", context.allocator)
 	for e in entries {
 		three := e.name == "box3d" || e.name == "vehicles" || e.name == "animator" // In tests/games
 		if e.name != "native" && !three {
@@ -147,6 +148,7 @@ example :: proc(t: ^testing.T) {
 		into,
 		dir = ROOT,
 	)
+	os.remove(ROOT + "/.build/tested/last.png")
 	said := run(
 		t,
 		ROOT + "/.build/tested/example" + EXE,

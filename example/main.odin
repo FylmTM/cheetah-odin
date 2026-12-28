@@ -41,59 +41,59 @@ Spark :: struct {
 	hit:      bool,
 }
 
+Options :: struct {
+	frames:  int, // Ends after so many: -1 for never
+	hidden:  bool, // No window is shown
+	picture: string, // Where one of the last frame goes
+	play:    string, // A recording to show
+	name:    string,
+	whole:   bool,
+	match:   [dynamic]string, // Those that aren't this program's go to the match
+}
+
 main :: proc() {
-	s: State
-	frames, hidden, picture, play := -1, false, "", ""
-	theirs := make([dynamic]string)
-	for i := 1; i < len(os.args); i += 1 {
-		switch os.args[i] {
-		case "--frames":
-			i += 1
-			frames, _ = strconv.parse_int(os.args[i] if i < len(os.args) else "")
-		case "--name":
-			i += 1
-			s.name = os.args[i] if i < len(os.args) else ""
-		case "--hidden":
-			hidden = true
-		case "--whole":
-			s.whole = true
-		case "--play":
-			i += 1
-			play = os.args[i] if i < len(os.args) else ""
-		case "--picture":
-			// Of the last frame
-			i += 1
-			picture = os.args[i] if i < len(os.args) else ""
-		case:
-			append(&theirs, os.args[i])
-		}
+	options, wrong := read_options(os.args[1:])
+	if wrong != "" {
+		fmt.eprintln(wrong)
+		os.exit(2)
+	}
+	s := State {
+		name  = options.name,
+		whole = options.whole,
 	}
 
 	// Whoever hosts takes players from this machine alone, so that no firewall asks. Leave it out to play over a
 	// network
-	if match.stays_here(theirs[:]) do match.only_this_machine()
+	if match.stays_here(options.match[:]) do match.only_this_machine()
 	m: match.Match
-	if why, ok := match.start(&m, match.FOLDER, theirs[:], "example"); !ok {
+	if why, ok := match.start(&m, match.FOLDER, options.match[:], "example"); !ok {
 		fmt.eprintln(why)
 		os.exit(1)
 	}
 	defer match.stop(&m)
 	match.keep(&m, 10) // Seconds, for going back in time
 	match.smooth_corrections(&m, 1.5) // What was guessed wrong glides to its place half as fast again
-	if play != "" {
-		data, _ := os.read_entire_file(play, context.allocator)
-		if why, ok := match.watch(&m, data); !ok do fmt.eprintln(why)
+	if options.play != "" {
+		data, e := os.read_entire_file(options.play, context.allocator)
+		if e != nil {
+			fmt.eprintfln("%s can't be read: %v", options.play, e)
+			os.exit(1)
+		}
+		if why, ok := match.watch(&m, data); !ok {
+			fmt.eprintln(why)
+			os.exit(1)
+		}
 	}
 
 	rl.SetTraceLogLevel(.WARNING)
 	flags := rl.ConfigFlags{.WINDOW_RESIZABLE, .WINDOW_ALWAYS_RUN, .VSYNC_HINT, .MSAA_4X_HINT}
-	if hidden do flags += {.WINDOW_HIDDEN}
+	if options.hidden do flags += {.WINDOW_HIDDEN}
 	rl.SetConfigFlags(flags)
 	rl.InitWindow(1280, 720, strings.clone_to_cstring(rules.SETTINGS.title))
 	defer rl.CloseWindow()
 	rl.SetExitKey(.KEY_NULL)
 
-	for !rl.WindowShouldClose() && frames != 0 {
+	for left := options.frames; !rl.WindowShouldClose() && left != 0; {
 		free_all(context.temp_allocator)
 		size := [2]f32{f32(rl.GetScreenWidth()), f32(rl.GetScreenHeight())}
 		input := read_devices()
@@ -110,10 +110,44 @@ main :: proc() {
 		rl.EndMode2D()
 		draw_screen(&s, &m, size)
 		draw_tools(&s.tools, &m, size)
-		if frames == 1 && picture != "" do rl.ExportImage(rl.LoadImageFromScreen(), strings.clone_to_cstring(picture))
+		if left == 1 && options.picture != "" {
+			rl.ExportImage(rl.LoadImageFromScreen(), strings.clone_to_cstring(options.picture))
+		}
 		rl.EndDrawing()
-		if frames > 0 do frames -= 1
+		if left > 0 do left -= 1
 	}
+}
+
+read_options :: proc(args: []string) -> (o: Options, why: string) {
+	o.frames = -1
+	for i := 0; i < len(args); i += 1 {
+		value := args[i + 1] if i + 1 < len(args) else ""
+		switch args[i] {
+		case "--hidden":
+			o.hidden = true
+			continue
+		case "--whole":
+			o.whole = true
+			continue
+		case "--frames":
+			ok: bool
+			if o.frames, ok = strconv.parse_int(value, 10); !ok || o.frames < 1 {
+				return o, "--frames needs a number from 1"
+			}
+		case "--name":
+			o.name = value
+		case "--play":
+			o.play = value
+		case "--picture":
+			o.picture = value
+		case:
+			append(&o.match, args[i])
+			continue
+		}
+		if value == "" do return o, fmt.aprintf("%s needs something after it", args[i])
+		i += 1
+	}
+	return
 }
 
 // This machine's player, and where they are
@@ -151,8 +185,7 @@ update :: proc(s: ^State, m: ^match.Match, size: [2]f32) {
 			s.camera.target, s.camera.zoom = {}, min(size.x / 68, size.y / 36) / SCALE
 		}
 		if s.name != "" {
-			commands.rename(m, mine.entity, s.name)
-			s.name = ""
+			if commands.rename(m, mine.entity, s.name) do s.name = "" // Else it's tried again with the next frame
 		}
 		if !s.writing do use_keys(m, mine.entity, at)
 	}

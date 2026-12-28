@@ -1,3 +1,4 @@
+// `cheetah run` and `cheetah profile`.
 package command
 
 import "../build"

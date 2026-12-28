@@ -67,6 +67,8 @@ dry :: proc(paint: ^Paint) {
 	}
 }
 
+// Only Cheetah's own runner keeps files so far, which `cheetah run` starts. In a program with a match in it, as this
+// example's, nothing is saved and nothing answers: https://github.com/PurrNet/Cheetah/issues/93
 PICTURE :: "paint/picture"
 
 @(on)

@@ -1,3 +1,4 @@
+// `cheetah replay`: plays recordings again, and compares those of several players of one match.
 package command
 
 import "../build"

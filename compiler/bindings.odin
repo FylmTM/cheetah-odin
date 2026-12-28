@@ -1,3 +1,5 @@
+// What native code gets of the simulation: names.json, which says what Odin calls things that go by another name in the
+// match, and the package `commands`, which sends the commands.
 package compiler
 
 import "core:fmt"
@@ -176,7 +178,7 @@ names_mark :: proc(names: string) -> string {
 NAMES_MARK :: "OdinNames_"
 
 // What a program compares its own type with, so that one of other sources is never read as if it were the match's. The
-// same text as cheetah/match's `signature` makes of a type it runs with. What's in a struct isn't in it: it has its own
+// same text as cheetah:match's `signature` makes of a type it runs with. What's in a struct isn't in it: it has its own
 // entry.
 signature :: proc(t: ^Type) -> string {
 	list :: proc(types: []^Type, between: string) -> string {
@@ -233,150 +235,29 @@ signature :: proc(t: ^Type) -> string {
 	return "?"
 }
 
+// The package `commands`, for the native side. Names in it: what it imports is called something that no command and no
+// value is called
+@(private = "file")
+Commands :: struct {
+	names:   map[^Package]string,
+	order:   [dynamic]^Package, // As they were first named
+	taken:   map[string]bool,
+	private: ^Type, // One of the types was private, and can't be named there
+	match:   string, // What cheetah:match is called
+	body:    strings.Builder,
+}
+
 // `folder` is where the package goes: its imports are written from there
 write_commands :: proc(c: ^Compiler, folder: string) -> bool {
-	Uses :: struct {
-		names:   map[^Package]string,
-		order:   [dynamic]^Package,
-		taken:   map[string]bool,
-		private: ^Type,
-	}
-	uses: Uses
-	uses.taken["m"], uses.taken["to"] = true, true
-	// What a value or a command is called, a package here can't be
+	w: Commands
+	w.taken["m"], w.taken["to"] = true, true
 	for command in c.commands {
-		uses.taken[command.decl.name] = true
-		for p in command.params do uses.taken[p.name] = true
+		w.taken[command.decl.name] = true
+		for p in command.params do w.taken[p.name] = true
 	}
-	free :: proc(u: ^Uses, name: string) -> string {
-		n := name
-		for i := 2; (n in u.taken); i += 1 do n = fmt.aprintf("%s_%d", name, i)
-		u.taken[n] = true
-		return n
-	}
-	match, whole := free(&uses, "match"), free(&uses, "Values")
-	name_of :: proc(u: ^Uses, p: ^Package) -> string {
-		if n, ok := u.names[p]; ok do return n
-		n := free(u, p.name)
-		u.names[p] = n
-		append(&u.order, p)
-		return n
-	}
-	text_of :: proc(u: ^Uses, t: ^Type) -> string {
-		args :: proc(u: ^Uses, t: ^Type) -> string {
-			if len(t.args) == 0 do return ""
-			parts := make([]string, len(t.args))
-			for a, i in t.args do parts[i] = text_of(u, a)
-			return fmt.aprintf("(%s)", strings.join(parts, ", "))
-		}
-		if t.kind == .Number {
-			return t.odin if t.elem.kind != .Enum else fmt.aprintf("%s(%s)", text_of(u, t.elem), t.odin)
-		}
-		if t.decl != nil && t.decl.private do u.private = t
-		if t.decl != nil do return fmt.aprintf("%s.%s%s", name_of(u, t.decl.pkg), t.decl.name, args(u, t))
-		#partial switch t.kind {
-		case .Array:
-			return fmt.aprintf("[%d]%s", t.count, text_of(u, t.elem))
-		case .Enum_Array:
-			return fmt.aprintf(
-				"%s[%s]%s",
-				"#sparse " if strings.has_prefix(t.key, "#sparse") else "",
-				text_of(u, t.map_key),
-				text_of(u, t.elem),
-			)
-		case .Dynamic:
-			return fmt.aprintf("[dynamic]%s", text_of(u, t.elem))
-		case .Map:
-			return fmt.aprintf("map[%s]%s", text_of(u, t.map_key), text_of(u, t.elem))
-		case .Maybe:
-			return fmt.aprintf("Maybe(%s)", text_of(u, t.elem))
-		case .Bit_Set:
-			return fmt.aprintf(
-				"bit_set[%s%s]",
-				text_of(u, t.elem),
-				fmt.aprintf("; %s", text_of(u, t.base)) if t.base != nil else "",
-			)
-		case .Matrix:
-			return fmt.aprintf("matrix[%d, %d]%s", t.count, t.count, text_of(u, t.elem))
-		case .Quaternion:
-			return "quaternion128"
-		}
-		return t.odin
-	}
-	body: strings.Builder
-	for command in c.commands {
-		params, fields, values: strings.Builder
-		for p, i in command.params {
-			type := text_of(&uses, p.type)
-			if uses.private != nil {
-				error_at(
-					c,
-					command.decl.ident.pos,
-					fmt.aprintf("%s is private, and whoever sends this command has to name it", uses.private.odin),
-				)
-				uses.private = nil
-			}
-			fmt.sbprintf(&params, ", %s: %s", p.name, type)
-			if d := p.default; d.given {
-				fmt.sbprintf(
-					&params,
-					" = %s",
-					d.text if d.of == nil else fmt.tprintf("%s{{}}", text_of(&uses, d.of)) if d.text == "{}" else fmt.tprintf("%s(%s)", text_of(&uses, d.of), d.text),
-				)
-			}
-			fmt.sbprintf(&fields, "%s%s: %s", ", " if i > 0 else "", p.name, type)
-			fmt.sbprintf(&values, "%s%s", ", " if i > 0 else "", p.name)
-			if p.type.kind == .Struct && p.type.decl == nil {
-				error_at(
-					c,
-					command.decl.ident.pos,
-					fmt.aprintf("name the type of %s: whoever sends it has to write it", p.name),
-				)
-			}
-			if p.name == "m" || p.name == "to" {
-				error_at(
-					c,
-					command.decl.ident.pos,
-					fmt.aprintf(
-						"a command's value can't be called %s: whoever sends it says the match and the entity by these",
-						p.name,
-					),
-				)
-			}
-		}
-		entity := fmt.aprintf(", to: %s.Entity", name_of(&uses, c.sim)) if command.entity else ""
-		// Outside, where a parameter called i32 isn't the type
-		own := free(&uses, fmt.aprintf("%s_%s", whole, command.decl.name))
-		fmt.sbprintf(
-			&body,
-			"\n@(private=\"file\") %s :: struct {{ %s }}\n// %s:%d\n%s :: proc(m: ^%s.Match%s%s) -> bool {{\n",
-			own,
-			strings.to_string(fields),
-			filepath.base(command.decl.ident.pos.file),
-			command.decl.ident.pos.line,
-			command.decl.name,
-			match,
-			entity,
-			strings.to_string(params),
-		)
-		if attribute(command.decl, "dev") {
-			fmt.sbprintf(
-				&body,
-				"\tif !%s.has_command(m, \"%s\") do return false // A release hasn't got it\n",
-				match,
-				command.decl.name,
-			)
-		}
-		fmt.sbprintf(
-			&body,
-			"\treturn %s.send_command(m, \"%s\", %s{{%s}}%s)\n}}\n",
-			match,
-			command.decl.name,
-			own,
-			strings.to_string(values),
-			", to" if command.entity else "",
-		)
-	}
+	w.match = free_name(&w, "match")
+	values := free_name(&w, "Values")
+	for command in c.commands do write_command(c, &w, command, values)
 	if len(c.errors) > 0 do return false
 	b: strings.Builder
 	strings.write_string(
@@ -384,17 +265,148 @@ write_commands :: proc(c: ^Compiler, folder: string) -> bool {
 		"// Made by `cheetah` from the simulation's @(command) procedures: changes here are lost.\n// Each sends the command to the match, and says whether it was sent.\npackage commands\n",
 	)
 	if len(c.commands) > 0 {
-		fmt.sbprintf(&b, "\nimport %s\"cheetah:match\"\n", "" if match == "match" else fmt.tprintf("%s ", match))
+		fmt.sbprintf(&b, "\nimport %s\"cheetah:match\"\n", "" if w.match == "match" else fmt.tprintf("%s ", w.match))
 	}
-	for p in uses.order {
+	for p in w.order {
 		if p.api {
-			fmt.sbprintf(&b, "import %s \"cheetah:%s\"\n", uses.names[p], filepath.base(p.dir))
+			fmt.sbprintf(&b, "import %s \"cheetah:%s\"\n", w.names[p], filepath.base(p.dir))
 			continue
 		}
 		path, _ := filepath.rel(folder, p.dir, context.allocator)
 		path, _ = strings.replace_all(path, "\\", "/")
-		fmt.sbprintf(&b, "import %s \"%s\"\n", uses.names[p], path)
+		fmt.sbprintf(&b, "import %s \"%s\"\n", w.names[p], path)
 	}
-	strings.write_string(&b, strings.to_string(body))
+	strings.write_string(&b, strings.to_string(w.body))
 	return write_if_new(fmt.tprintf("%s/commands.odin", folder), strings.to_string(b))
+}
+
+// A procedure with the command's own parameters, and the struct that they are sent in. That one is outside of it, where a
+// parameter called i32 isn't the type
+@(private = "file")
+write_command :: proc(c: ^Compiler, w: ^Commands, command: Command, values_name: string) {
+	pos := command.decl.ident.pos
+	params, fields, values: strings.Builder
+	for p, i in command.params {
+		type := text_outside(w, p.type)
+		check_sendable(c, w, p, pos)
+		comma := ", " if i > 0 else ""
+		fmt.sbprintf(&params, ", %s: %s", p.name, type)
+		if d := p.default; d.given {
+			text := d.text
+			if d.of != nil {
+				of := text_outside(w, d.of)
+				text = fmt.tprintf("%s{{}}", of) if d.text == "{}" else fmt.tprintf("%s(%s)", of, d.text)
+			}
+			fmt.sbprintf(&params, " = %s", text)
+		}
+		fmt.sbprintf(&fields, "%s%s: %s", comma, p.name, type)
+		fmt.sbprintf(&values, "%s%s", comma, p.name)
+	}
+	entity := fmt.aprintf(", to: %s.Entity", name_outside(w, c.sim)) if command.entity else ""
+	own := free_name(w, fmt.aprintf("%s_%s", values_name, command.decl.name))
+	fmt.sbprintf(
+		&w.body,
+		"\n@(private=\"file\") %s :: struct {{ %s }}\n// %s:%d\n%s :: proc(m: ^%s.Match%s%s) -> bool {{\n",
+		own,
+		strings.to_string(fields),
+		filepath.base(pos.file),
+		pos.line,
+		command.decl.name,
+		w.match,
+		entity,
+		strings.to_string(params),
+	)
+	if attribute(command.decl, "dev") {
+		fmt.sbprintf(
+			&w.body,
+			"\tif !%s.has_command(m, \"%s\") do return false // A release hasn't got it\n",
+			w.match,
+			command.decl.name,
+		)
+	}
+	fmt.sbprintf(
+		&w.body,
+		"\treturn %s.send_command(m, \"%s\", %s{{%s}}%s)\n}}\n",
+		w.match,
+		command.decl.name,
+		own,
+		strings.to_string(values),
+		", to" if command.entity else "",
+	)
+}
+
+// Whether the native side can name this value and its type
+@(private = "file")
+check_sendable :: proc(c: ^Compiler, w: ^Commands, p: Command_Param, pos: Pos) {
+	if w.private != nil {
+		error_at(c, pos, fmt.aprintf("%s is private, and whoever sends this command has to name it", w.private.odin))
+		w.private = nil
+	}
+	if p.type.kind == .Struct && p.type.decl == nil {
+		error_at(c, pos, fmt.aprintf("name the type of %s: whoever sends it has to write it", p.name))
+	}
+	if p.name == "m" || p.name == "to" {
+		error_at(
+			c,
+			pos,
+			fmt.aprintf(
+				"a command's value can't be called %s: whoever sends it says the match and the entity by these",
+				p.name,
+			),
+		)
+	}
+}
+
+@(private = "file")
+free_name :: proc(w: ^Commands, name: string) -> string {
+	n := name
+	for i := 2; (n in w.taken); i += 1 do n = fmt.aprintf("%s_%d", name, i)
+	w.taken[n] = true
+	return n
+}
+
+@(private = "file")
+name_outside :: proc(w: ^Commands, p: ^Package) -> string {
+	if n, ok := w.names[p]; ok do return n
+	n := free_name(w, p.name)
+	w.names[p] = n
+	append(&w.order, p)
+	return n
+}
+
+// A type as the package `commands` writes it
+@(private = "file")
+text_outside :: proc(w: ^Commands, t: ^Type) -> string {
+	if t.kind == .Number {
+		return t.odin if t.elem.kind != .Enum else fmt.aprintf("%s(%s)", text_outside(w, t.elem), t.odin)
+	}
+	if t.decl != nil {
+		if t.decl.private do w.private = t
+		name := fmt.aprintf("%s.%s", name_outside(w, t.decl.pkg), t.decl.name)
+		if len(t.args) == 0 do return name
+		args := make([]string, len(t.args))
+		for a, i in t.args do args[i] = text_outside(w, a)
+		return fmt.aprintf("%s(%s)", name, strings.join(args, ", "))
+	}
+	#partial switch t.kind {
+	case .Array:
+		return fmt.aprintf("[%d]%s", t.count, text_outside(w, t.elem))
+	case .Enum_Array:
+		sparse := "#sparse " if strings.has_prefix(t.key, "#sparse") else ""
+		return fmt.aprintf("%s[%s]%s", sparse, text_outside(w, t.map_key), text_outside(w, t.elem))
+	case .Dynamic:
+		return fmt.aprintf("[dynamic]%s", text_outside(w, t.elem))
+	case .Map:
+		return fmt.aprintf("map[%s]%s", text_outside(w, t.map_key), text_outside(w, t.elem))
+	case .Maybe:
+		return fmt.aprintf("Maybe(%s)", text_outside(w, t.elem))
+	case .Bit_Set:
+		base := fmt.aprintf("; %s", text_outside(w, t.base)) if t.base != nil else ""
+		return fmt.aprintf("bit_set[%s%s]", text_outside(w, t.elem), base)
+	case .Matrix:
+		return fmt.aprintf("matrix[%d, %d]%s", t.count, t.count, text_outside(w, t.elem))
+	case .Quaternion:
+		return "quaternion128"
+	}
+	return t.odin
 }

@@ -1,3 +1,5 @@
+// `cheetah bind`: Cheetah's own packages, each of whose procedures is called, and a small one with every form that a
+// declaration can have.
 package tests
 
 import "../build"
@@ -25,7 +27,7 @@ BOUND := []string {
 	"vehicles",
 }
 
-// The packages in cheetah/ are what `cheetah bind` writes of this version of Cheetah, and its compiler takes a call of
+// The packages in packages/ are what `cheetah bind` writes of this version of Cheetah, and its compiler takes a call of
 // each of their procedures
 @(test)
 bound :: proc(t: ^testing.T) {
@@ -40,15 +42,15 @@ bound :: proc(t: ^testing.T) {
 		testing.expectf(
 			t,
 			words_of(read(t, fmt.aprintf("%s/%s.odin", written, name))) ==
-			words_of(read(t, fmt.aprintf("%s/cheetah/%s/%s.odin", r.home, name, name))),
-			"cheetah/%s isn't what `cheetah bind %s` writes",
+			words_of(read(t, fmt.aprintf("%s/packages/%s/%s.odin", r.home, name, name))),
+			"packages/%s isn't what `cheetah bind %s` writes",
 			name,
 			name,
 		)
 		game := fmt.aprintf("%s/call-%s", folder, name)
 		calls := call_each(
 			t,
-			fmt.aprintf("%s/cheetah/%s/%s.odin", r.home, name, name),
+			fmt.aprintf("%s/packages/%s/%s.odin", r.home, name, name),
 			name,
 			fmt.aprintf("%s/sim/calls.odin", game),
 		)
@@ -199,7 +201,13 @@ own_package :: proc(t: ^testing.T) {
 		t,
 		fmt.aprintf("%s/tiny/tiny.purr", folder),
 		`namespace Tiny;
+#if PACKAGE_BOX3D
+struct Pair { int none; }
+#elif !PACKAGE_BOX3D
 struct Pair { int a; int b = 5; }
+#else
+struct Pair { int other; }
+#endif
 enum Way { Up, Down = 4 }
 struct Tally { int total; }
 int sum(Pair pair, int more = 2) { return pair.a + pair.b + more; }
@@ -246,7 +254,7 @@ use_tiny :: proc() {
 `,
 	)
 	r, _ := rules_of(t, "", folder)
-	fine(t, &r, build.compile(&r, {distribution = true}, fmt.aprintf("%s/match", r.out)))
+	fine(t, &r, build.compile(&r, {optimization = .Distribution}, fmt.aprintf("%s/match", r.out)))
 	// Nothing in it says where it was built
 	for e in os.read_all_directory_by_path(fmt.aprintf("%s/match", r.out), context.allocator) or_else nil {
 		testing.expectf(

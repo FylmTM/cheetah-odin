@@ -1,9 +1,9 @@
+// When a change of what there is shows: at the end of its tick, for everybody. Only that a new entity is there is known
+// at once
 package roles
 
 import "cheetah:sim"
 
-// When a change of what there is shows: at the end of its tick, for everybody. Only that a new entity is there is known
-// at once
 @(component)
 Timed :: struct {
 	n: i32,

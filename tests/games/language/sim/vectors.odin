@@ -1,3 +1,4 @@
+// Vectors, matrices and quaternions.
 package language
 
 import "cheetah:sim"

@@ -1,10 +1,10 @@
+// What isn't the same in every build: the match is translated once, and the view that shares these is built with other
+// flags
 package refused
 
 import "cheetah:sim"
 import "core:time"
 
-// What isn't the same in every build: the match is translated once, and the view that shares these is built with other
-// flags
 when ODIN_OPTIMIZATION_MODE == .Speed { 	//! BONUS is by ODIN_OPTIMIZATION_MODE here
 	BONUS :: 30
 } else {

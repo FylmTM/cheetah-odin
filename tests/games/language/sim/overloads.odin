@@ -1,8 +1,7 @@
-package language
-
 // Which procedure of a group a call in a generic means. Outside of one Odin's checker says it, and there the frontend
 // has to come to the same: what it goes by was found by asking Odin about thousands of calls, and these are some of
 // them.
+package language
 
 ov1 :: proc(a0: Maybe(Pick_Int)) -> int {return 1}
 ov2 :: proc(a0: $T0) -> int {return 2}

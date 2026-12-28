@@ -1,3 +1,4 @@
+// Attributes on what can't have them, and procedures whose parameters aren't as their role wants.
 package refused
 
 import "cheetah:sim"
@@ -197,7 +198,7 @@ wrong_field :: proc(change: sim.Changed(Body, i32)) {_ = change} 	//! has no fie
 @(on, field = "at")
 wrong_type :: proc(change: sim.Changed(Body, i32)) {_ = change} 	//! not a i32
 @(command)
-with_pointer :: proc(body: ^Body, list: []i32) {body.health = i32(len(list))} 	//! a command carries lists, not slices
+with_pointer :: proc(body: ^Body, list: []i32) {body.health = i32(len(list))} 	//! a command carries lists, not slices //! doesn't ask who sent it
 @(command)
 gives :: proc() -> i32 {return 1} 	//! a command gives nothing back
 @(command)

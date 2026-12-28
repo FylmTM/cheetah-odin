@@ -1,9 +1,10 @@
 # Parts from Cheetah
 
-This project is under the [MIT license](LICENSE). Some of its files contain or are made from code of
-[Cheetah](https://github.com/PurrNet/Cheetah), which has the MIT license [below](#cheetahs-license).
+This project uses the [MIT license](LICENSE). It includes material from
+[Cheetah 0.54.0](https://github.com/PurrNet/Cheetah/tree/v0.54.0).
+[Cheetah's MIT license](#cheetahs-license) appears below.
 
-**Copied, some with small changes**
+## Copied or adapted files
 
 | Here | In Cheetah |
 |---|---|
@@ -12,20 +13,20 @@ This project is under the [MIT license](LICENSE). Some of its files contain or a
 | `tests/games/animated/sim/clips/*.clip` | `packages/animator/test/clips/` |
 | Parts of `tests/games/animated/original/animated.purr` | `packages/animator/test/game.purr` |
 | The JSON text in `tests/games/more/sim/words.odin` and `tests/games/more/tests/more_test.odin` | `compiler/tests/e2e/json.purr` |
-| The declarations at the end of `cheetah/native/native.c` | `engine/include/purr/page.h`, `heap.h`, `list.h`, `time.h` |
-| `cheetah/native/utf8.manifest` | `compiler/cli/purr.manifest` |
+| The declarations at the end of `packages/native/native.c` | `engine/include/purr/page.h`, `heap.h`, `list.h`, `time.h` |
+| `packages/native/utf8.manifest` | `compiler/cli/purr.manifest` |
 
-**Written after it in Odin**
+## Odin ports and bindings
 
 | Here | In Cheetah |
 |---|---|
 | `tests/games/cars/sim/cars.odin`, `tests/games/shards/sim/shards.odin`, `tests/games/animated/sim/animated.odin` | The files above |
 | `tests/games/more/sim/words.odin`: the lobby and its cases | `compiler/tests/e2e/json.purr` |
-| The structs and constants of `cheetah/match/match.odin` and `packet.odin` that Cheetah's library shares | `platform/include/purr/embed.h`, `engine/include/purr/devices.h`, `embed_game.h` |
-| `cheetah/{animator,behaviortrees,box2d,box3d,chunks,cornerculling,geometry,navigation,statemachines,vehicles}/` | The declarations and comments of `packages/*/*.purr`, by `cheetah bind` |
-| `cheetah/sim/math.odin`, `cheetah/native/native.c`, `tests/games/maths/sim/generated.odin` | The functions of `engine/include/purr/math.h` and `random.h`, called by these |
+| Shared structs and constants in `packages/match/embed.odin`, `packages/match/packet.odin` and `packages/match/input.odin` | `platform/include/purr/embed.h`, `engine/include/purr/devices.h`, `embed_game.h` |
+| `packages/{animator,behaviortrees,box2d,box3d,chunks,cornerculling,geometry,navigation,statemachines,vehicles}/` | The declarations and comments of `packages/*/*.purr`, by `cheetah bind` |
+| `packages/sim/math.odin`, `packages/native/native.c`, `tests/games/maths/sim/generated.odin` | Function bindings and tests for `engine/include/purr/math.h` and `random.h` |
 
-Box2D and Box3D themselves aren't in this repository: they come with Cheetah's SDK, as do the other libraries it uses.
+Cheetah's SDK supplies the Box2D and Box3D libraries. This repository includes their Odin bindings.
 
 ## Cheetah's license
 

@@ -1,9 +1,9 @@
 #+feature dynamic-literals
+// What Odin shares and a match keeps apart, or the other way round
 package refused
 
 import "cheetah:sim"
 
-// What Odin shares and a match keeps apart, or the other way round
 Box :: struct {
 	s: [dynamic]int,
 }

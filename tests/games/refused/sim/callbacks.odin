@@ -1,3 +1,4 @@
+// Procedures and values passed where they can't be, and names that aren't there.
 package refused
 
 import "cheetah:sim"
@@ -72,7 +73,7 @@ Has_Grid :: struct {
 
 @(system)
 copies_grid :: proc(of: ^Has_Grid) {
-	was := of^ //! Has_Grid has a grid, and can't be copied whole
+	was := of^ //! Has_Grid has a grid, and can't be copied whole //! would share its memory
 	of.n = was.n
 }
 

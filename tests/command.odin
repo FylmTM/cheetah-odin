@@ -1,3 +1,4 @@
+// The `cheetah` command as somebody uses it from a console.
 package tests
 
 import "../build"
@@ -22,23 +23,18 @@ cheetah :: proc(t: ^testing.T, args: ..string, dir := "", fails := false, loc :=
 			"build",
 			"command",
 			"-out:.build/cheetah-tested" + EXE,
-			"-debug",
+			"-o:none",
 			"-vet",
-			"-collection:cheetah=cheetah",
+			"-collection:cheetah=packages",
 			"-ignore-unknown-attributes",
-			"-resource:cheetah/native/utf8.rc",
+			"-resource:packages/native/utf8.rc",
 			dir = #directory + "..",
 		)
 		there = true
 	}
 	line := make([dynamic]string)
 	append(&line, program)
-	for a in args {
-		if !strings.has_prefix(a, "-into:") do append(&line, a)
-	}
-	for a in args {
-		if strings.has_prefix(a, "-into:") do append(&line, a)
-	}
+	append(&line, ..args)
 	state, out, err, e := os.process_exec({command = line[:], working_dir = dir}, context.allocator)
 	said := fmt.aprintf("%s%s", string(out), string(err))
 	testing.expectf(
@@ -59,7 +55,7 @@ one_match: sync.Mutex // A program can run one at a time
 @(test)
 command :: proc(t: ^testing.T) {
 	context.allocator = kept()
-	folder := GAMES + "/small"
+	folder :: GAMES + "/small"
 	says :: proc(t: ^testing.T, folder, what: string, args: ..string, fails := false, loc := #caller_location) {
 		said := cheetah(t, ..args, dir = folder, fails = fails, loc = loc)
 		testing.expectf(
@@ -75,7 +71,8 @@ command :: proc(t: ^testing.T) {
 	says(t, folder, "is fine: 1 systems", "check", "sim")
 	says(t, folder, "1 systems", "build", "sim", "--release")
 	says(t, folder, "2: bat hp 97 bag 3 at 12.00 total 882000000000 true", "run", "sim", "--frames", "60")
-	says(t, folder, "ms a tick", "profile", "sim", "--frames", "120")
+	says(t, folder, "60 ticks, ", "profile", "sim", "--frames", "120") // The first 60 frames are left out
+	says(t, folder, "1140 ticks, ", "profile", "sim")
 	says(t, folder, "tick", "schedule", "sim")
 	says(t, folder, "", "server", "sim")
 	testing.expect(t, os.is_dir(GAMES + "/small/.build/server"))
@@ -84,14 +81,50 @@ command :: proc(t: ^testing.T) {
 	says(t, folder, "needs the folder with the rules", "check", fails = true)
 	says(t, folder, "has no Odin sources", "check", "nowhere", fails = true)
 	says(t, folder, "doesn't take --bogus", "build", "sim", "--bogus", fails = true)
+	says(
+		t,
+		folder,
+		"takes one of --release and --distribution",
+		"build",
+		"sim",
+		"--release",
+		"--distribution",
+		fails = true,
+	)
 	says(t, folder, "bogus", "run", "sim", "--bogus", fails = true)
+	// What's after `--` is the program's, whatever it's called
+	write(
+		t,
+		folder + "/.build/says/main.odin",
+		"package says\nimport \"core:fmt\"\nimport \"core:os\"\nmain :: proc() {fmt.println(os.args[1:])}\n",
+	)
+	says(
+		t,
+		folder,
+		`["-into:a", "-collection:b=c", "--"]`,
+		"odin",
+		"run",
+		".build/says",
+		"-out:.build/says" + EXE,
+		"--",
+		"-into:a",
+		"-collection:b=c",
+		"--",
+	)
+	// Initial values that nothing needs are looked at all the same
+	write(
+		t,
+		folder + "/.build/unused/rules.odin",
+		"package rules\nimport \"cheetah:sim\"\nPlain :: struct {n: i32}\n@(initial)\nPLAIN :: Plain{n = 1}\n@(system) idle :: proc() {_ = sim.Time{}}\n",
+	)
+	says(t, folder, "initial values are of a component", "check", ".build/unused", fails = true)
 	// A native package that uses the rules, by `cheetah odin`
 	more := []string{"-into:.build/command", "-collection:game=."} // Another folder than the test `more` builds in
 	cheetah(t, "build", "sim", more[0], more[1], dir = GAMES + "/more")
 	says(
 		t,
 		GAMES + "/more",
-		"Finished 16 tests",
+		"All tests were successful",
 		"odin",
 		"test",
 		"tests",
@@ -100,6 +133,29 @@ command :: proc(t: ^testing.T) {
 		more[0],
 		more[1],
 	)
+}
+
+// The scripts build the command where there's none, and it builds itself again when its sources have changed
+@(test)
+updated :: proc(t: ^testing.T) {
+	context.allocator = kept()
+	HOME :: #directory + "../.build/updated home"
+	for folder in ([]string{"command", "build", "compiler", "packages/match", "packages/sim", "packages/native"}) {
+		os.remove_all(fmt.aprintf("%s/%s", HOME, folder)) // Of an earlier run
+		copy_files(t, fmt.aprintf("%s/%s", ROOT, folder), fmt.aprintf("%s/%s", HOME, folder))
+	}
+	write(t, HOME + "/cheetah.cmd", read(t, ROOT + "/cheetah.cmd"))
+	os.remove(HOME + "/.build/cheetah.exe")
+	AGAIN :: "built again"
+	said := run(t, "cmd", "/c", `.\cheetah.cmd`, "help", "2>&1", dir = HOME)
+	testing.expect(t, strings.contains(said, "usage: cheetah") && !strings.contains(said, AGAIN), said)
+	main := HOME + "/command/main.odin"
+	changed, _ := strings.replace(read(t, main), "usage: cheetah", "new usage: cheetah", 1)
+	write(t, main, changed)
+	said = run(t, "cmd", "/c", `.\cheetah.cmd`, "help", "2>&1", dir = HOME)
+	testing.expect(t, strings.contains(said, "new usage: cheetah") && strings.contains(said, AGAIN), said)
+	said = run(t, "cmd", "/c", `.\cheetah.cmd`, "help", "2>&1", dir = HOME)
+	testing.expect(t, strings.contains(said, "new usage: cheetah") && !strings.contains(said, AGAIN), said)
 }
 
 // Each setting gets to Cheetah, and what it has against one is said at the setting

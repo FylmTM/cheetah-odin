@@ -1,3 +1,4 @@
+// Tests that run whole matches. Most have their checks beside the game, in tests/games/<name>/tests.
 package tests
 
 import "../build"
@@ -20,7 +21,7 @@ more :: proc(t: ^testing.T) {
 	context.allocator = kept()
 	r, _ := rules_of(t, "more")
 	game_tests(t, &r)
-	game_tests(t, &r, {level = "--release", work = fmt.aprintf("%s/work-release", r.out)}, more = {"-o:speed"})
+	game_tests(t, &r, {optimization = .Release}, more = {"-o:speed"})
 }
 
 // Cheetah's packages by way of `cheetah bind`: what the match prints is what is known of them

@@ -1,6 +1,3 @@
-
-
-
 #+feature dynamic-literals
 // Where a pointer, a place or a loop's own variable would go on with a list that is no longer the one the program has
 package refused
@@ -188,6 +185,7 @@ case_shares :: proc() -> int { 	//
 }
 
 moves :: proc(log: ^Log) {
+	log.n += int(raise_a() + raise_b())
 	log.n += int(around_by_continue() + after_break() + around_by_defer() + out_of_two_loops() + loop_and_return())
 	log.n += int(
 		to_the_old_list() + adds_to_the_old_list() + two_at_once() + from_two_results() + appends_to_the_old(),

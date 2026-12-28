@@ -1,3 +1,4 @@
+// Several machines in one match: programs that join each other on this computer.
 package tests
 
 import "../build"
@@ -56,6 +57,13 @@ expect_player :: proc(t: ^testing.T, p: Player, ok: bool, what: string, loc := #
 	testing.expectf(t, ok, "%s: %s\n%s", p.name, what, read(t, p.output), loc = loc)
 }
 
+// One that the program didn't print isn't 0: it's a check that checks nothing
+number :: proc(t: ^testing.T, p: Player, name: string, loc := #caller_location) -> int {
+	n, ok := p.numbers[name]
+	testing.expectf(t, ok, "%s: it never says %s\n%s", p.name, name, read(t, p.output), loc = loc)
+	return n
+}
+
 port :: proc() -> string {return fmt.aprint(20000 + time.tick_now()._nsec / 1000 % 20000)}
 
 @(test)
@@ -103,39 +111,43 @@ net :: proc(t: ^testing.T) {
 	expect_player(
 		t,
 		host,
-		host.code == 0 && host.numbers["present"] == 3 && host.numbers["guesses"] == 0,
+		host.code == 0 && number(t, host, "present") == 3 && number(t, host, "guesses") == 0,
 		"the host has them all, and never guessed",
 	)
-	expect_player(t, host, host.numbers["screens"] > 0, "it knows when a guest saw what they saw")
+	expect_player(t, host, number(t, host, "screens") > 0, "it knows when a guest saw what they saw")
 	for g in guests {
 		expect_player(t, g, g.code == 0, "it ended as it should")
 		expect_player(
 			t,
 			g,
-			g.numbers["ran_again"] > 0 && g.numbers["guesses"] > 0,
+			number(t, g, "ran_again") > 0 && number(t, g, "guesses") > 0,
 			"it guessed wrong and ran ticks again",
 		)
 		expect_player(
 			t,
 			g,
-			g.numbers["resyncs"] + g.numbers["world_resends"] + g.numbers["repairs"] + g.numbers["disconnects"] == 0,
+			number(t, g, "resyncs") +
+				number(t, g, "world_resends") +
+				number(t, g, "repairs") +
+				number(t, g, "disconnects") ==
+			0,
 			"its world came out as the server's",
 		)
 		expect_player(
 			t,
 			g,
-			g.numbers["shown_twice"] == 0 && g.numbers["verified_twice"] == 0 && g.numbers["shown"] > 5,
+			number(t, g, "shown_twice") == 0 && number(t, g, "verified_twice") == 0 && number(t, g, "shown") > 5,
 			"a shown event is heard once, whatever was guessed",
 		)
 		expect_player(
 			t,
 			g,
-			g.numbers["1.aim"] == 7 && g.numbers["1.names"] == 321,
+			number(t, g, "1.aim") == 7 && number(t, g, "1.names") == 321,
 			"a field that's `absolute` stays while its player is guessed",
 		)
 	}
 	// All three recorded one match, tick by tick, and it comes out the same when it's played again
-	said := cheetah(t, fmt.aprintf("-into:%s", r.out), "replay", recording(r, 1), recording(r, 2), recording(r, 3))
+	said := cheetah(t, "replay", fmt.aprintf("-into:%s", r.out), recording(r, 1), recording(r, 2), recording(r, 3))
 	testing.expectf(
 		t,
 		strings.count(said, "the same match") == 2 && strings.contains(said, "come out the same"),
@@ -173,44 +185,46 @@ secrets :: proc(t: ^testing.T) {
 	expect_player(
 		t,
 		host,
-		host.code == 0 && host.numbers["left"] == 1,
+		host.code == 0 && number(t, host, "left") == 1,
 		"who left is gone, and the host goes on without them",
 	)
 	expect_player(
 		t,
 		host,
-		host.numbers["hands"] >= 3 && host.numbers["purses"] == host.numbers["hands"] && host.numbers["guesses"] == 0,
+		number(t, host, "hands") >= 3 &&
+		number(t, host, "purses") == number(t, host, "hands") &&
+		number(t, host, "guesses") == 0,
 		"it has them all, and never guessed",
 	)
-	expect_player(t, host, host.numbers["1.told"] > 0, "@(on, each) came to a player from an event for all")
+	expect_player(t, host, number(t, host, "1.told") > 0, "@(on, each) came to a player from an event for all")
 	for g in ([]Player{stays, leaves, late}) {
-		n := g.numbers
 		expect_player(t, g, g.code == 0 || g.name == "late", "it ended as it should")
 		expect_player(
 			t,
 			g,
-			n["hands"] == 1 && n["purses"] == 1 && n["strangers"] == 0,
+			number(t, g, "hands") == 1 && number(t, g, "purses") == 1 && number(t, g, "strangers") == 0,
 			"it's told its own hand and purse, and nobody else's",
 		)
-		// The server repairs what a guest guessed of secrets, and Cheetah can tell a shown event again after that
+		// The server repairs what a guest guessed of secrets, and Cheetah can tell a shown event again after
+		// that. Mostly it tells none, and on a busy machine some, but never more than there were repairs
 		expect_player(
 			t,
 			g,
-			n["shown_twice"] <= (8 if n["repairs"] > 0 else 0) && n["shown"] > 5,
+			number(t, g, "shown_twice") <= number(t, g, "repairs") && number(t, g, "shown") > 5,
 			"a shown event is heard once",
 		)
 		expect_player(
 			t,
 			g,
-			n["verified_twice"] == 0 && n["verified"] > 5 && n["plain_verified"] > 5,
+			number(t, g, "verified_twice") == 0 && number(t, g, "verified") > 5 && number(t, g, "plain_verified") > 5,
 			"so is every verified one",
 		)
-		expect_player(t, g, n["sure"] == 0, "the world that the server confirmed has no guess in it")
+		expect_player(t, g, number(t, g, "sure") == 0, "the world that the server confirmed has no guess in it")
 		// Only one that the world is still being sent to, piece by lost piece, doesn't run ahead
-		expect_player(t, g, n["ran_again"] == 0 || n["behind"] > 100, "and it's behind")
+		expect_player(t, g, number(t, g, "ran_again") == 0 || number(t, g, "behind") > 100, "and it's behind")
 		// The last can come in halves as it ends
-		expect_player(t, g, n["missed"] <= 1, "neither event is heard without the other")
-		expect_player(t, g, n["disconnects"] == 0, "it was never cut off")
+		expect_player(t, g, number(t, g, "missed") <= 1, "neither event is heard without the other")
+		expect_player(t, g, number(t, g, "disconnects") == 0, "it was never cut off")
 	}
 }
 
@@ -268,8 +282,13 @@ dedicated :: proc(t: ^testing.T) {
 	ended(t, &second)
 	ended(t, &first)
 	for p in ([]Player{first, second}) {
-		expect_player(t, p, p.code == 0 && p.numbers["present"] == 2, "two are in the match")
-		expect_player(t, p, p.numbers["hands"] == 1 && p.numbers["strangers"] == 0, "neither runs it, or sees more")
+		expect_player(t, p, p.code == 0 && number(t, p, "present") == 2, "two are in the match")
+		expect_player(
+			t,
+			p,
+			number(t, p, "hands") == 1 && number(t, p, "strangers") == 0,
+			"neither runs it, or sees more",
+		)
 	}
 }
 

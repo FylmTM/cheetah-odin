@@ -1,0 +1,5 @@
+// A Windows resource script: what Odin's option -resource puts into a program. This one adds utf8.manifest, where it says
+// what for. A program that needs a manifest of its own adds the line <activeCodePage> to that one instead.
+//
+// 1 is the number that Windows looks for in a program, and 24 says that it's a manifest (RT_MANIFEST).
+1 24 "utf8.manifest"

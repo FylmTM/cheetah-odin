@@ -1,3 +1,4 @@
+// Literals, and constants that get their type late.
 package language
 
 // What a `$F: f32` stands for is the number as it was written, a fraction. Two of those give an exact result, that's

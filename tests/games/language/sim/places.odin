@@ -1,3 +1,4 @@
+// Places that are written to by way of others: matrices, fields of fields, constant tables.
 package language
 
 import "cheetah:sim"

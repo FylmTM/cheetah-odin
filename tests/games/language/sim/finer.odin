@@ -1,9 +1,8 @@
 #+feature dynamic-literals
+// Where a match could easily give something close to what Odin does, but not the same
 package language
 
 import "cheetah:sim"
-
-// Where a match could easily give something close to what Odin does, but not the same
 
 finer :: proc(out: ^Out) {
 	clones(out)

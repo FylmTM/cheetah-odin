@@ -1,3 +1,4 @@
+// A package that the rules import: its names are other ones than theirs.
 package tools
 
 VALUE :: 100

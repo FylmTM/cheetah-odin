@@ -1,3 +1,4 @@
+// Numbers of each width: how they wrap, shift, divide and convert.
 package language
 
 import "cheetah:sim"
@@ -130,6 +131,9 @@ numbers :: proc(out: ^Out) {
 	say(out, "bool ==", t == (a < 0))
 	say(out, "bool xor", t ~ true)
 	say(out, "bits", transmute(u32)f32(n32(-2)))
+	say(out, "signed bits", transmute(u32)n32(-1))
+	say(out, "signed bits back", transmute(i32)(u32(0xFFFF_FFF0) + u32(n32(3))))
+	say(out, "narrow bits", transmute(u16)i16(n32(-2)))
 	say(out, "bits back", transmute(f32)(u32(0x40490fdb) + u32(n32(0))))
 	say(out, "u8 is i8", transmute(i8)u)
 	r := 'a' + rune(n32(2))

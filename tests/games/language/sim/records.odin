@@ -1,8 +1,7 @@
+// Constants with slices in them, tables of them, and files
 package language
 
 import "cheetah:sim"
-
-// Constants with slices in them, tables of them, and files
 
 Cost :: struct {
 	what:   Good,

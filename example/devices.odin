@@ -1,3 +1,4 @@
+// The devices for Cheetah's input: what raylib says of keys, the mouse, gamepads and touches.
 package example
 
 import "cheetah:match"

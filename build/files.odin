@@ -1,3 +1,4 @@
+// Paths, files and running other programs, for the rest of the package.
 package build
 
 import "core:os"
@@ -34,7 +35,6 @@ has_sources :: proc(dir: string) -> bool {
 }
 
 // When anything in a folder last changed
-@(private)
 newest :: proc(folder: string) -> (last: time.Time) {
 	entries, err := os.read_all_directory_by_path(folder, context.allocator)
 	if err != nil do return

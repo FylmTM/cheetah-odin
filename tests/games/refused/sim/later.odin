@@ -1,9 +1,9 @@
 #+feature dynamic-literals
+// What a third look at the translator found: each of these once came out otherwise in a match, without a word
 package refused
 
 import "cheetah:sim"
 
-// What a third look at the translator found: each of these once came out otherwise in a match, without a word
 Layered :: struct {
 	s: [dynamic]int,
 }

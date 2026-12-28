@@ -1,4 +1,5 @@
 #+feature dynamic-literals
+// Procedures: generic ones, default and named arguments, several results, procedures as arguments.
 package language
 
 import "cheetah:sim"

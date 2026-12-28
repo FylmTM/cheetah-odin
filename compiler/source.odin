@@ -5,20 +5,25 @@
 // Purr with a map back to the Odin lines. Whatever it can't translate exactly is an error at its Odin line: it never
 // guesses.
 //
-//	source.odin    files, packages, what Odin's checker exported, errors
-//	types.odin     types
-//	values.odin    constants, operands and conversions
-//	exact.odin     whole numbers and fractions as Odin's constants have them
-//	expr.odin      expressions
-//	call.odin      calls: the game's own procedures, Odin's built-in ones, the `sim` package's
-//	stmt.odin      statements
-//	decl.odin      procedures and types as Purr declarations
-//	program.odin   what the attributes mark, and the whole of it
-//	emit.odin      the lines of Purr, and where each comes from
-//	bindings.odin  what native code needs: the names of types and fields, and the package `commands`
+// The way through it:
+//
+//	source, export      the files, and what Odin's checker says of them
+//	program             from the packages to the whole result
+//	attributes, roles, settings, input, rows, decl
+//	                    declarations: what the simulation marks, and its types
+//	types, type_syntax  types
+//	procedures, scope, stmt, assignment, branches, loops, jumps
+//	                    procedures and their statements
+//	expr, operators, arithmetic, untyped, conversions, literals, constants, exact, bit_sets, matrices
+//	                    expressions; `values` has what they come to
+//	call, passing, overload, builtins, min_max, api_calls, api_special, format, read_back, results
+//	                    calls: the simulation's own procedures, Odin's and those of `sim`
+//	effects, places, evaluation, platforms
+//	                    what keeps a match from differing from Odin: order, aliases, copies, the platform
+//	emit                the lines of Purr, and where each comes from
+//	bindings            what native code needs: names.json and the package `commands`
 package compiler
 
-import "core:encoding/json"
 import "core:fmt"
 import "core:odin/ast"
 import "core:odin/parser"
@@ -102,39 +107,6 @@ Decl :: struct {
 	differs_at:  Pos,
 }
 
-// ---------------------------------------------------------------------------------------- what Odin's checker says
-
-Export_Entity :: struct {
-	name:   string,
-	kind:   string,
-	pkg:    string,
-	file:   int,
-	offset: int,
-	type:   int,
-	size:   int,
-	align:  int,
-	value:  string,
-	fields: []struct {
-		name:   string,
-		offset: int,
-	},
-}
-
-Export_File :: struct {
-	file:        int,
-	uses:        []int,
-	definitions: []int,
-	inactive:    []int,
-}
-
-Export :: struct {
-	version:  int,
-	files:    []string,
-	types:    []string,
-	entities: []Export_Entity,
-	exported: []Export_File,
-}
-
 // ------------------------------------------------------------------------------------------------------------- loading
 
 Compiler :: struct {
@@ -151,24 +123,23 @@ Compiler :: struct {
 	types: map[string]^Type,
 	basic: [Basic]^Type,
 
-	names:      map[string]^Decl, // Purr's name of a declaration -> which
-	taken:      map[string]bool, // Every name at the top of the Purr file
-	inside:     map[string]bool, // Every name that some function has given
+	names:       map[string]^Decl, // Purr's name of a declaration -> which
+	taken:       map[string]bool, // Every name at the top of the Purr file
+	inside:      map[string]bool, // Every name that some function has given
 	// By a generic procedure and its constants as f64s, the instance it is
-	rough:      map[string]struct {
+	by_rounding: map[string]struct {
 		key: string,
 		pos: Pos,
 	},
-	chunks:     [dynamic]^Chunk,
-	instances:  map[string]^Instance,
-	queue:      [dynamic]^Instance,
-	task_asks:  [dynamic]Task_Ask,
-	helpers:    map[string]string,
-	unions:     map[string]^Type,
-	procs_seen: map[string]bool,
+	chunks:      [dynamic]^Chunk,
+	instances:   map[string]^Instance,
+	queue:       [dynamic]^Instance,
+	task_asks:   [dynamic]Task_Ask,
+	helpers:     map[string]string,
+	procs_seen:  map[string]bool,
 	// The generic names that only bare numbers have said a type for so far, while a call's arguments say them
-	bare:       ^map[string]bool,
-	decls:      []^Decl, // See declarations
+	bare:        ^map[string]bool,
+	decls:       []^Decl, // See declarations
 
 	f:            ^Function, // The one being lowered
 	out:          ^Chunk,
@@ -178,10 +149,8 @@ Compiler :: struct {
 	// What a singleton's values are where they're kept by themselves: a struct beside it
 	singles:      map[^Type]string,
 	inputs:       map[^Type]string, // An input's own name in Purr; its values are a struct beside it
-	mutated:      map[string]map[int]bool,
-	reassigned:   map[int]^Source_File, // Variables given another value whole, by where they're declared
+	assigned:     map[string]Assigned, // By procedure, see assigned_in
 	anonymous:    int,
-	lowered_to:   string, // The folder that the Purr file goes to
 	in_slice:     int, // Above 0: a type that's asked for is the elements of a slice
 	rows_made:    int, // Of records
 	// What a record's row was given, by the text that names the row and by the field
@@ -192,7 +161,7 @@ Compiler :: struct {
 	// Constants of a `when` in a generic: which instance has which, the checker's export doesn't say
 	chosen:       map[string]bool,
 	commands:     [dynamic]Command,
-	put_back:     [dynamic]Put_Back,
+	world_ways:   [dynamic]World_Way,
 	prepared:     map[^Type]Prepared,
 	trace:        bool, // Say each statement before it's lowered, to find where the translator itself fails
 	checked:      int, // Variables whose type agreed with Odin's
@@ -208,9 +177,6 @@ same_path :: proc(a, b: string) -> bool {return strings.equal_fold(a, b) when OD
 path_key :: proc(path: string) -> string {
 	return strings.to_lower(normal(path)) when ODIN_OS == .Windows else normal(path)
 }
-
-@(private = "file")
-current: ^Compiler
 
 error_at :: proc(c: ^Compiler, pos: Pos, text: string, note := "") {
 	// One a place says enough
@@ -254,9 +220,11 @@ load_package :: proc(c: ^Compiler, dir: string) -> ^Package {
 		file.tree = ast.new(ast.File, tokenizer.Pos{}, tokenizer.Pos{})
 		file.tree.src = string(data)
 		file.tree.fullpath = file.path
-		current = c
+		context.user_ptr = c
 		p := parser.default_parser()
-		p.err = proc(pos: Pos, msg: string, args: ..any) {error_at(current, pos, fmt.aprintf(msg, ..args))}
+		p.err = proc(pos: Pos, msg: string, args: ..any) {
+			error_at((^Compiler)(context.user_ptr), pos, fmt.aprintf(msg, ..args))
+		}
 		p.warn = proc(pos: Pos, msg: string, args: ..any) {}
 		parser.parse_file(&p, file.tree)
 		pkg.name = file.tree.pkg_name
@@ -299,75 +267,6 @@ load_package :: proc(c: ^Compiler, dir: string) -> ^Package {
 		}
 	}
 	return pkg
-}
-
-// Adds what Odin says of some files to what it said of others
-add_export :: proc(into: ^Export, path: string) -> bool {
-	data, err := os.read_entire_file(path, context.allocator)
-	if err != nil do return false
-	from: Export
-	if e := json.unmarshal(data, &from); e != nil {
-		fmt.eprintln("Odin's semantic export can't be read:", e)
-		return false
-	}
-	if len(into.exported) == 0 {
-		into^ = from
-		return true
-	}
-	files := make([dynamic]string)
-	append(&files, ..into.files)
-	known := make(map[string]int)
-	for f, i in files do known[f] = i
-	now := make([]int, len(from.files))
-	for f, i in from.files {
-		if f not_in known {
-			known[f] = len(files)
-			append(&files, f)
-		}
-		now[i] = known[f]
-	}
-	types, entities := len(into.types), len(into.entities)
-	for &e in from.entities {
-		if e.file >= 0 && e.file < len(now) do e.file = now[e.file]
-		if e.type >= 0 do e.type += types
-	}
-	for &x in from.exported {
-		x.file = now[x.file]
-		for i := 1; i < len(x.uses); i += 2 {
-			if x.uses[i] >= 0 do x.uses[i] += entities
-		}
-		for i := 1; i < len(x.definitions); i += 2 {
-			if x.definitions[i] >= 0 do x.definitions[i] += entities
-		}
-	}
-	into.files = files[:]
-	into.types = slice.concatenate([][]string{into.types, from.types})
-	into.entities = slice.concatenate([][]Export_Entity{into.entities, from.entities})
-	into.exported = slice.concatenate([][]Export_File{into.exported, from.exported})
-	return true
-}
-
-take_export :: proc(c: ^Compiler, export: Export) {
-	c.export = export
-	for x in c.export.exported {
-		file, ok := c.sources[path_key(c.export.files[x.file])]
-		if !ok do continue
-		file.seen = true
-		for i := 0; i + 1 < len(x.uses); i += 2 {
-			// A generic type is named by its instance first and then itself
-			if x.uses[i] in file.uses do continue
-			file.uses[x.uses[i]] = x.uses[i + 1]
-		}
-		for i := 0; i + 1 < len(x.definitions); i += 2 do file.defs[x.definitions[i]] = x.definitions[i + 1]
-		for i := 0; i + 1 < len(x.inactive); i += 2 do append(&file.inactive, [2]int{x.inactive[i], x.inactive[i + 1]})
-	}
-}
-
-is_inactive :: proc(file: ^Source_File, offset: int) -> bool {
-	for r in file.inactive {
-		if offset >= r[0] && offset < r[1] do return true
-	}
-	return false
 }
 
 // ------------------------------------------------------------------------------------------------------------ indexing
@@ -457,181 +356,11 @@ index_decl :: proc(c: ^Compiler, file: ^Source_File, stmt: ^ast.Stmt, when_: []^
 	}
 }
 
-BY_THE_BUILD :: "the match is translated once, and native code is built for each system and with other flags: the two would have other rules. @(system, dev), @(on, dev) and @(command, dev) are only in builds for developing"
-
-// The system that a file is of by its name: move_windows.odin, move_linux_amd64.odin
-@(private = "file")
-system_in_name :: proc(path: string) -> string {
-	name := strings.to_lower(path[strings.last_index_byte(path, '/') + 1:])
-	name = strings.trim_suffix(name, ".odin")
-	name = strings.trim_suffix(name, "_test")
-	parts := strings.split(name, "_")
-	if len(parts) < 2 do return "" // The last word alone counts: main_windows_rules.odin is of no system
-	switch part := parts[len(parts) - 1]; part {
-	case "windows",
-	     "linux",
-	     "darwin",
-	     "freebsd",
-	     "openbsd",
-	     "netbsd",
-	     "wasi",
-	     "js",
-	     "orca",
-	     "essence",
-	     "freestanding",
-	     "haiku",
-	     "amd64",
-	     "arm64",
-	     "arm32",
-	     "i386",
-	     "wasm32",
-	     "wasm64p32",
-	     "riscv64":
-		return part
-	}
-	return ""
-}
-
-// What in a `when`'s condition is another in another build, or on another system: a constant of the compiler's, or one
-// that comes from it `inside`: it's written in the procedure that's translated now, whose own names come first
-by_the_build :: proc(c: ^Compiler, file: ^Source_File, e: ^ast.Expr, inside := true) -> (what: string) {
-	Look :: struct {
-		c:      ^Compiler,
-		file:   ^Source_File,
-		seen:   map[^Decl]bool,
-		what:   string,
-		inside: bool,
-	}
-	look: Look
-	look.c, look.file, look.inside = c, file, inside && c.f != nil
-	inspect :: proc(l: ^Look, e: ^ast.Expr) {
-		if e == nil do return
-		context.user_ptr = l
-		ast.inspect(
-			e,
-			proc(node: ^ast.Node) -> bool {
-				l := (^Look)(context.user_ptr)
-				if node == nil || l.what != "" do return false
-				d: ^Decl
-				#partial switch x in node.derived {
-				case ^ast.Basic_Directive:
-					if x.name == "config" || x.name == "defined" do l.what = fmt.aprintf("#%s", x.name)
-				case ^ast.Ident:
-					// One that is translated itself
-					if l.inside && (find_local(l.c, x.name) != nil || x.name in l.c.f.env.types) do return true
-					d = known_decl(l.file, x.name)
-					// A field, a parameter or an enum's value of the same name isn't it: Odin knows which it is
-					if e, known := entity_at(l.c, l.file, x.pos.offset);
-					   known &&
-					   d != nil &&
-					   d.ident != nil &&
-					   (e.kind == "Variable" || e.kind == "Constant" || e.kind == "Field") &&
-					   e.file >= 0 &&
-					   e.offset != d.ident.pos.offset {
-						return true
-					}
-					if d == nil && strings.has_prefix(x.name, "ODIN_") do l.what = x.name
-				case ^ast.Selector_Expr:
-					if of, ok := x.expr.derived_expr.(^ast.Ident); ok {
-						if dir, imported := l.file.imports[of.name]; imported {
-							if p, read := l.c.packages[dir]; read {
-								d = p.scope[x.field.name]
-							} else if dir != "core:math" {
-								// A package of Odin's has its own for each system
-								l.what = fmt.aprintf("%s.%s", of.name, x.field.name)
-							}
-							follow(l, d)
-							return false
-						}
-					}
-					inspect(l, x.expr) // And not a field's name, which can be a constant's too
-					return false
-				case ^ast.Field:
-					inspect(l, x.type)
-					inspect(l, x.default_value)
-					return false
-				case ^ast.Bit_Field_Field:
-					inspect(l, x.type)
-					inspect(l, x.bit_size)
-					return false
-				case ^ast.Enum_Type:
-					inspect(l, x.base_type)
-					for f in x.fields {
-						if fv, valued := f.derived_expr.(^ast.Field_Value); valued do inspect(l, fv.value)
-					}
-					return false
-				case ^ast.Field_Value:
-					inspect(l, x.field) // Which can be an array's index
-					inspect(l, x.value)
-					return false
-				case ^ast.Implicit_Selector_Expr:
-					return false
-				case ^ast.Proc_Lit:
-					// Its body is translated by itself
-					if x.type.results != nil {
-						for f in x.type.results.list do inspect(l, f.type)
-					}
-					return false
-				}
-				follow(l, d)
-				return true
-			},
-		)
-	}
-	follow :: proc(l: ^Look, d: ^Decl) {
-		if d == nil || d.pkg.api || l.seen[d] do return
-		l.seen[d] = true
-		file, inside := l.file, l.inside
-		l.file, l.inside = d.file, false
-		for w in d.when_ do inspect(l, w)
-		// `size_of(T)` asks for what T has
-		if (d.kind == .Constant || d.kind == .Type) && d.value != nil do inspect(l, d.value)
-		if d.node != nil && d.kind != .Type do inspect(l, d.node.type) // ...and `len(v)` for the type of v
-		if d.kind == .Variable && d.node != nil && d.node.type == nil do inspect(l, d.value)
-		if lit := proc_lit_of(d); d.kind == .Procedure && lit != nil do inspect(l, lit)
-		l.file, l.inside = file, inside
-	}
-	inspect(&look, e)
-	return look.what
-}
-
-// A name of the simulation that's there only in some builds
-same_in_all :: proc(c: ^Compiler, d: ^Decl) {
-	if d == nil || d.pkg.api || len(d.when_) == 0 do return
-	if !d.asked {
-		d.asked = true
-		for w in d.when_ {
-			if d.differs = by_the_build(c, d.file, w, false); d.differs != "" {
-				d.differs_at = w.pos
-				break
-			}
-		}
-	}
-	if d.differs != "" {
-		error_at(
-			c,
-			d.differs_at,
-			fmt.aprintf("%s is by %s here, which isn't the same in every build", d.name, d.differs),
-			BY_THE_BUILD,
-		)
-	}
-}
-
-// `#+private file` before the package's name
-@(private = "file")
-tagged :: proc(file: ^Source_File, what: string) -> bool {
-	for t in file.tree.tags {
-		words := strings.fields(strings.trim_prefix(t.text, "#"))
-		if strings.has_prefix(strings.join(words, " "), what) do return true
-	}
-	return false
-}
-
 string_literal :: proc(e: ^ast.Expr) -> string {
 	if e == nil do return ""
 	lit, ok := e.derived_expr.(^ast.Basic_Lit)
 	if !ok || lit.tok.kind != .String do return ""
-	text, _, _ := unquote(lit.tok.text)
+	text, _ := unquote(lit.tok.text)
 	return text
 }
 
@@ -672,10 +401,10 @@ source_text :: proc(c: ^Compiler, node: ^ast.Node) -> string {
 }
 
 // The text of a string literal: `ok` is false for an escape there is none of.
-unquote :: proc(token: string) -> (text: string, allocated, ok: bool) {
-	if len(token) >= 2 && token[0] == '`' do return token[1:len(token) - 1], false, true
+unquote :: proc(token: string) -> (text: string, ok: bool) {
+	if len(token) >= 2 && token[0] == '`' do return token[1:len(token) - 1], true
 	s := token[1:len(token) - 1]
-	if strings.index_byte(s, '\\') < 0 do return s, false, true
+	if strings.index_byte(s, '\\') < 0 do return s, true
 	b: strings.Builder
 	for i := 0; i < len(s); {
 		if s[i] != '\\' {
@@ -684,7 +413,7 @@ unquote :: proc(token: string) -> (text: string, allocated, ok: bool) {
 			continue
 		}
 		i += 1
-		if i >= len(s) do return "", true, false
+		if i >= len(s) do return "", false
 		digits, base := 0, 16
 		switch s[i] {
 		case 'n':
@@ -715,13 +444,13 @@ unquote :: proc(token: string) -> (text: string, allocated, ok: bool) {
 			digits, base = 3, 8
 			i -= 1
 		case:
-			return "", true, false
+			return "", false
 		}
 		i += 1
 		if digits == 0 do continue
 		n := 0
 		for _ in 0 ..< digits {
-			if i >= len(s) do return "", true, false
+			if i >= len(s) do return "", false
 			d: int
 			switch s[i] {
 			case '0' ..= '9':
@@ -731,7 +460,7 @@ unquote :: proc(token: string) -> (text: string, allocated, ok: bool) {
 			case 'A' ..= 'F':
 				d = int(s[i] - 'A') + 10
 			case:
-				return "", true, false
+				return "", false
 			}
 			n = n * base + d
 			i += 1
@@ -742,5 +471,5 @@ unquote :: proc(token: string) -> (text: string, allocated, ok: bool) {
 			strings.write_rune(&b, rune(n))
 		}
 	}
-	return strings.to_string(b), true, true
+	return strings.to_string(b), true
 }

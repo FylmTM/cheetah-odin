@@ -1,4 +1,5 @@
 #+feature dynamic-literals
+// The lines of Purr, each with the place in Odin that it comes from, and the names that things get there.
 package compiler
 
 import "core:fmt"
@@ -284,7 +285,6 @@ identifier :: proc(key: string) -> string {
 	}
 	return strings.to_string(b)
 }
-
 
 // ------------------------------------------------------------------------------------------------------- types in Purr
 

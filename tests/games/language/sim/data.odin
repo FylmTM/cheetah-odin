@@ -1,4 +1,5 @@
 #+feature dynamic-literals
+// Lists, maps, structs, unions, enums and sets.
 package language
 
 import "cheetah:sim"
