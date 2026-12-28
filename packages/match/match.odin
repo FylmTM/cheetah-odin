@@ -106,7 +106,7 @@ frame :: proc(m: ^Match, seconds: f32, input: ^Input = nil, size: [2]f32 = {1280
 	}
 	// Its types can say something else now even where they're laid out the same
 	if m.reloads != reloads {
-		m.library_number = newest_library(m.folder)
+		m.library_number = running_library(m.folder)
 		read_schema(m)
 	}
 	if m.unread do m.packet = {}

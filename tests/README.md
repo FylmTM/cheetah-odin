@@ -44,6 +44,7 @@ Most tests build small games under `games/`. Look in each game's `.out` folder f
 | `options` | Checks what the build options mean, and that a build without any takes the engine that comes with the SDK |
 | `engine_kept` | Checks that Cheetah's engine is compiled once and not for each game, and again when it doesn't go with the SDK |
 | `places` | Checks how a build installs its files: the library comes last, and unchanged files stay as they are |
+| `number_that_runs` | Checks that a match has the number of the build that runs, also when a newer one gets there at that moment |
 | `letters` | Tests Unicode paths and reloading after several builds |
 | `many_files` | Builds a package with more filenames than fit on one command line |
 | `example` | Checks API coverage in the [example](../example/README.md), runs its tests and launches it hidden |

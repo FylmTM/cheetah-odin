@@ -697,8 +697,8 @@ main :: proc() {
 | `check` | Check the generated Purr without compiling a library |
 | `check_native` | Check native code for unsupported match access |
 | `compile` | Builds the library, and puts it where `match.start` finds it |
-| `files_to_place`, `place` | List and install files after calling `compile` without a destination |
-| `library_number`, `names_of` | Get the latest library number and the name mapping for a library |
+| `files_to_place`, `place` | List and install files after calling `compile` without a destination. The list comes with the number that the library gets |
+| `library_number`, `names_of` | Get the latest library number in a folder and the name mapping for a library. `m.library_number` is the one that a match runs |
 | `native_objects`, `odin_flags`, `program_flags` | What Odin needs to build a program that runs a match |
 | `run_rules`, `server`, `bind` | Run rules, build a server or generate package bindings |
 

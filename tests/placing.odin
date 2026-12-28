@@ -4,12 +4,15 @@ package tests
 
 import "../build"
 import command_ "../command"
+import "base:runtime"
 import "cheetah:match"
 import "core:fmt"
 import "core:os"
 import "core:strings"
 import "core:sync"
 import "core:testing"
+import "core:thread"
+import "core:time"
 
 // A match that runs takes a library as soon as it's there, so it comes last, and what's there already isn't written again
 @(test)
@@ -22,8 +25,9 @@ places :: proc(t: ^testing.T) {
 	fine(t, &r, build.open(&r) && build.translate(&r))
 	work, to := fmt.aprintf("%s/work", folder), fmt.aprintf("%s/match", folder)
 	fine(t, &r, build.compile(&r, {optimization = .O0, dev = true, work = work}))
-	files, ok := build.files_to_place(&r, work, to)
+	files, number, ok := build.files_to_place(&r, work, to)
 	fine(t, &r, ok)
+	testing.expect_value(t, number, 1)
 	is_library :: proc(path: string) -> bool {
 		name := path[strings.last_index_byte(path, '/') + 1:]
 		return strings.has_prefix(name, "game-") && strings.has_suffix(name, build.LIBRARY)
@@ -34,7 +38,8 @@ places :: proc(t: ^testing.T) {
 	for n in 1 ..= 30 do write(t, fmt.aprintf("%s/game-%d%s", to, n, build.LIBRARY), "an old one")
 	write(t, fmt.aprintf("%s/game-notes.txt", to), "mine")
 	testing.expect_value(t, build.library_number(to), 30)
-	files, ok = build.files_to_place(&r, work, to)
+	files, number, ok = build.files_to_place(&r, work, to)
+	testing.expect_value(t, number, 31)
 	fine(t, &r, ok && build.place(&r, files))
 	testing.expect_value(t, build.library_number(to), 31)
 	left := 0
@@ -45,9 +50,10 @@ places :: proc(t: ^testing.T) {
 	testing.expect_value(t, left, 20)
 	testing.expect(t, !os.exists(fmt.aprintf("%s/game-11%s", to, build.LIBRARY)))
 	testing.expect(t, os.exists(fmt.aprintf("%s/game-notes.txt", to)))
-	files, ok = build.files_to_place(&r, work, to)
+	files, number, ok = build.files_to_place(&r, work, to)
 	fine(t, &r, ok)
 	testing.expect_value(t, len(files), 0)
+	testing.expect_value(t, number, 31)
 	// It says which names it was built with, and the match that runs it can tell
 	library := fmt.aprintf("%s/game-31%s", to, build.LIBRARY)
 	names := build.names_of(library)
@@ -55,8 +61,66 @@ places :: proc(t: ^testing.T) {
 	testing.expect(t, match.library_mark(to) != 0 && match.library_mark(folder) == 0)
 	// A build of other rules than the ones that were translated last isn't taken for theirs
 	write(t, fmt.aprintf("%s/purr/names.json", r.out), "[]")
-	_, ok = build.files_to_place(&r, work, to)
+	_, _, ok = build.files_to_place(&r, work, to)
 	testing.expect(t, !ok && strings.contains(r.messages[len(r.messages) - 1].text, "isn't of the rules"))
+}
+
+// The number is of the build that runs, also when a newer one gets there while Cheetah is taking this one
+@(test)
+number_that_runs :: proc(t: ^testing.T) {
+	context.allocator = kept()
+	folder := fmt.aprintf("%s/small/.out/numbers", GAMES)
+	os.remove_all(folder)
+	r, _ := rules_of(t, "", GAMES + "/small")
+	r.out = fmt.aprintf("%s/out", folder)
+	fine(t, &r, build.open(&r) && build.translate(&r))
+	to := fmt.aprintf("%s/match", folder)
+	fine(t, &r, build.compile(&r, QUICK, to))
+	library :: proc(folder: string, n: int) -> string {return fmt.aprintf("%s/game-%d%s", folder, n, build.LIBRARY)}
+	// Another number is another build to Cheetah, whatever is in it. It gets there whole, as from `build.place`
+	put :: proc(folder: string, n: int) {
+		new := fmt.aprintf("%s/%d.new", folder, n)
+		if os.copy_file(new, library(folder, 1)) == nil do os.rename(new, library(folder, n))
+	}
+
+	// Cheetah waits for a build that can't be read yet, as this folder can't, and takes a newer one instead
+	os.make_directory(library(to, 2))
+	sync.guard(&one_match)
+	later := thread.create_and_start_with_poly_data(to, proc(to: string) {
+		context.allocator = kept()
+		time.sleep(200 * time.Millisecond)
+		put(to, 3)
+	})
+	defer thread.destroy(later)
+	m: match.Match
+	if why, ok := match.start(&m, to); !ok do testing.fail_now(t, why)
+	defer match.stop(&m)
+	testing.expect_value(t, m.library_number, 3)
+
+	// The fifth gets there right after the fourth took over, before the match has heard of that
+	Log_Next :: proc "c" (e: match.Handle, out: [^]u32) -> bool // What's said begins with its weight and its kind
+	@(static) log_next: Log_Next
+	@(static) into: string
+	log_next, into = transmute(Log_Next)m.api.log_next, to
+	hooked: Log_Next = proc "c" (e: match.Handle, out: [^]u32) -> bool {
+		log_next(e, out) or_return
+		if (out[1] == 3 || out[1] == 4) && into != "" {
+			context = runtime.default_context()
+			put(into, 5)
+			into = ""
+		}
+		return true
+	}
+	m.api.log_next = transmute(type_of(m.api.log_next))hooked
+	put(to, 4)
+	for reloads in 1 ..= 2 {
+		for began := time.tick_now(); m.reloads < reloads && time.tick_since(began) < 20 * time.Second; {
+			match.take_build(&m)
+			match.frame(&m, 1.0 / 60)
+		}
+		testing.expect_value(t, m.reloads, reloads)
+		testing.expect_value(t, m.library_number, 3 + reloads)
+	}
 }
 
 // What's marked `dev` is in a build unless its options say otherwise

@@ -70,7 +70,7 @@ compile :: proc(r: ^Rules, settings: Settings, to := "") -> bool {
 		if settings.optimization == .Distribution do name_without_folder(r, work) or_return
 	}
 	if to == "" do return true
-	files := files_to_place(r, work, to) or_return
+	files, _ := files_to_place(r, work, to) or_return
 	return place(r, files)
 }
 

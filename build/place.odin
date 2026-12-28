@@ -12,8 +12,9 @@ File :: struct {
 }
 
 // What a folder that matches start from needs of a build, in the order it has to get there: the library is last, as a
-// match that runs takes it once it's there. Those that are there already aren't in it.
-files_to_place :: proc(r: ^Rules, work, to: string) -> (files: []File, ok: bool) {
+// match that runs takes it once it's there. Those that are there already aren't in it. `number` is the library's in that
+// folder, a new one or the one it has: what `m.library_number` is in a match that runs these rules.
+files_to_place :: proc(r: ^Rules, work, to: string) -> (files: []File, number: int, ok: bool) {
 	all := make([dynamic]File)
 	made := newest_number(work, "game-", LIBRARY)
 	library := fmt.aprintf("%s/game-%d%s", work, made, LIBRARY)
@@ -35,11 +36,12 @@ files_to_place :: proc(r: ^Rules, work, to: string) -> (files: []File, ok: bool)
 			append(&all, File{from, fmt.aprintf("%s/pack-%d", to, last + 1)})
 		}
 	}
-	last := library_number(to)
-	if last == 0 || !same_file(library, fmt.aprintf("%s/game-%d%s", to, last, LIBRARY)) {
-		append(&all, File{library, fmt.aprintf("%s/game-%d%s", to, last + 1, LIBRARY)})
+	number = library_number(to)
+	if number == 0 || !same_file(library, fmt.aprintf("%s/game-%d%s", to, number, LIBRARY)) {
+		number += 1
+		append(&all, File{library, fmt.aprintf("%s/game-%d%s", to, number, LIBRARY)})
 	}
-	return all[:], true
+	return all[:], number, true
 }
 
 // Copies each whole or not at all, in this order

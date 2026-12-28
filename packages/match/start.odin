@@ -87,9 +87,9 @@ start :: proc(
 		build_hint  = "run cheetah build",
 	}
 	mem.dynamic_arena_init(&m.arena, m.allocator, m.allocator)
-	m.library_number = newest_library(folder)
 	m.handle = m.api.create(&desc)
 	if m.handle == nil do return strings.clone_from_cstring(m.api.problems(nil), context.temp_allocator), false
+	m.library_number = running_library(m.folder)
 	if !read_schema(m) {
 		said := m.messages[len(m.messages) - 1] if len(m.messages) > 0 else ""
 		return fmt.tprintf("the schema of %s can't be read. %s", folder, said), false
@@ -205,6 +205,23 @@ newest_library :: proc(folder: string) -> (most: int) {
 		}
 	}
 	return
+}
+
+// The one that runs. A newer one can be there already, so the highest number doesn't say it. Cheetah loads a copy,
+// loaded-<number>-<process>, and has no other of them loaded once it has said that a build took over. What ended
+// without tidying up leaves its copies, so the name alone doesn't say it either. 0: none is loaded
+@(private)
+running_library :: proc(folder: string) -> int {
+	entries, _ := os.read_all_directory_by_path(folder, context.temp_allocator)
+	for e in entries {
+		if !strings.has_prefix(e.name, "loaded-") || !strings.has_suffix(e.name, LIBRARY) do continue
+		// With a third number where that name was taken
+		numbers := strings.split(e.name[len("loaded-"):len(e.name) - len(LIBRARY)], "-", context.temp_allocator)
+		if len(numbers) < 2 || numbers[1] != fmt.tprint(os.get_pid()) do continue
+		n := strconv.parse_int(numbers[0], 10) or_continue
+		if is_loaded(fmt.tprintf("%s/%s", folder, e.name)) do return n
+	}
+	return 0
 }
 
 // A number for what's in the library that a match in this folder runs with, or 0

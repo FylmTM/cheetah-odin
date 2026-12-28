@@ -260,6 +260,7 @@ import "cheetah:sim"
 		last, _ = heard(&m)
 	}
 	testing.expect_value(t, last, 5)
+	testing.expect_value(t, m.library_number, build.library_number(fmt.aprintf("%s/match", r.out)))
 	// The same rules again are no new build
 	before := build.library_number(fmt.aprintf("%s/match", r.out))
 	number(t, folder, 5)
