@@ -1,4 +1,4 @@
-// Code of a program with a match in it, as FEATURES.md shows it.
+// Code of a program with a match in it, as docs/FEATURES.md shows it.
 package native
 
 import "../sim"

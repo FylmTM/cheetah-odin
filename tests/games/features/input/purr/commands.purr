@@ -1,4 +1,4 @@
-// Commands, as FEATURES.md shows them
+// Commands, as docs/FEATURES.md shows them
 component Racer { string name; bool taken; }
 
 // Only the player who owns this racer may rename it

@@ -23,8 +23,8 @@ flowchart TD
     library -- "components, events" --> program
 ```
 
-The [translator](compiler/source.odin) starts from declarations such as `@(system)` and follows their calls.
-It writes the simulation in Purr, Cheetah's language, to `.out/purr/game.purr`. The [build package](build/rules.odin)
+The [translator](../compiler/source.odin) starts from declarations such as `@(system)` and follows their calls.
+It writes the simulation in Purr, Cheetah's language, to `.out/purr/game.purr`. The [build package](../build/rules.odin)
 invokes `purr unity` to compile that file into a library. Despite the command name, this step needs no Unity installation.
 
 ## Why translate to Purr?
@@ -48,19 +48,19 @@ restart :: proc(machine: ^Machine) {sim.only_in_a_match()}
 ```
 
 `cheetah bind` generates these declarations from a Purr package and reports omissions.
-Math functions also work outside the match. The [C wrappers](packages/native/native.c) expose Cheetah's
+Math functions also work outside the match. The [C wrappers](../packages/native/native.c) expose Cheetah's
 header implementations to Odin so native helpers and tests use the same arithmetic as the simulation.
 
 ## How the program reads a match
 
 Your program passes device state and elapsed time to `cheetah:match` each frame. Cheetah returns packets
-with entity data and events. The [schema](packages/match/schema.odin) describes the layout of that data.
+with entity data and events. The [schema](../packages/match/schema.odin) describes the layout of that data.
 When you request an Odin type, the reader checks its fields against the schema and caches the mapping.
-It then [copies values by offset](packages/match/decode.odin). A mismatch produces a diagnostic.
+It then [copies values by offset](../packages/match/decode.odin). A mismatch produces a diagnostic.
 
 ## Reloading rules
 
-1. [The build tool](build/compile.odin) compares the new library with the latest installed one. If the bytes
+1. [The build tool](../build/compile.odin) compares the new library with the latest installed one. If the bytes
    differ, it assigns the next number, for example `game-4.dll` after `game-3.dll`.
 2. It installs dependencies and the `names-*.json` mapping from Purr names to Odin names before publishing the DLL.
    A custom tool can call `build.files_to_place` and `build.place` separately to coordinate other updates.

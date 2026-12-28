@@ -1,7 +1,7 @@
 # Cheetah in Odin
 
 Odin support for [Cheetah](https://github.com/PurrNet/Cheetah), and nothing else: a translator from Odin to Purr, a library that runs the match, and
-the command `cheetah`. No game and no engine. [README.md](README.md) says what's where, and [DESIGN.md](DESIGN.md) how the parts work together.
+the command `cheetah`. No game and no engine. [README.md](README.md) says what's where, and [DESIGN.md](docs/DESIGN.md) how the parts work together.
 
 Cheetah is very alpha and changes often. Nothing here has to stay compatible: change what's wrong at its source, and delete what it replaces.
 The one user that we know is shards-odin, which has this repository as a submodule and calls [build/](build/) from its own tool. Say so when a
@@ -35,7 +35,7 @@ Expect them, and report them. Don't silently work around one.
 
 1. Make the smallest project that shows it, in plain Purr without Odin, and try it with the newest release.
 2. Look for an existing issue on PurrNet/Cheetah. If there's none, draft one and show it to the user. Post it once they agree.
-3. If we need a workaround meanwhile, its comment has the issue's number. [LIMITS.md](LIMITS.md) has it too, if users notice.
+3. If we need a workaround meanwhile, its comment has the issue's number. [LIMITS.md](docs/LIMITS.md) has it too, if users notice.
 
 ## Code
 
@@ -51,9 +51,9 @@ Expect them, and report them. Don't silently work around one.
 
 A change isn't done before the docs say it:
 
-- **[FEATURES.md](FEATURES.md)** has every feature, with examples in Odin, Purr and Unity C#, and [README.md](README.md) lists the same ones.
-- **[LIMITS.md](LIMITS.md)** has what's refused or surprising, why, and what to write instead.
-- **[GUIDE.md](GUIDE.md)** teaches, with code from the example.
+- **[FEATURES.md](docs/FEATURES.md)** has every feature, with examples in Odin, Purr and Unity C#, and [README.md](README.md) lists the same ones.
+- **[LIMITS.md](docs/LIMITS.md)** has what's refused or surprising, why, and what to write instead.
+- **[GUIDE.md](docs/GUIDE.md)** teaches, with code from the example.
 
 Their code is checked by tests, and comes from sources that build: [how to add some](tests/README.md#adding-a-case). Write plainly, and claim
 only what a test or a run has shown.

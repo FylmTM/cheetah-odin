@@ -10,10 +10,10 @@ import "core:unicode"
 
 DOCS := []string {
 	"README.md",
-	"FEATURES.md",
-	"LIMITS.md",
-	"GUIDE.md",
-	"DESIGN.md",
+	"docs/FEATURES.md",
+	"docs/LIMITS.md",
+	"docs/GUIDE.md",
+	"docs/DESIGN.md",
 	"NOTICE.md",
 	"example/README.md",
 	"tests/README.md",
@@ -30,7 +30,7 @@ docs :: proc(t: ^testing.T) {
 	for doc in DOCS {
 		text := read(t, fmt.aprintf("%s/%s", ROOT, doc))
 		check_links(t, doc, text)
-		quoted := doc == "GUIDE.md" || doc == "README.md"
+		quoted := doc == "docs/GUIDE.md" || doc == "README.md"
 		for quoted {
 			at := strings.index(text, "```odin")
 			if at < 0 do break

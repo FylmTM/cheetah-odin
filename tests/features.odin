@@ -1,4 +1,4 @@
-// FEATURES.md and LIMITS.md: the code in them is of sources that build, in each of the three languages, and README.md's
+// docs/FEATURES.md and docs/LIMITS.md: the code in them is of sources that build, in each of the three languages, and README.md's
 // tables have the same features in the same state.
 package tests
 
@@ -9,7 +9,7 @@ import "core:strings"
 import "core:testing"
 
 STATES := []string{"✅", "🟡", "❌"}
-// What can stand in the way of a feature that isn't there, or not whole. FEATURES.md says what each means
+// What can stand in the way of a feature that isn't there, or not whole. docs/FEATURES.md says what each means
 REASONS := []string{"Language", "Upstream", "Not implemented", "Not needed", "Out of scope", "Untested"}
 
 // The folders in tests/games/features, each a game with packages for the three languages: sim, native, purr and unity
@@ -17,7 +17,7 @@ FEATURE_PARTS := []string{"language", "world", "input", "network", "tools", "lim
 
 Feature :: struct {
 	name, state: string,
-	text:        string, // Of its part of FEATURES.md, without the heading
+	text:        string, // Of its part of docs/FEATURES.md, without the heading
 }
 
 // The sources that the features' code is from: rules and native code in Odin, the same in Purr, and in C# for Unity
@@ -53,10 +53,10 @@ features :: proc(t: ^testing.T) {
 	shown["odin"] = without_indent(strings.to_string(odin))
 	shown["csharp purr"] = without_indent(strings.to_string(purr))
 	shown["csharp unity"] = without_indent(strings.to_string(cs))
-	for doc in ([]string{"FEATURES.md", "LIMITS.md"}) {
+	for doc in ([]string{"docs/FEATURES.md", "docs/LIMITS.md"}) {
 		for b in code_blocks(t, doc) {
 			if b.language == "odin refused" || b.language == "sh" do continue
-			if name := label_of(b.language); doc == "FEATURES.md" {
+			if name := label_of(b.language); doc == "docs/FEATURES.md" {
 				testing.expectf(
 					t,
 					b.label == name,
@@ -85,7 +85,7 @@ features :: proc(t: ^testing.T) {
 	}
 }
 
-// What LIMITS.md says is refused is: each such line is one of those that the test `refused` has a mark at
+// What docs/LIMITS.md says is refused is: each such line is one of those that the test `refused` has a mark at
 @(test)
 limits :: proc(t: ^testing.T) {
 	context.allocator = kept()
@@ -111,7 +111,7 @@ limits :: proc(t: ^testing.T) {
 		collect(t, fmt.aprintf("%s/%s", GAMES, game), &marked)
 	}
 	n := 0
-	for b in code_blocks(t, "LIMITS.md") {
+	for b in code_blocks(t, "docs/LIMITS.md") {
 		if b.language != "odin refused" do continue
 		for l, i in strings.split_lines(b.code) {
 			// Lines without the mark only say where it stands
@@ -121,31 +121,31 @@ limits :: proc(t: ^testing.T) {
 			testing.expectf(
 				t,
 				strings.trim_space(l[:at]) in marked,
-				"LIMITS.md:%d: nothing in tests/games refuses `%s`",
+				"docs/LIMITS.md:%d: nothing in tests/games refuses `%s`",
 				b.line + i + 1,
 				strings.trim_space(l[:at]),
 			)
 		}
 	}
-	testing.expect(t, n > 0, "LIMITS.md shows nothing that's refused")
+	testing.expect(t, n > 0, "docs/LIMITS.md shows nothing that's refused")
 }
 
-// README.md has each feature of FEATURES.md in a table, with its state, and none that isn't there
+// README.md has each feature of docs/FEATURES.md in a table, with its state, and none that isn't there
 @(test)
 overview :: proc(t: ^testing.T) {
 	context.allocator = kept()
 	listed_: map[string]string
 	for l in strings.split_lines(read(t, ROOT + "/README.md")) {
-		at := strings.index(l, "](FEATURES.md#")
+		at := strings.index(l, "](docs/FEATURES.md#")
 		cells := strings.split(l, "|")
 		if at < 0 || len(cells) < 4 do continue
-		rest := l[at + len("](FEATURES.md#"):]
+		rest := l[at + len("](docs/FEATURES.md#"):]
 		anchor := rest[:strings.index_byte(rest, ')')]
 		testing.expectf(t, !(anchor in listed_), "README.md has %s twice", anchor)
 		listed_[anchor] = strings.trim_space(cells[1])
 	}
 	names := test_names(t)
-	all := features_of(read(t, ROOT + "/FEATURES.md"))
+	all := features_of(read(t, ROOT + "/docs/FEATURES.md"))
 	testing.expect_value(t, len(all), len(listed_))
 	for f in all {
 		state, there := listed_[anchor_of(f.name)]
@@ -153,25 +153,25 @@ overview :: proc(t: ^testing.T) {
 		testing.expectf(
 			t,
 			!there || state == f.state,
-			"%s is %s in README.md, and %s in FEATURES.md",
+			"%s is %s in README.md, and %s in docs/FEATURES.md",
 			f.name,
 			state,
 			f.state,
 		)
-		testing.expectf(t, listed(STATES, f.state), "FEATURES.md: %s begins with its state", f.name)
+		testing.expectf(t, listed(STATES, f.state), "docs/FEATURES.md: %s begins with its state", f.name)
 		reason := part_after(f.text, "**Why:** ")
 		if f.state == "✅" {
-			testing.expectf(t, reason == "", "FEATURES.md: %s is there, and needs no reason", f.name)
+			testing.expectf(t, reason == "", "docs/FEATURES.md: %s is there, and needs no reason", f.name)
 		} else {
 			known := false
 			for r in REASONS do known |= strings.has_prefix(reason, r)
-			testing.expectf(t, known, "FEATURES.md: %s has no reason that's one of %v", f.name, REASONS)
+			testing.expectf(t, known, "docs/FEATURES.md: %s has no reason that's one of %v", f.name, REASONS)
 		}
 		if f.state != "❌" {
 			tested := part_after(f.text, "**Tested by:** ")
-			testing.expectf(t, tested != "", "FEATURES.md: %s doesn't say what tests it", f.name)
+			testing.expectf(t, tested != "", "docs/FEATURES.md: %s doesn't say what tests it", f.name)
 			for part, i in strings.split(tested, "`") {
-				if i % 2 == 1 do testing.expectf(t, listed(names, part), "FEATURES.md: there's no test %s", part)
+				if i % 2 == 1 do testing.expectf(t, listed(names, part), "docs/FEATURES.md: there's no test %s", part)
 			}
 			for language in ([]string{"```odin\n", "```csharp purr\n", "```csharp unity\n"}) {
 				// One that has nothing of the kind says so
@@ -180,7 +180,7 @@ overview :: proc(t: ^testing.T) {
 				testing.expectf(
 					t,
 					strings.contains(f.text, language) || strings.contains(f.text, word),
-					"FEATURES.md: %s has neither code after %s nor a word on it",
+					"docs/FEATURES.md: %s has neither code after %s nor a word on it",
 					f.name,
 					strings.trim_space(language),
 				)
@@ -194,7 +194,7 @@ unity :: proc(t: ^testing.T, r: ^build.Rules, source: string) {
 	state, _, _, e := os.process_exec({command = {"dotnet", "--version"}}, context.allocator)
 	if e != nil || state.exit_code != 0 {
 		// The same as it was checked with elsewhere, unless somebody changed it
-		fmt.eprintln("features: there's no dotnet here, so the C# in FEATURES.md isn't checked")
+		fmt.eprintln("features: there's no dotnet here, so the C# in docs/FEATURES.md isn't checked")
 		return
 	}
 	lowered := fmt.aprintf("%s/unity", r.out)

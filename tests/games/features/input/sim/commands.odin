@@ -1,4 +1,4 @@
-// Commands, as FEATURES.md shows them. ../purr and ../unity have the same in Cheetah's other languages.
+// Commands, as docs/FEATURES.md shows them. ../purr and ../unity have the same in Cheetah's other languages.
 package features
 
 import "cheetah:sim"

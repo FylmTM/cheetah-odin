@@ -8,7 +8,7 @@
 //	@(settings)   @(initial)    @(scene)                on a constant or a struct
 //
 // A procedure of the simulation says in its parameters what it reads and writes: `player: Player` reads, `player:
-// ^Player` writes, `foes: []Foe_Row` queries. See GUIDE.md.
+// ^Player` writes, `foes: []Foe_Row` queries. See docs/GUIDE.md.
 //
 // The declarations here with a `purr` attribute stand for something of Cheetah's: the attribute is what it's called
 // there.

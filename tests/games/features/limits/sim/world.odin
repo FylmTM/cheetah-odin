@@ -1,4 +1,4 @@
-// Match-owned state, filtered systems and tasks for LIMITS.md.
+// Match-owned state, filtered systems and tasks for docs/LIMITS.md.
 package features
 
 import "cheetah:sim"

@@ -1,6 +1,6 @@
 # Tests
 
-[Install Odin; the SDK downloads automatically](../GUIDE.md#install). Run the suite from the repository root.
+[Install Odin; the SDK downloads automatically](../docs/GUIDE.md#install). Run the suite from the repository root.
 
 ```sh
 cheetah odin test tests -debug -define:ODIN_TEST_THREADS=0
@@ -45,9 +45,9 @@ Most tests build small games under `games/`. Look in each game's `.out` folder f
 | `many_files` | Builds a package with more filenames than fit on one command line |
 | `example` | Checks API coverage in the [example](../example/README.md), runs its tests and launches it hidden |
 | `docs` | Checks local links, versions and example excerpts. Builds the guide's game, runs its test and runs its build tool |
-| `features` | Builds the examples of [FEATURES.md](../FEATURES.md) in Odin, Purr and Unity C#, and checks that the page shows them as they are |
-| `limits` | Checks that each line which [LIMITS.md](../LIMITS.md) calls refused is one that `refused` or `misread` sees refused |
-| `overview` | Checks that the README's tables and [FEATURES.md](../FEATURES.md) have the same features in the same state |
+| `features` | Builds the examples of [FEATURES.md](../docs/FEATURES.md) in Odin, Purr and Unity C#, and checks that the page shows them as they are |
+| `limits` | Checks that each line which [LIMITS.md](../docs/LIMITS.md) calls refused is one that `refused` or `misread` sees refused |
+| `overview` | Checks that the README's tables and [FEATURES.md](../docs/FEATURES.md) have the same features in the same state |
 | `sources_in_order` | Checks that each source file says what it's for and that packages import only what they may |
 
 ## Adding a case
@@ -71,4 +71,4 @@ On a line of its own, the marker applies to the preceding line. For several erro
    `gh release view v<version> -R PurrNet/Cheetah --json assets` lists them.
 2. Change the version in the [README](../README.md) and in [NOTICE.md](../NOTICE.md). The test `docs` looks for them.
 3. Run the suite. `bound` says which packages have changed. Regenerate each by name, for example `cheetah bind box2d`.
-4. See whether the issues that [LIMITS.md](../LIMITS.md) links to are fixed.
+4. See whether the issues that [LIMITS.md](../docs/LIMITS.md) links to are fixed.

@@ -1,4 +1,4 @@
-// Commands, as FEATURES.md shows them
+// Commands, as docs/FEATURES.md shows them
 using PurrNet;
 using PurrNet.Cheetah;
 

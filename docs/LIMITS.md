@@ -2,7 +2,7 @@
 
 The build tells you what it refuses and gives you a hint; this page explains why and what to write instead.
 Entries marked **Not refused** describe code that builds but behaves differently from native Odin or needs care in a predicted match.
-The alternatives are checked in [the limits game](tests/games/features/limits/sim).
+The alternatives are checked in [the limits game](../tests/games/features/limits/sim).
 
 - [What rules can do](#what-rules-can-do)
 - [Lists, maps and slices](#lists-maps-and-slices)
@@ -712,7 +712,7 @@ Check the return value of generated commands, and inspect `match.refused` when C
 ### Reading package constants through a component
 
 **Not refused.** Package constants can be empty in the native view: for example, `animator.Animated.controller` has no
-states in [the animated reader test](tests/games/animated/tests/animated_test.odin).
+states in [the animated reader test](../tests/games/animated/tests/animated_test.odin).
 Use the controller constant directly when you need its static contents.
 
 ### Editing grids from your program
@@ -768,7 +768,7 @@ when ODIN_OS == .Windows do n += 1 // refused
 
 **Not refused.** Windows x64, Linux x64 and macOS on Apple silicon are supported.
 The build folder is `.out`, and `cheetah odin run` keeps the built program in `.out/bin`; account for that location when
-finding files beside your executable. With Odin dev-2026-12, tools importing [build/](build/) need `-debug`, `-o:none`
+finding files beside your executable. With Odin dev-2026-12, tools importing [build/](../build/) need `-debug`, `-o:none`
 or `-o:speed`.
 
 ### Shipping development libraries

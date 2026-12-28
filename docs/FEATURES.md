@@ -3,7 +3,7 @@
 What rules in Odin can use, how it looks, and how the same thing looks in Purr, Cheetah's own language, and in C# for Unity.
 All three run in the same match, so the difference is in how they read and in what each language offers.
 
-Each entry shows the same thing three times, in this order: **Odin**, **Purr**, **Unity C#**. Every example is part of a [source that the tests build](tests/games/features/), in each of the three languages.
+Each entry shows the same thing three times, in this order: **Odin**, **Purr**, **Unity C#**. Every example is part of a [source that the tests build](../tests/games/features/), in each of the three languages.
 
 | | State | |
 |:-:|---|---|

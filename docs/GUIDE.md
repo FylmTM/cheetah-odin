@@ -1,6 +1,6 @@
 # Guide
 
-Start with the [example](example/README.md), then build **Coins**, a small multiplayer game with a headless test.
+Start with the [example](../example/README.md), then build **Coins**, a small multiplayer game with a headless test.
 The rest of the guide uses excerpts from the example. See [Limits](LIMITS.md) for unsupported Odin
 features and differences between native code and a match.
 
@@ -279,7 +279,7 @@ PLAYER :: Player {
 - Fields can be numbers, bools, strings, enums, `bit_set`s, vectors, matrices, structs, fixed arrays, lists, maps, `Maybe`,
   unions, `sim.Entity`, and `sim.Set`, `sim.Grid2`, `sim.Grid3`, `sim.Random` and `sim.Task`. Pointers can't be stored.
 - `sim.Ref(Arm)` stores an entity ID. Use `sim.try_get` to check that the entity still has an `Arm`.
-- [`sim.Settings`](packages/sim/sim.odin) lists the supported settings. A zero value selects Cheetah's default.
+- [`sim.Settings`](../packages/sim/sim.odin) lists the supported settings. A zero value selects Cheetah's default.
 
 Use `purr` tags to describe fields. Separate multiple tags with commas, as in `purr:"min=0,max=10"`.
 
@@ -319,19 +319,19 @@ walk :: proc(player: ^Player, body: ^box2d.Body, controls: Controls, look: Look)
 | `world: sim.World`, `world: ^sim.World` | Any entity's components, to read or to change |
 | `before: sim.Previous(C)` (row field only) | `C` at the start of the tick. For a specific entity use `sim.get_previous(world, entity, C)` |
 | `_: sim.In(Cave)`, `_: sim.Not_In(Cave)` | Only what belongs to the scene `Cave`, or doesn't. For systems, not for rows |
-| `screen: sim.View_Time` | The time the player saw, for [lag compensation](example/rules/range.odin). Set `max_rewind` in the settings |
+| `screen: sim.View_Time` | The time the player saw, for [lag compensation](../example/rules/range.odin). Set `max_rewind` in the settings |
 | `speed: ^sim.Time_Scale` | The speed of the match, for `sim.set_time_scale` |
 
 **Order and timing.** Use `after = walk` or `before = {walk, use}` to specify dependencies.
 Use an enum to group systems into ordered stages, as in `stage = Stage.Last`.
 Run `cheetah schedule rules` to inspect the result. A system marked `@(system, fixed)` follows scaled game time.
-At half speed it runs half as often. See [clock.odin](example/rules/clock.odin).
+At half speed it runs half as often. See [clock.odin](../example/rules/clock.odin).
 
 **Large queries.** Use `sim.indexed(rows)` when the loop starts by rejecting distant rows.
 Use `sim.parallel(rows)` to split work across threads. Cheetah rejects loops with conflicting accesses.
-See [flock.odin](example/rules/flock.odin) for both patterns.
+See [flock.odin](../example/rules/flock.odin) for both patterns.
 
-**Math.** Use `sim.sqrt`, `sim.sin`, `sim.normalize` and the [other math functions](packages/sim/math.odin)
+**Math.** Use `sim.sqrt`, `sim.sin`, `sim.normalize` and the [other math functions](../packages/sim/math.odin)
 in shared helpers. They use Cheetah's implementation in both the match and native Odin.
 
 ## Change entities
@@ -375,7 +375,7 @@ guess :: proc(controls: ^Controls) {controls.move *= 0.95}
 ```
 
 - In `@(sample)`, `pressed` means down at any point since the last tick. `down` marks a new press.
-  See [game.odin](example/rules/game.odin).
+  See [game.odin](../example/rules/game.odin).
 - A system reads input from the player named by `sim.Owner`. Without an owner it gets the host's input.
   Add `_: sim.With(sim.Owner)` to skip unowned entities.
 - Use `@(sanitize)` to enforce constraints such as maximum movement speed.
@@ -440,7 +440,7 @@ use_carts :: proc(used: Used, carts: ^Cart_Orders) {
 - Cheetah emits lifecycle events including `sim.Player_Joined`, `sim.Player_Left`, `sim.Early_Spawned`,
   `sim.Spawned` and `sim.Destroyed`.
 - To watch a field, use `@(on, field = "health")` with `change: sim.Changed(Target, i32)`.
-  Compare `change.old` with `change.value`. See [range.odin](example/rules/range.odin).
+  Compare `change.old` with `change.value`. See [range.odin](../example/rules/range.odin).
 
 ## Tasks
 
@@ -481,7 +481,7 @@ Cave :: struct {
 - Handle `sim.Early_Spawned` with a `cave: Cave` parameter to populate the scene.
 - Use `@(prepare)` for expensive work such as level generation. It runs on a worker thread while the simulation
   waits and the window keeps updating. It can populate singletons, spawn entities and send events.
-  See [cave.odin](example/rules/cave.odin).
+  See [cave.odin](../example/rules/cave.odin).
 
 For level data, use a constant table or embed a file with `#load("level.bin")` or `#load("board.json", string)`.
 
@@ -514,9 +514,9 @@ Coal_Cart :: struct {
 - Pass a whole list or array to a `[]T` parameter with `list[:]`. Pass indices separately for a subrange.
 - `sim.sort(&list, less)` keeps equal elements in order. Map iteration follows insertion order.
 - Create a grid with `sim.grid2(64, 64, u8)`. Read with `sim.cell(grid, at)` and write with
-  `sim.set_cell(&grid, at, value)`. See [collections.odin](packages/sim/collections.odin).
+  `sim.set_cell(&grid, at, value)`. See [collections.odin](../packages/sim/collections.odin).
 - Use `sim.char_count`, `sim.char_at` and `sim.substring` to work in Unicode code points.
-  [text.odin](packages/sim/text.odin) also defines `sim.format`, `sim.split` and numeric parsers.
+  [text.odin](../packages/sim/text.odin) also defines `sim.format`, `sim.split` and numeric parsers.
 - `sim.write_json(value)` serializes plain structs, lists, sets and maps. `sim.read_json(text, Type)` returns
   a `Maybe(Type)`. See [type restrictions](LIMITS.md#choosing-a-json-shape).
 - Store `random: sim.Random` in a singleton and draw values with `sim.next_float(&game.random, -1, 1)`.
@@ -525,8 +525,8 @@ Coal_Cart :: struct {
 
 - **Visibility.** Create a group with `sim.create_group(sim.only(player))`. Give an entity `sim.Visibility{group}`
   to limit which guests receive it. Use `sim.restrict` to hide one component. The host still has the full state.
-  See [cards.odin](example/rules/cards.odin).
-- **Packages.** Import `"cheetah:box2d"` or another SDK binding from [packages/](packages/).
+  See [cards.odin](../example/rules/cards.odin).
+- **Packages.** Import `"cheetah:box2d"` or another SDK binding from [packages/](../packages/).
   For a custom Purr package, supply both paths, for example `cheetah bind ./physics ./bindings/physics`.
   The command reports how many functions it skipped.
 - **Results.** `sim.finish_match()` ends the match. Your program can still read singleton fields tagged
@@ -543,7 +543,7 @@ Your program owns the window, rendering and audio. Run one match per process at 
 | `match.frame(&m, seconds, &input, size)` | Once per frame, pass elapsed seconds, device state and window size. Cheetah advances the simulation |
 | `match.stop(&m)` | Release the match before starting another or exiting |
 
-Fill `match.Input` from your devices or a test script. See [devices.odin](example/devices.odin) for a raylib adapter.
+Fill `match.Input` from your devices or a test script. See [devices.odin](../example/devices.odin) for a raylib adapter.
 After each frame, read the match using the types from your rules.
 
 ```odin
@@ -600,7 +600,7 @@ Try `help` for available commands and `entities` to list entities. Use `match.as
 
 **Time travel.** `match.keep(&m, 10)` keeps ten seconds of history. Use `match.pause`, `match.step` and `match.show`
 to inspect it. `match.continue_from_here` discards later ticks. Use `match.save_recording` and `match.replay`
-to save and play a recording. See [tools.odin](example/tools.odin).
+to save and play a recording. See [tools.odin](../example/tools.odin).
 
 **Headless runner.** These commands simulate a poor connection, replay the host's recording to check each tick,
 then profile the rules. Runner recordings and [embedded recordings](LIMITS.md#replaying-with-the-wrong-format-or-changed-rules)
@@ -659,12 +659,12 @@ On macOS and Linux, leave out `.exe` and `-subsystem:windows`. Build on the syst
 Distribute `coins.exe` and the entire `match` subfolder together. The define changes `match.FOLDER` to `match`.
 Launch from the folder containing the executable, or resolve the library path in your program.
 
-Include the applicable licenses for Cheetah, Odin and your other dependencies. See [NOTICE.md](NOTICE.md).
+Include the applicable licenses for Cheetah, Odin and your other dependencies. See [NOTICE.md](../NOTICE.md).
 
 ## Your own build tool
 
-Import [build/](build/rules.odin) to run the same steps as the command line. The package collects diagnostics in
-`r.messages`. The [settings](build/compile.odin) passed to `compile` choose development code and optimization. Adjust the import below to point from `tool/` to this repository's `build/` directory.
+Import [build/](../build/rules.odin) to run the same steps as the command line. The package collects diagnostics in
+`r.messages`. The [settings](../build/compile.odin) passed to `compile` choose development code and optimization. Adjust the import below to point from `tool/` to this repository's `build/` directory.
 
 ```odin tool/main.odin
 package tool
@@ -735,7 +735,7 @@ folder than `.out`. Use the same `-into` for the rules and the program.
 
 Open the repository root in an editor with the [Odin language server](https://github.com/DanielGavin/ols).
 Run `cheetah build example/rules` to generate `gen:commands`. The repository includes
-[ols.json](ols.json) for the language server and [odinfmt.json](odinfmt.json) for formatting.
+[ols.json](../ols.json) for the language server and [odinfmt.json](../odinfmt.json) for formatting.
 
 For your own project, copy `ols.json` and update both collections. Point `cheetah` at this repository's
 `packages/` folder and `gen` at your project's `.out/gen`. Replace the example and test paths in

@@ -1,4 +1,4 @@
-// Alternatives to shared storage, byte indexing and ambiguous evaluation in LIMITS.md.
+// Alternatives to shared storage, byte indexing and ambiguous evaluation in docs/LIMITS.md.
 #+feature dynamic-literals
 package features
 
